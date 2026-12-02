@@ -1016,6 +1016,44 @@ async function notifyVestraOrder(order,status){
   await fetch(MAKE_WEBHOOK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
  }catch(err){console.warn("VESTRA Telegram notification failed:",err)}
 }
+/* ===== VESTRA: NEW Make.com webhook — automatic customer confirmation email (separate from MAKE_WEBHOOK / SHIPPING_WEBHOOK_URL / Pushover) ===== */
+const EMAIL_WEBHOOK_URL="https://hook.eu1.make.com/ae6pwes3sj2onj2t9iv7dwyk8s6tqcie";
+const _emailSentIds=new Set();
+function sendOrderConfirmationEmail(order){
+ try{
+  if(!order||order.id==null)return;
+  const oid=String(order.id);
+  /* once per order: in-memory guard + sessionStorage guard (survives a re-click / re-render in the same tab) */
+  const gk="vestra-email-sent-"+oid;
+  if(_emailSentIds.has(oid))return;
+  try{if(sessionStorage.getItem(gk))return}catch(_){}
+  _emailSentIds.add(oid);
+  try{sessionStorage.setItem(gk,"1")}catch(_){}
+  const items=(order.items||[]).map(i=>({name:i.nm||i.name_en||"",quantity:Number(i.q)||0,price:Number(i.price)||0,size:i.size||"",color:i.col||""}));
+  const d=new Date(order.at||Date.now());
+  const payload={
+   order_id:oid,
+   customer_name:String(order.name||"").trim(),
+   customer_email:String(order.email||"").trim(),
+   customer_phone:String(order.phone||"").trim(),
+   customer_address:[order.addr,order.gov].filter(Boolean).join(" - "),
+   order_date:d.toISOString(),
+   order_date_readable:d.toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}),
+   products:items,
+   products_text:items.map(i=>i.name+(i.size?" ("+i.size+")":"")+" x"+i.quantity+" — "+i.price+" EGP").join("\n"),
+   subtotal:Number(order.sub)||0,
+   discount:Number(order.discount)||0,
+   shipping_cost:Number(order.ship)||0,
+   final_total:Number(order.total)||0,
+   currency:"EGP",
+   payment_method:order.payLabel||order.payMethod||"",
+   payment_status:order.payStatus||"pending",
+   order_status:order.status||"new"
+  };
+  /* fire-and-forget: never awaited, never throws, so it cannot delay or block the old webhook / Pushover / checkout */
+  fetch(EMAIL_WEBHOOK_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),keepalive:true}).catch(e=>console.warn("VESTRA email webhook failed:",e));
+ }catch(err){console.warn("VESTRA email webhook error:",err)}
+}
 (()=>{
 const ST={ship:60,insta:"",vcash:"",note:"",ig:"",tt:""};let ALL=null,ORD=[],PROMOS=[{code:"yasiiiin0",type:"percent",value:20,active:true}],tab="dash",ofl="all";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1392,7 +1430,7 @@ o.querySelector("#cf").onsubmit=async e=>{e.preventDefault();const er=o.querySel
 try{const f=Object.fromEntries(new FormData(e.target)),no=shotNo||"VS-"+Date.now().toString(36).toUpperCase().slice(-6);
 const [sid,latestOrdersDoc]=await Promise.all([shotP?shotP.catch(()=>DB.make({shot},"shot-"+no)):DB.make({shot},"shot-"+no),DB.get(CFG.ORDERS_BIN,"vs-orders")]);
 const ord={id:no,at:Date.now(),...f,email:emV,items:Cart.items.map(i=>{const p=P.find(x=>x.id==i.id);return{id:i.id,nm:p.nm[0],size:i.size,col:p.c[i.ci],q:i.q,price:p.p}}),sub,discount,promoCode:appliedPromo?.code||"",promoType:appliedPromo?.type||"",promoValue:appliedPromo?.value||0,ship,total:calcTotal(),shot:sid,status:"new",payMethod:pmSel,payLabel:pmLabel(pmSel),payStatus:"pending"};
-await mutOrders(a=>[ord,...a],latestOrdersDoc);notifyVestraOrder(telegramReady(ord,"new"),"new");Cart.items=[];Cart.save();renderCart();await trkWait(1500);await vsLoad.wait(150);
+await mutOrders(a=>[ord,...a],latestOrdersDoc);sendOrderConfirmationEmail(ord);notifyVestraOrder(telegramReady(ord,"new"),"new");Cart.items=[];Cart.save();renderCart();await trkWait(1500);await vsLoad.wait(150);
 const so=modal(`<div class="vs-aura" aria-hidden="true"><i></i><i></i></div><svg class="vs-done" viewBox="0 0 120 120" aria-hidden="true"><circle class="vd-halo" cx="60" cy="60" r="52"/><circle class="vd-ring" cx="60" cy="60" r="52"/><circle class="vd-fill" cx="60" cy="60" r="43"/><path class="vd-ck" d="M41 61l13 13 26-29"/></svg><h3 class="vs-dt">${tr("تم استلام طلبك","Order received")}</h3><p class="vs-dn">${tr("رقم الطلب","Order no.")}: <b class="wm" style="letter-spacing:.05em">${no}</b></p><p class="vs-dm">${tr("هنراجع التحويل ونتواصل معاك على الموبايل.","We'll verify the transfer and contact you by phone.")}</p><button class="btn vs-db" onclick="document.getElementById('mo').classList.remove('on')">${tr("متابعة التسوق","Continue shopping")}</button>`);so.classList.add("vs-success");vsSplit(so.querySelector(".vs-dt"))}
 catch(x){er.textContent=tr("حصل خطأ في الإرسال، حاول تاني. ","Submit failed, try again. ")+x.message;b.disabled=false;vsLoad.hide()}}};
 /* ---- secret entry: 3 consecutive clicks on the year ---- */
