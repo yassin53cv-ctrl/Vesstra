@@ -1205,10 +1205,18 @@ function notifyPushover(order,status){
   if(status!=="new")return; /* الإشعار للأوردر الجديد بس */
   /* القيم زي ما العميل كتبها بالظبط (بدون ترجمة) — كلها من بيانات الأوردر الحقيقي */
   const pay=order.payLabel||order.payMethod||"";
+  /* أسماء المنتجات والكميات كما هي محفوظة في بيانات الطلب */
+  const itemsText=(Array.isArray(order.items)?order.items:[]).map(i=>{
+   const name=String(i&&(i.name_en||i.nm||i.name)||"").trim();
+   const qty=Math.max(1,Number(i&&i.q)||1);
+   const size=String(i&&i.size||"").trim();
+   return name ? "• "+name+" × "+qty+(size?" (Size: "+size+")":"") : "";
+  }).filter(Boolean).join("\n")||"• No item details available";
   const msg="🔔 NEW ORDER RECEIVED!\nYou have received a new order at VESTRA.\n\n"+
    "📦 Order ID: #"+String(order.id||"")+"\n"+
    "👤 Customer: "+String(order.name||"").trim()+"\n"+
-   "📞 Phone: "+String(order.phone||"").trim()+"\n"+
+   "📞 Phone: "+String(order.phone||"").trim()+"\n\n"+
+   "🛍️ Items:\n"+itemsText+"\n\n"+
    "🛒 Order Total: "+order.total+" EGP\n"+
    "💳 Payment Method: "+pay+"\n\n"+
    "Please review the order details and contact the customer to confirm the order.\n\n"+
