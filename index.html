@@ -9,7 +9,7 @@
 <meta name="description" content="VESTRA: modern clothing with minimal design and premium quality. Discover the new collection.">
 <meta name="color-scheme" content="light">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;900&family=Syne:wght@600;800&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Outfit:wght@500;600;700;800&family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@500;600;700;800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;900&family=Syne:wght@600;800&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Outfit:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Aref+Ruqaa:wght@700&family=Montserrat:wght@500;600;700;800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4f4f2;--ink:#0a0a0a;--g1:#e6e6e3;--g2:#8a8a86;--ease:cubic-bezier(.16,1,.3,1);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-behavior:smooth;scroll-padding-top:90px;height:auto}
@@ -847,13 +847,151 @@ html[lang=en] .btn{font-family:'Montserrat',system-ui,sans-serif;font-weight:600
 .card .mini{transition:transform .3s var(--ease),background .3s}
 .card:hover .mini{background:#000}
 
-/* Pick your piece: centered + new animation */
-#shop .big.pick{text-align:center;margin-bottom:6px}
-#shop .big.pick .w1>b{transform:translateY(115%) rotate(7deg) scale(.9);filter:blur(10px);transform-origin:left bottom;transition:transform 1.1s cubic-bezier(.2,.9,.25,1.05),filter 1s ease;transition-delay:var(--d)}
-#shop .big.pick.in .w1>b{transform:none;filter:blur(0)}
-#shop .big.pick::after{content:"";display:block;height:3px;width:0;background:#0a0a0a;margin:18px auto 0;border-radius:3px;transition:width 1s .7s cubic-bezier(.2,.9,.25,1)}
-#shop .big.pick.in::after{width:84px}
-@media(prefers-reduced-motion:reduce){#shop .big.pick .w1>b{filter:none}}
+/* Section headings: centered + "Pick your piece" animation */
+.big.pick{text-align:center;margin-bottom:6px}
+.big.pick .w1>b{transform:translateY(115%) rotate(7deg) scale(.9);filter:blur(10px);transform-origin:left bottom;transition:transform 1.1s cubic-bezier(.2,.9,.25,1.05),filter 1s ease;transition-delay:var(--d)}
+.big.pick.in .w1>b{transform:none;filter:blur(0)}
+.big.pick::after{content:"";display:block;height:3px;width:0;background:#0a0a0a;margin:18px auto 0;border-radius:3px;transition:width 1s .7s cubic-bezier(.2,.9,.25,1)}
+.big.pick.in::after{width:84px}
+#manifesto .big.pick{max-width:1100px;margin-inline:auto}
+@media(prefers-reduced-motion:reduce){.big.pick .w1>b{filter:none}}
+
+/* ===================================================================
+   VESTRA — new checkout (beige / espresso) + new "Order sent" screen
+   =================================================================== */
+#mo.checkout-full{--ck-bg:#f6f0e4;--ck-card:#fffdf8;--ck-line:#e6dac6;--ck-ink:#241d14;--ck-mute:#8d7f69;--ck-b1:#efe3cc;--ck-b2:#c9b28a;--ck-b3:#9b876b;--ck-dark:#241d14}
+#mo.checkout-full.on{background-color:rgba(36,29,20,.6)}
+#mo.checkout-full .mdl{background:linear-gradient(180deg,#f8f3e8 0%,#f2e9d8 100%);color:var(--ck-ink);animation:ckPage .95s var(--vs-out) backwards}
+@keyframes ckPage{0%{opacity:0;transform:translate3d(0,9vh,0) scale(.985);clip-path:inset(14% 0 0 0 round 38px 38px 0 0)}55%{opacity:1}100%{opacity:1;transform:none;clip-path:inset(0 round 0)}}
+.vs-aura i{background:radial-gradient(closest-side,rgba(201,178,138,.30),transparent 70%)}
+.vs-aura i:nth-child(2){background:radial-gradient(closest-side,rgba(155,135,107,.22),transparent 70%)}
+
+/* title */
+#mo.checkout-full h3{max-width:1120px;margin:0 auto 30px;font-size:clamp(32px,5.4vw,56px);line-height:1.15;text-align:start;color:var(--ck-ink)}
+html[lang=en] #mo.checkout-full h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-style:italic;letter-spacing:.005em}
+#mo.checkout-full h3::after{height:2px;bottom:-12px;background:linear-gradient(90deg,var(--ck-b3),var(--ck-b2) 40%,transparent)}
+
+/* layout */
+#mo.checkout-full #cf{max-width:1120px;display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,.92fr);gap:22px;align-items:start}
+.ck-main{display:flex;flex-direction:column;gap:18px;min-width:0}
+.ck-side{position:sticky;top:6px;min-width:0}
+@media(max-width:900px){#mo.checkout-full #cf{grid-template-columns:1fr}.ck-side{position:static}}
+
+/* step cards */
+.ck-sec{background:var(--ck-card);border:1px solid var(--ck-line);border-radius:28px;padding:clamp(18px,3vw,30px);box-shadow:0 1px 0 #fff inset,0 24px 46px -34px rgba(95,70,30,.45)}
+.ck-h{display:flex;align-items:center;gap:12px;font-weight:800;font-size:17px;margin-bottom:18px}
+.ck-h i{font:700 13px/1 Montserrat,sans-serif;font-style:normal;flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--ck-dark);color:var(--ck-b1);box-shadow:0 0 0 4px #c9b28a33}
+#mo.checkout-full .fld{color:var(--ck-mute);font-weight:600}
+#mo.checkout-full .fld .vs-w input{
+  border:1.5px solid transparent;border-radius:15px;padding:13px 15px;padding-inline-end:42px;color:var(--ck-ink);
+  background:linear-gradient(var(--vs-fill,#fbf6ec),var(--vs-fill,#fbf6ec)) padding-box,linear-gradient(var(--vs-line,#9b876b),var(--vs-line,#9b876b)) border-box,linear-gradient(#e6dac6,#e6dac6) border-box;
+  background-repeat:no-repeat;background-position:center;background-size:100% 100%,0% 100%,100% 100%}
+#mo.checkout-full .fld .vs-w input:focus,#mo.checkout-full .fld .vs-bad input{background-size:100% 100%,100% 100%,100% 100%}
+#mo.checkout-full .fld .vs-w input:focus{box-shadow:0 0 0 4px rgba(155,135,107,.16),0 14px 26px -18px rgba(95,70,30,.55)}
+#mo.checkout-full .fld:focus-within .vs-lb{color:var(--ck-ink)}
+.vs-tk circle{fill:var(--ck-b3,#9b876b)}
+@keyframes vsOkPulse{0%{box-shadow:0 0 0 0 rgba(155,135,107,.45)}100%{box-shadow:0 0 0 11px rgba(155,135,107,0)}}
+.ck-sec .fld{--vs-x:0px;--vs-y:18px;--vs-t:.6s}
+.ck-sec .g2>.fld:nth-child(1){--vs-x:-34px;--vs-t:.52s}.ck-sec .g2>.fld:nth-child(2){--vs-x:34px;--vs-t:.6s}
+.mdl.vs-intro .ck-sec:nth-child(1){animation:ckRise .95s .28s var(--vs-out) backwards}
+.mdl.vs-intro .ck-sec:nth-child(2){animation:ckRise .95s .5s var(--vs-out) backwards}
+.mdl.vs-intro .ck-card{animation:ckSlide 1.05s .62s var(--vs-out) backwards}
+@keyframes ckRise{from{opacity:0;transform:translate3d(0,38px,0)}}
+@keyframes ckSlide{from{opacity:0;transform:translate3d(calc(60px * var(--vs-d) * -1 * -1),20px,0) scale(.97)}}
+
+/* payment */
+#mo.checkout-full .pm-t{margin:6px 0 0;font-size:13px;font-weight:700;color:var(--ck-mute);letter-spacing:.01em}
+#mo.checkout-full .pm-card{border:1.5px solid var(--ck-line);background:#fffdf8;border-radius:22px;color:var(--ck-ink)}
+#mo.checkout-full .pm-card:hover:not(:disabled){border-color:var(--ck-b3);box-shadow:0 14px 26px -18px rgba(95,70,30,.5)}
+#mo.checkout-full .pm-card[aria-pressed=true]{background:#f6ecd9;border-color:var(--ck-b3);color:var(--ck-ink);box-shadow:0 14px 30px -16px rgba(120,95,50,.5)}
+@keyframes vsSelect{0%{background-color:#fffdf8;border-color:#e6dac6;box-shadow:0 0 0 0 rgba(155,135,107,.35);transform:scale(.965)}45%{transform:scale(1.035);box-shadow:0 0 0 9px rgba(155,135,107,.12)}100%{background-color:#f6ecd9;border-color:#9b876b;box-shadow:0 14px 30px -16px rgba(120,95,50,.5);transform:scale(1)}}
+.vs-pk circle{fill:var(--ck-dark,#241d14)}.vs-pk path{stroke:#efe3cc}
+#mo.checkout-full .pm-lg{background:#fff;border:1px solid #efe6d6}
+#mo.checkout-full .pm-panel{background:#fbf6ec;border:1px solid var(--ck-line);border-radius:22px}
+#mo.checkout-full .pm-pt{color:var(--ck-mute)}
+#mo.checkout-full .pm-num{background:#fff;border:1.5px dashed var(--ck-b2);border-radius:16px;color:var(--ck-ink)}
+#mo.checkout-full .pm-tt{background:var(--ck-dark);color:var(--ck-b1);border-radius:16px}
+#mo.checkout-full .pm-cp{background:var(--ck-dark);color:var(--ck-b1);border-radius:16px}
+#mo.checkout-full .pm-cp.done{background:#7d6a47;color:#fff}
+@keyframes vsCopy{0%{transform:scale(.93)}40%{transform:scale(1.05);box-shadow:0 0 0 0 rgba(155,135,107,.5)}100%{transform:scale(1);box-shadow:0 0 0 18px rgba(155,135,107,0)}}
+@keyframes vsFlash{0%{background:#f6ecd9;border-color:#9b876b;transform:scale(1.02)}100%{transform:scale(1)}}
+#mo.checkout-full .pm-st{color:#4a3f30}
+#mo.checkout-full .shot{margin-top:6px;border:2px dashed var(--ck-b2);border-radius:22px;background:#fbf6ec;padding:20px;color:var(--ck-ink)}
+#mo.checkout-full .shot:hover{background:#f6ecd9;border-color:var(--ck-b3)}
+#mo.checkout-full .shot img{border-radius:14px;box-shadow:0 14px 28px -18px rgba(60,40,10,.5)}
+.mdl.vs-intro .shot::before{background:conic-gradient(from 0deg,#b79c6e var(--vs-p),transparent 0)}
+
+/* summary card (espresso) */
+.ck-card{background:linear-gradient(160deg,#2b2218 0%,#1b150e 100%);color:#efe3cc;border-radius:30px;padding:clamp(20px,3vw,30px);box-shadow:0 34px 60px -34px rgba(30,20,5,.75),0 0 0 1px #c9b28a22 inset;position:relative;overflow:hidden}
+.ck-card::before{content:"";position:absolute;inset-inline-end:-80px;top:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,rgba(201,178,138,.22),transparent 70%);pointer-events:none}
+.ck-card .ck-h{color:#f6ecd8}.ck-card .ck-h i{background:linear-gradient(135deg,#efe3cc,#c9b28a);color:#241d14;box-shadow:none}
+.ck-card>.row{margin:0!important;padding:11px 0;border-bottom:1px dashed rgba(231,220,203,.16);font-weight:600;color:#d8c9ae}
+#mo.checkout-full .ck-card .price{color:#f6ecd8}
+#promoDiscountRow{color:#8fe0ae!important}
+.ck-card>.row.vs-total{border-bottom:0;padding-top:16px;margin-top:4px!important;font-size:22px!important;font-weight:900!important;color:#f6ecd8}
+.ck-card .vs-total::before{background:linear-gradient(90deg,#c9b28a,transparent);height:1px;top:0}
+.ck-card .vs-total .price{background:linear-gradient(90deg,#f8eedb,#d2bb93);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.ck-card .promo-box{background:rgba(255,255,255,.05);border:1px solid rgba(231,220,203,.16);border-radius:20px;margin:4px 0 14px}
+.ck-card .promo-title{color:#e9dcc2}
+.ck-card .promo-line input{background:rgba(255,255,255,.07);border:1px solid rgba(231,220,203,.22);color:#fff;border-radius:13px}
+.ck-card .promo-line input::placeholder{color:#a8997f}
+.ck-card .promo-line input:focus{border-color:#c9b28a;box-shadow:0 0 0 3px rgba(201,178,138,.18)}
+.ck-card .promo-apply{background:linear-gradient(135deg,#efe3cc,#c9b28a);color:#241d14;border-radius:13px}
+.ck-card .promo-feedback{color:#ff9d94}.ck-card .promo-feedback.good,.ck-card .promo-applied{color:#8fe0ae}
+.ck-card .receiver-summary{background:rgba(255,255,255,.05);border-color:rgba(231,220,203,.16);margin:0 0 14px}
+.ck-card .receiver-phone-icon{background:rgba(201,178,138,.2);color:#efe3cc}
+.ck-card .receiver-label{color:#a8997f}.ck-card .receiver-copy strong{color:#f6ecd8}.ck-card .receiver-number{color:#bfae92}
+.ck-card .err{color:#ff9d94;margin:12px 0 0;min-height:18px}
+.ck-card>.ck-act{display:flex;flex-direction:column-reverse;gap:10px;border:0;padding:0;margin-top:10px!important}
+#mo.checkout-full #cs{width:100%;justify-content:center;padding:18px;border-radius:18px;font-weight:800;font-size:16px;background:linear-gradient(135deg,#f4e9d3 0%,#c9b28a 100%);color:#241d14;box-shadow:0 18px 34px -16px rgba(201,178,138,.6)}
+#mo.checkout-full #cs:disabled{opacity:.6}
+#mo.checkout-full #cc{width:100%;justify-content:center;padding:13px;border-radius:16px;background:transparent;color:#cdbfa6;border:1px solid rgba(231,220,203,.22);font-weight:600}
+#mo.checkout-full #cc:hover{color:#fff;border-color:rgba(231,220,203,.5)}
+
+/* loader */
+.vs-load{background:rgba(246,240,228,.9)}
+.vs-rings i{border-color:rgba(36,29,20,.1);border-top-color:#9b876b}.vs-rings i:nth-child(2){border-top-color:#241d14}
+.vs-rings b{color:#241d14}
+
+/* ================= ORDER SENT ================= */
+#mo.vs-success{background:radial-gradient(120% 90% at 50% 22%,#2e2419 0%,#17110b 58%,#0d0906 100%);color:#efe3cc;animation:osBg .8s ease backwards}
+@keyframes osBg{from{opacity:0}}
+#mo.vs-success .mdl{color:#efe3cc}
+.os-glow{position:absolute;left:50%;top:34%;width:min(95vw,680px);aspect-ratio:1;translate:-50% -50%;pointer-events:none;z-index:-1;background:radial-gradient(closest-side,rgba(201,178,138,.26),rgba(201,178,138,.07) 55%,transparent 72%);animation:osGlow 2.2s .1s var(--vs-out) backwards,osBreath 6s 2.4s ease-in-out infinite}
+@keyframes osGlow{from{opacity:0;transform:scale(.4)}}
+@keyframes osBreath{50%{transform:scale(1.1);opacity:.75}}
+.os-brand{position:absolute;top:calc(28px + env(safe-area-inset-top,0px));left:50%;translate:-50% 0;font-size:13px;letter-spacing:.5em;padding-inline-start:.5em;color:#bfae92;animation:vsFadeUp 1s .5s var(--vs-out) backwards}
+.os-badge{position:relative;width:176px;height:176px;margin-bottom:34px;flex:none}
+.os-svg{width:100%;height:100%;overflow:visible;display:block}
+.os-orbit{fill:none;stroke:#c9b28a;stroke-opacity:.35;stroke-width:1;stroke-dasharray:2 7;stroke-linecap:round;transform-box:fill-box;transform-origin:center;animation:osSpin 30s linear infinite,osFade 1s .3s ease backwards}
+@keyframes osSpin{to{transform:rotate(360deg)}}@keyframes osFade{from{opacity:0}}
+.os-ring{fill:none;stroke:url(#osg1);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:416;--len:416;transform:rotate(-90deg);transform-box:fill-box;transform-origin:center;animation:vsDash 1.2s .25s cubic-bezier(.65,0,.35,1) backwards}
+.os-disc{fill:url(#osg2);stroke:#c9b28a;stroke-opacity:.28;stroke-width:1;transform-box:fill-box;transform-origin:center;animation:vsPop .8s 1.05s var(--vs-spring) backwards;filter:drop-shadow(0 14px 26px rgba(0,0,0,.55))}
+.os-ck{fill:none;stroke:url(#osg3);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:90;--len:90;animation:vsDash .7s 1.4s cubic-bezier(.3,.8,.2,1) backwards;filter:drop-shadow(0 0 10px rgba(231,214,176,.55))}
+.os-rp{fill:none;stroke:#d9c49c;stroke-width:1.4;opacity:0;transform-box:fill-box;transform-origin:center;animation:osRipple 1.7s 1.85s var(--vs-out) backwards}
+.os-rp2{animation-delay:2.1s}
+@keyframes osRipple{0%{opacity:.7;transform:scale(.9)}100%{opacity:0;transform:scale(1.9)}}
+.os-spark{position:absolute;inset:0;pointer-events:none}
+.os-spark i{position:absolute;left:50%;top:50%;width:var(--s,6px);height:var(--s,6px);margin:calc(var(--s,6px) / -2);border-radius:50%;background:#e8d8b7;box-shadow:0 0 10px rgba(232,216,183,.8);opacity:0;animation:osBurst 1.15s 1.6s cubic-bezier(.1,.75,.2,1) both}
+.os-spark i:nth-child(3n){border-radius:1px;rotate:45deg}
+@keyframes osBurst{0%{opacity:1;transform:rotate(var(--r)) translateY(-34px) scale(.3)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--r)) translateY(calc(var(--d) * -1)) scale(1)}}
+.os-title{margin:0 0 6px;text-align:center;font-weight:900;font-size:clamp(40px,10vw,84px);line-height:1.15;color:#f3e7cf;text-shadow:0 0 38px rgba(201,178,138,.38),0 2px 0 rgba(0,0,0,.35)}
+html[lang=en] .os-title{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(54px,13vw,108px);line-height:1;letter-spacing:.01em}
+html[lang=ar] .os-title{font-family:'Aref Ruqaa','Alexandria',serif;font-weight:700}
+.os-title .vs-m{padding:.14em .06em .22em;margin:-.14em -.06em -.22em}
+.os-title .vs-c{animation:osLetter 1.1s var(--vs-out) backwards;animation-delay:calc(1.55s + var(--i,0) * .06s)}
+@keyframes osLetter{from{opacity:0;transform:translate3d(0,62%,0) scale(.92);filter:blur(10px)}}
+.os-orn{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 22px}
+.os-orn span{display:block;height:1px;width:clamp(46px,14vw,90px);background:linear-gradient(90deg,transparent,#c9b28a);transform-origin:right;animation:osLine 1s 2.15s var(--vs-out) backwards}
+.os-orn span:last-child{background:linear-gradient(270deg,transparent,#c9b28a);transform-origin:left}
+.os-orn em{width:8px;height:8px;background:#e1cfa8;rotate:45deg;box-shadow:0 0 12px rgba(225,207,168,.8);animation:osPop .7s 2.1s var(--vs-spring) backwards}
+@keyframes osLine{from{transform:scaleX(0)}}@keyframes osPop{from{opacity:0;transform:scale(0)}}
+.os-chip{display:inline-flex;align-items:center;gap:10px;margin:0;padding:9px 20px;border-radius:40px;border:1px solid rgba(201,178,138,.4);background:rgba(201,178,138,.09);color:#cdbd9f;font-size:14px;animation:vsFadeUp .9s 2.3s var(--vs-out) backwards}
+.os-chip b{color:#f3e7cf;font-size:14px}
+.os-msg{max-width:430px;margin:18px auto 30px;color:#bfae92;font-size:15px;animation:vsFadeUp .9s 2.45s var(--vs-out) backwards}
+.os-btn{background:linear-gradient(135deg,#f4e9d3 0%,#c9b28a 100%);color:#1d160d;padding:16px 40px;font-weight:800;box-shadow:0 20px 40px -18px rgba(201,178,138,.65);animation:vsCtaRise 1.1s 2.65s var(--vs-spring) backwards}
+.os-btn:hover{box-shadow:0 26px 46px -16px rgba(201,178,138,.85)}
+@media(prefers-reduced-motion:reduce){.os-orbit,.os-glow{animation:none!important}.os-spark i,.os-rp{opacity:0!important}}
 </style>
 </head>
 <body>
@@ -875,11 +1013,11 @@ html[lang=en] .btn{font-family:'Montserrat',system-ui,sans-serif;font-weight:600
 <div class="marq" aria-hidden="true"><div id="mq"></div></div>
 
 <section class="sec" id="manifesto"><div class="wrap">
- <h2 class="big" data-words="man"></h2>
+ <h2 class="big pick" data-words="man"></h2>
 </div></section>
 
 <section class="sec" id="collections" style="padding-top:0"><div class="wrap">
- <h2 class="big" data-words="colH"></h2>
+ <h2 class="big pick" data-words="colH"></h2>
  <div class="cols" id="cols"></div>
 </div></section>
 
@@ -1433,7 +1571,7 @@ function vsEnhance(o){try{
   const tg=!cf.querySelector(".pm-card[aria-pressed=true]")?pmg:(!cf.querySelector("#sp img")?cf.querySelector(".shot"):null);
   if(tg){tg.classList.remove("vs-shake");void tg.offsetWidth;tg.classList.add("vs-shake")}}).observe(er,{childList:true,characterData:true,subtree:true});
  /* summary rows + rolling numbers */
- const rows=[...cf.children].filter(e=>e.classList.contains("row"));rows.pop();let ri=0;
+ const rows=[...cf.querySelectorAll(".ck-card>.row")];rows.pop();let ri=0;
  rows.forEach(r=>{if(r.id==="promoDiscountRow")return;const t=1.05+ri++*.09;r.classList.add("vs-sum");r.style.setProperty("--vs-t",t.toFixed(2)+"s");if(r.querySelector("#checkoutTotal"))r.classList.add("vs-total");
   if(!reduce)r.querySelectorAll(".price").forEach(p=>vsRoll(p,0,1200,(t+.25)*1000))});
  if(!reduce){vsObs=new MutationObserver(recs=>{const seen=new Set();recs.forEach(r=>{const el=r.target.nodeType===3?r.target.parentNode:r.target;if(!el||seen.has(el))return;seen.add(el);
@@ -1442,17 +1580,17 @@ function vsEnhance(o){try{
   ["#checkoutTotal","#promoDiscountAmount"].forEach(s=>{const el=o.querySelector(s);if(el)vsObs.observe(el,{childList:true,characterData:true,subtree:true})})}
 }catch(x){}}
 document.getElementById("chk").onclick=()=>{if(!Cart.items.length)return toast(t("cartEmpty"));const si=stockIssue();if(si)return toast(si);drawer(false);const sub=Cart.total(),ship=+ST.ship||0;let shot=null,shotP=null,shotNo=null,appliedPromo=null,discount=0;const calcTotal=()=>Math.max(0,sub-discount)+ship;
-const o=modal(`<h3>${tr("إتمام الشراء","Checkout")}</h3><form id="cf"><div class="g2"><label class="fld">${tr("الاسم","Name")}<input name="name" required></label><label class="fld">${tr("الموبايل","Phone")}<input name="phone" required inputmode="tel" pattern="[0-9+ ]{10,15}"></label></div>
+const o=modal(`<h3>${tr("إتمام الشراء","Checkout")}</h3><form id="cf"><div class="ck-main"><section class="ck-sec"><div class="ck-h"><i>1</i><span>${tr("بيانات التوصيل","Delivery details")}</span></div><div class="g2"><label class="fld">${tr("الاسم","Name")}<input name="name" required></label><label class="fld">${tr("الموبايل","Phone")}<input name="phone" required inputmode="tel" pattern="[0-9+ ]{10,15}"></label></div>
 <label class="fld">${tr("البريد الإلكتروني","Email Address")}<input name="email" type="email" required inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="name@example.com" pattern="[^@ ]+@[^@ ]+[.][^@ ]{2,}"></label>
 <div class="g2"><label class="fld">${tr("المحافظة","Governorate")}<input name="gov" required></label><label class="fld">${tr("العنوان بالتفصيل","Address")}<input name="addr" required></label></div>
-<label class="fld">${tr("ملاحظات (اختياري)","Notes (optional)")}<input name="note"></label>
+<label class="fld">${tr("ملاحظات (اختياري)","Notes (optional)")}<input name="note"></label></section><section class="ck-sec"><div class="ck-h"><i>2</i><span>${tr("الدفع","Payment")}</span></div><b class="pm-t">${tr("اختر طريقة الدفع *","Choose a payment method *")}</b><div class="pm-grid" id="pmg"></div><label class="shot"><input type="file" accept="image/*" id="sf" hidden><b>${tr("ارفع سكرين التحويل *","Upload transfer screenshot *")}</b><div id="sp"></div></label></section></div><aside class="ck-side"><div class="ck-card"><div class="ck-h"><i>3</i><span>${tr("ملخص الطلب","Order summary")}</span></div>
 <div class="promo-box"><label class="promo-title" for="promoInput">Have a promo code?</label><div class="promo-line"><input id="promoInput" type="text" placeholder="Enter promo code" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" class="promo-apply" id="promoApply">APPLY</button></div><div class="promo-feedback" id="promoFeedback" aria-live="polite"></div><div class="promo-applied" id="promoApplied" hidden></div></div>
 <div class="receiver-summary" id="receiverSummary" hidden dir="ltr" aria-live="polite"><span class="receiver-phone-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11.2 19a19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg></span><span class="receiver-copy"><span class="receiver-label">Receiver by</span><strong id="receiverName"></strong><span class="receiver-number" id="receiverPhone"></span></span></div>
 <div class="row" style="margin:8px 0"><span>${tr("المنتجات","Subtotal")}</span><span class="price">${money(sub)}</span></div><div class="row" id="promoDiscountRow" style="display:none;color:#168447;font-weight:700"><span>Promo discount</span><span id="promoDiscountAmount">-${money(0)}</span></div><div class="row"><span>${tr("الشحن","Shipping")}</span><span class="price">${money(ship)}</span></div>
 <div class="row" style="font-weight:900;font-size:18px;margin:8px 0 12px"><span>${tr("الإجمالي","Total")}</span><span class="price" id="checkoutTotal">${money(sub+ship)}</span></div>
-<b class="pm-t">${tr("اختر طريقة الدفع *","Choose a payment method *")}</b><div class="pm-grid" id="pmg"></div>
-<label class="shot"><input type="file" accept="image/*" id="sf" hidden><b>${tr("ارفع سكرين التحويل *","Upload transfer screenshot *")}</b><div id="sp"></div></label><p class="err" id="er"></p>
-<div class="row" style="margin-top:8px"><button type="button" class="btn" style="background:#eee;color:#000" id="cc">${tr("إلغاء","Cancel")}</button><button class="btn" id="cs">${tr("تأكيد الطلب","Place order")}</button></div></form>`);
+
+<p class="err" id="er"></p>
+<div class="row ck-act"><button type="button" class="btn" id="cc">${tr("إلغاء","Cancel")}</button><button class="btn" id="cs">${tr("تأكيد الطلب","Place order")}</button></div></div></aside></form>`);
 o.classList.add("checkout-full");document.body.style.overflow="hidden";o.querySelector(".mdl").scrollTop=0;vsEnhance(o);
 o.querySelector("#cc").onclick=closeM;
 let pmSel="";const pmg=o.querySelector("#pmg");
@@ -1534,7 +1672,7 @@ try{const f=Object.fromEntries(new FormData(e.target)),no=shotNo||"VS-"+Date.now
 const [sid,latestOrdersDoc]=await Promise.all([shotP?shotP.catch(()=>DB.make({shot},"shot-"+no)):DB.make({shot},"shot-"+no),DB.get(CFG.ORDERS_BIN,"vs-orders")]);
 const ord={id:no,at:Date.now(),...f,email:emV,items:Cart.items.map(i=>{const p=P.find(x=>x.id==i.id);return{id:i.id,nm:p.nm[0],size:i.size,col:p.c[i.ci],q:i.q,price:p.p}}),sub,discount,promoCode:appliedPromo?.code||"",promoType:appliedPromo?.type||"",promoValue:appliedPromo?.value||0,ship,total:calcTotal(),shot:sid,status:"new",payMethod:pmSel,payLabel:pmLabel(pmSel),payStatus:"pending"};
 await mutOrders(a=>[ord,...a],latestOrdersDoc);sendOrderConfirmationEmail(ord);notifyVestraOrder(telegramReady(ord,"new"),"new");Cart.items=[];Cart.save();renderCart();await trkWait(1500);await vsLoad.wait(150);
-const so=modal(`<div class="vs-aura" aria-hidden="true"><i></i><i></i></div><svg class="vs-done" viewBox="0 0 120 120" aria-hidden="true"><circle class="vd-halo" cx="60" cy="60" r="52"/><circle class="vd-ring" cx="60" cy="60" r="52"/><circle class="vd-fill" cx="60" cy="60" r="43"/><path class="vd-ck" d="M41 61l13 13 26-29"/></svg><h3 class="vs-dt">${tr("تم استلام طلبك","Order received")}</h3><p class="vs-dn">${tr("رقم الطلب","Order no.")}: <b class="wm" style="letter-spacing:.05em">${no}</b></p><p class="vs-dm">${tr("هنراجع التحويل ونتواصل معاك على الموبايل.","We'll verify the transfer and contact you by phone.")}</p><button class="btn vs-db" onclick="document.getElementById('mo').classList.remove('on')">${tr("متابعة التسوق","Continue shopping")}</button>`);so.classList.add("vs-success");vsSplit(so.querySelector(".vs-dt"))}
+const so=modal(`<div class="os-glow" aria-hidden="true"></div><div class="os-brand wm" aria-hidden="true">VESTRA</div><div class="os-badge" aria-hidden="true"><svg class="os-svg" viewBox="0 0 160 160"><defs><linearGradient id="osg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6ecd8"/><stop offset="1" stop-color="#b59b72"/></linearGradient><linearGradient id="osg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34291c"/><stop offset="1" stop-color="#17120c"/></linearGradient><linearGradient id="osg3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fbf2de"/><stop offset="1" stop-color="#d4bd95"/></linearGradient></defs><circle class="os-orbit" cx="80" cy="80" r="76"/><circle class="os-rp os-rp1" cx="80" cy="80" r="62"/><circle class="os-rp os-rp2" cx="80" cy="80" r="62"/><circle class="os-ring" cx="80" cy="80" r="66"/><circle class="os-disc" cx="80" cy="80" r="56"/><path class="os-ck" d="M54 82l18 18 36-40"/></svg><div class="os-spark">${Array.from({length:16},(_,k)=>`<i style="--r:${(k*22.5).toFixed(1)}deg;--d:${86+(k%3)*24}px;--s:${k%2?5:7}px;animation-delay:${(1.55+(k%5)*.04).toFixed(2)}s"></i>`).join("")}</div></div><h3 class="vs-dt os-title">${tr("تم إرسال طلبك","Order sent")}</h3><div class="os-orn" aria-hidden="true"><span></span><em></em><span></span></div><p class="vs-dn os-chip">${tr("رقم الطلب","Order no.")} <b class="wm">${no}</b></p><p class="vs-dm os-msg">${tr("هنراجع التحويل ونتواصل معاك على الموبايل.","We'll verify the transfer and contact you by phone.")}</p><button class="btn vs-db os-btn" onclick="document.getElementById('mo').classList.remove('on')">${tr("متابعة التسوق","Continue shopping")}</button>`);so.classList.add("vs-success");vsSplit(so.querySelector(".vs-dt"))}
 catch(x){er.textContent=tr("حصل خطأ في الإرسال، حاول تاني. ","Submit failed, try again. ")+x.message;b.disabled=false;vsLoad.hide()}}};
 /* ---- secret entry: 3 consecutive clicks on the year ---- */
 const IC={copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>',home:'<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',tag:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>',cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.7 12.4a2 2 0 002 1.6h8.2a2 2 0 002-1.5L21.5 8H6"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 010 7"/><path d="M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',layout:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/>',image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>',box:'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/>',coins:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',bell:'<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 003.4 0"/>',moon:'<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',expand:'<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>',out:'<path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6M10 14L21 3"/>',plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M17.9 17.9A10.5 10.5 0 0112 19C5.6 19 2 12 2 12a18 18 0 015.1-5.9M9.9 4.2A9.7 9.7 0 0112 4c6.4 0 10 8 10 8a18 18 0 01-2.2 3.2M1 1l22 22"/><path d="M14.1 14.1a3 3 0 01-4.2-4.2"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',up:'<path d="M18 15l-6-6-6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',upload:'<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 00-15-6.7L3 13"/>',refresh:'<path d="M21 12a9 9 0 01-15.5 6.2L3 16M3 12A9 9 0 0118.5 5.8L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/>',megaphone:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',truck:'<path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>'};
