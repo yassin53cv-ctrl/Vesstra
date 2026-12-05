@@ -1014,10 +1014,12 @@ html[lang=en] #mo.checkout-full h3{font-family:'Cormorant Garamond',Georgia,seri
 
 <div class="ov" id="ov"></div>
 <aside class="drawer" id="drawer" aria-label="Cart" aria-hidden="true">
- <div class="row"><h2 data-i="bag" style="font-weight:900;font-size:28px"></h2><button class="x" id="cx" aria-label="Close">×</button></div>
+ <div class="dr-h"><h2 data-i="bag"></h2><span class="dr-n" id="bagn">0</span><button class="x" id="cx" aria-label="Close">×</button></div>
  <div class="items" id="items"></div>
- <div class="row" style="font-weight:700;font-size:18px;margin-bottom:14px"><span data-i="sub"></span><span class="price" id="subt"></span></div>
- <button class="btn" style="justify-content:center" id="chk" data-i="checkout"></button>
+ <div class="dr-f">
+  <div class="row dr-sub"><span data-i="sub"></span><span class="price" id="subt"></span></div>
+  <button class="btn dr-chk" id="chk"><span data-i="checkout"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+ </div>
 </aside>
 <div class="pd" id="pd" role="dialog" aria-modal="true" aria-label="Product"><div class="wrap" id="pdc"></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -1106,7 +1108,7 @@ $("#grid").addEventListener("click",e=>{const c=e.target.closest(".card");if(!c)
  else if(e.target.closest(".art")){if(matchMedia("(hover:none)").matches&&!c.classList.contains("tap")){c.classList.add("tap");return}openPD(id)}});
 $("#grid").addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.classList.contains("art"))openPD(+e.target.closest(".card").dataset.id)});
 function add(id,ci,sz,q){Cart.add(id,ci,sz,q);renderCart();toast(t("added"));const c=$("#cnt");c.classList.add("pop");setTimeout(()=>c.classList.remove("pop"),300)}
-function renderCart(){$("#cnt").textContent=Cart.count();$("#subt").textContent=money(Cart.total());
+function renderCart(){$("#cnt").textContent=Cart.count();{const bn=$("#bagn");if(bn)bn.textContent=Cart.count();const ck=$("#chk");if(ck)ck.classList.toggle("is-empty",!Cart.items.length)}$("#subt").textContent=money(Cart.total());
  $("#items").innerHTML=Cart.items.length?Cart.items.map((i,k)=>{const p=P.find(x=>x.id==i.id);return `<div class="it"><div class="art">${art(p,i.ci,0)}</div><div><strong>${nm(p)}</strong><div style="font-size:13px;color:var(--g2)">${i.size} · <span class="sw" style="display:inline-flex;margin:0"><span style="--c:${p.c[i.ci]}"></span></span></div><div class="qty" style="margin-top:6px"><button data-q="${k}" data-d="-1" aria-label="-">−</button><span>${i.q}</span><button data-q="${k}" data-d="1" aria-label="+">+</button></div></div><div style="text-align:end">${priceHTML({...p,p:p.p*i.q,oldPrice:oldPrice(p)*i.q})}<button class="lk" style="font-size:12px" data-rm="${k}">${t("remove")}</button></div></div>`}).join(""):`<p class="empty">${t("cartEmpty")}</p>`}
 $("#items").addEventListener("click",e=>{const q=e.target.closest("[data-q]"),r=e.target.closest("[data-rm]");if(q){Cart.set(+q.dataset.q,Cart.items[+q.dataset.q].q+ +q.dataset.d)}else if(r)Cart.set(+r.dataset.rm,0);else return;renderCart()});
 function drawer(o){$("#drawer").classList.toggle("open",o);$("#ov").classList.toggle("open",o);$("#drawer").setAttribute("aria-hidden",!o);if(o)$("#cx").focus()}
@@ -1568,9 +1570,8 @@ function vsEnhance(o){try{
  const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
  const au=document.createElement("div");au.className="vs-aura";au.setAttribute("aria-hidden","true");au.innerHTML="<i></i><i></i>";mdl.insertBefore(au,mdl.firstChild);
  vsSplit(mdl.querySelector("h3"));
- mdl.classList.add("vs-intro");mdl.classList.toggle("vs-nopp",!(window.CSS&&CSS.registerProperty));
- if(pmg){pmg.classList.add("vs-intro-pm");pmg.addEventListener("click",()=>pmg.classList.remove("vs-intro-pm"),true)}
- setTimeout(()=>{mdl.classList.remove("vs-intro");pmg&&pmg.classList.remove("vs-intro-pm")},3600);
+ mdl.classList.toggle("vs-nopp",!(window.CSS&&CSS.registerProperty));
+  setTimeout(()=>{mdl.classList.remove("vs-intro");pmg&&pmg.classList.remove("vs-intro-pm")},3600);
  /* labels + animated-border inputs + completion tick */
  cf.querySelectorAll(".fld").forEach(l=>{const inp=l.querySelector("input");if(!inp)return;
   const tn=[...l.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
@@ -1594,13 +1595,13 @@ function vsEnhance(o){try{
  /* summary rows + rolling numbers */
  const rows=[...cf.querySelectorAll(".ck-card>.row")];rows.pop();let ri=0;
  rows.forEach(r=>{if(r.id==="promoDiscountRow")return;const t=1.05+ri++*.09;r.classList.add("vs-sum");r.style.setProperty("--vs-t",t.toFixed(2)+"s");if(r.querySelector("#checkoutTotal"))r.classList.add("vs-total");
-  if(!reduce)r.querySelectorAll(".price").forEach(p=>vsRoll(p,0,1200,(t+.25)*1000))});
+  r.querySelectorAll(".price").forEach(p=>{p._vsC=vsNum(p.textContent);p._vsF=p.textContent})});
  if(!reduce){vsObs=new MutationObserver(recs=>{const seen=new Set();recs.forEach(r=>{const el=r.target.nodeType===3?r.target.parentNode:r.target;if(!el||seen.has(el))return;seen.add(el);
    const txt=el.textContent,to=vsNum(txt);if(isNaN(to))return;if(txt===el._vsF){el._vsR=(el._vsR||0)+1;return}
    vsRoll(el,isNaN(el._vsC)?0:el._vsC,750,0)})});
   ["#checkoutTotal","#promoDiscountAmount"].forEach(s=>{const el=o.querySelector(s);if(el)vsObs.observe(el,{childList:true,characterData:true,subtree:true})})}
 }catch(x){}}
-document.getElementById("chk").onclick=()=>{if(!Cart.items.length)return toast(t("cartEmpty"));const si=stockIssue();if(si)return toast(si);drawer(false);const sub=Cart.total(),ship=+ST.ship||0;let shot=null,shotP=null,shotNo=null,appliedPromo=null,discount=0;const calcTotal=()=>Math.max(0,sub-discount)+ship;
+document.getElementById("chk").onclick=()=>{if(!Cart.items.length)return toast(t("cartEmpty"));const si=stockIssue();if(si)return toast(si);{const d=$("#drawer"),v=$("#ov");d.style.transition=v.style.transition="none";drawer(false);void d.offsetWidth;d.style.transition=v.style.transition=""}const sub=Cart.total(),ship=+ST.ship||0;let shot=null,shotP=null,shotNo=null,appliedPromo=null,discount=0;const calcTotal=()=>Math.max(0,sub-discount)+ship;
 const o=modal(`<h3>${tr("إتمام الشراء","Checkout")}</h3><form id="cf"><div class="ck-main"><section class="ck-sec"><div class="ck-h"><i>1</i><span>${tr("بيانات التوصيل","Delivery details")}</span></div><div class="g2"><label class="fld">${tr("الاسم","Name")}<input name="name" required></label><label class="fld">${tr("الموبايل","Phone")}<input name="phone" required inputmode="tel" pattern="[0-9+ ]{10,15}"></label></div>
 <label class="fld">${tr("البريد الإلكتروني","Email Address")}<input name="email" type="email" required inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="name@example.com" pattern="[^@ ]+@[^@ ]+[.][^@ ]{2,}"></label>
 <div class="g2"><label class="fld">${tr("المحافظة","Governorate")}<input name="gov" required></label><label class="fld">${tr("العنوان بالتفصيل","Address")}<input name="addr" required></label></div>
@@ -1612,7 +1613,7 @@ const o=modal(`<h3>${tr("إتمام الشراء","Checkout")}</h3><form id="cf"
 
 <p class="err" id="er"></p>
 <div class="row ck-act"><button type="button" class="btn" id="cc">${tr("إلغاء","Cancel")}</button><button class="btn" id="cs">${tr("تأكيد الطلب","Place order")}</button></div></div></aside></form>`);
-o.classList.add("checkout-full");document.body.style.overflow="hidden";o.querySelector(".mdl").scrollTop=0;vsEnhance(o);vsReveal(o);
+o.classList.add("checkout-full");document.body.style.overflow="hidden";o.querySelector(".mdl").scrollTop=0;vsEnhance(o);
 o.querySelector("#cc").onclick=closeM;
 let pmSel=(PAY.cod&&PAY.cod.on)?"cod":"";const pmg=o.querySelector("#pmg");
 let payLast=NaN,payEl=null;const payRM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2476,6 +2477,68 @@ h3.rv{transform:translate3d(0,30px,0) scale(.9);transform-origin:50% 100%}
 #mo.checkout-full .rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1!important;transform:none!important;transition:none!important}.ck-h.rv i{transform:none!important}}
 
+
+/* ---- product cards: Add-to-cart stays fixed at the bottom, discount always visible ---- */
+.grid{align-items:stretch}
+.card{display:flex;flex-direction:column;min-width:0}
+.card>.row{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;margin-top:11px}
+.card>.row h3{margin-top:0;min-height:calc(2*1.35em);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* price block always reserves two lines: current price on line 1, old price + -% badge on line 2 */
+.card>.row>.price,.card>.row>.price-sale{min-height:42px;align-content:flex-start}
+.card>.row>.price-sale{display:flex;flex-wrap:wrap;column-gap:8px;row-gap:2px;align-items:center}
+.card>.row>.price-sale .now{flex:0 0 100%}
+.card .sz{margin-bottom:10px}
+.card .mini{margin-top:auto}
+/* product page: price line keeps the same height with or without a discount */
+.pdg h2+p{min-height:44px;display:flex;align-items:center}
+.pdg h2+p .price-sale{flex-wrap:nowrap}
+
+/* ======== BAG (cart drawer) redesign + new button look ======== */
+.ov{background:rgba(10,10,10,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.drawer{background:var(--bg);padding:0;border-radius:28px 0 0 28px;box-shadow:-40px 0 90px -40px rgba(0,0,0,.45);overflow:hidden}
+[dir=rtl] .drawer{border-radius:0 28px 28px 0;box-shadow:40px 0 90px -40px rgba(0,0,0,.45)}
+@media(max-width:480px){.drawer,[dir=rtl] .drawer{border-radius:0}}
+.dr-h{display:flex;align-items:center;gap:10px;padding:calc(22px + env(safe-area-inset-top,0px)) 22px 16px}
+.dr-h h2{font-weight:900;font-size:26px;line-height:1.2}
+.dr-n{min-width:26px;height:26px;padding:0 8px;border-radius:13px;background:#0a0a0a;color:#fff;font:800 12px/26px Syne,sans-serif;text-align:center}
+.dr-h .x{margin-inline-start:auto;width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #0000001a;font-size:22px;line-height:1;display:grid;place-items:center;transition:background .3s,color .3s,transform .4s var(--ease)}
+.dr-h .x:hover{background:#0a0a0a;color:#fff;transform:rotate(90deg)}
+.drawer .items{flex:1;margin:0;padding:6px 18px 18px;display:flex;flex-direction:column;gap:12px;overflow:auto;overscroll-behavior:contain}
+.drawer .it{grid-template-columns:76px 1fr auto;gap:14px;padding:12px;border:0;border-radius:22px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.04),0 14px 30px -22px rgba(0,0,0,.3);align-items:center}
+.drawer .it .art{width:76px;height:96px;border-radius:15px}
+.drawer .it strong{display:block;font-size:15px;line-height:1.35;font-weight:700}
+.drawer .qty{margin-top:8px!important;background:var(--bg);border:0;border-radius:999px;padding:3px;gap:2px}
+.drawer .qty button{width:30px;height:30px;border-radius:50%;background:#fff;font-size:17px;line-height:1;display:grid;place-items:center;box-shadow:0 1px 2px rgba(0,0,0,.12);transition:background .25s,color .25s,transform .25s var(--ease)}
+.drawer .qty button:hover{background:#0a0a0a;color:#fff}.drawer .qty button:active{transform:scale(.88)}
+.drawer .qty span{min-width:28px;font-size:14px;font-weight:700}
+.drawer .it>div:last-child{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end}
+.drawer .it .price-sale{flex-direction:column;align-items:flex-end;gap:2px;flex-wrap:nowrap}
+.drawer .it .price-sale .now,.drawer .it .price{font-size:14px}
+.drawer .it [data-rm]{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:6px 11px;border-radius:999px;background:#f4f4f2;color:#6f6f6b;font-size:12px;font-weight:600;transition:background .25s,color .25s}
+.drawer .it [data-rm]::after{display:none}
+.drawer .it [data-rm]:hover{background:#fdecea;color:#c62828}
+.drawer .empty{padding:70px 20px;font-size:16px;text-align:center;color:var(--g2)}
+.drawer .empty::before{content:"";display:block;width:68px;height:68px;margin:0 auto 14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b5b5b0' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8h12l-1 12H7L6 8z'/%3E%3Cpath d='M9 8V6a3 3 0 0 1 6 0v2'/%3E%3C/svg%3E") center/contain no-repeat}
+.dr-f{background:#fff;border-radius:26px 26px 0 0;padding:18px 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -18px 40px -26px rgba(0,0,0,.28)}
+.dr-sub{margin-bottom:14px;font-size:14px;font-weight:600;color:var(--g2)}
+.dr-sub .price{font-size:22px;font-weight:800;color:var(--ink)}
+/* new button look */
+.dr-chk{width:100%;justify-content:center;gap:12px;height:58px;padding:0 24px;border-radius:18px;font-size:15px;font-weight:700;background:linear-gradient(135deg,#2a2a2a 0%,#0a0a0a 60%);box-shadow:0 18px 32px -16px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14)}
+.dr-chk::after{display:none}
+.dr-chk svg{transition:translate .35s var(--ease)}
+[dir=rtl] .dr-chk svg{transform:scaleX(-1)}
+.dr-chk:hover{transform:translateY(-2px);box-shadow:0 24px 36px -16px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.14)}
+.dr-chk:hover svg{translate:4px 0}[dir=rtl] .dr-chk:hover svg{translate:-4px 0}
+.dr-chk.is-empty{opacity:.45}
+/* Add to cart buttons (cards + product page) */
+.card .mini,.pdg [data-add]{border-radius:16px;font-weight:700;letter-spacing:.01em;transition:background .3s,color .3s,box-shadow .3s,transform .3s var(--ease)}
+.card .mini::after,.pdg [data-add]::after{display:none}
+.card .mini{background:#fff;color:#0a0a0a;box-shadow:inset 0 0 0 1.5px #0a0a0a;padding:12px}
+.card .mini:hover,.card:hover .mini{background:#0a0a0a;color:#fff}
+.pdg [data-add]{width:100%;justify-content:center;height:56px;padding:0 28px;background:linear-gradient(135deg,#2a2a2a 0%,#0a0a0a 60%);box-shadow:0 18px 32px -16px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14)}
+
+/* checkout opens instantly: no backdrop/page entrance animation */
+#mo.checkout-full.on,#mo.checkout-full .mdl{animation:none!important}
 </style>
 <div id="ss-share" role="dialog" aria-live="polite">
  <button type="button" aria-label="إغلاق">×</button>
