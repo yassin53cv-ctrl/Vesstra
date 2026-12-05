@@ -1602,7 +1602,7 @@ function vsEnhance(o){try{
    vsRoll(el,isNaN(el._vsC)?0:el._vsC,750,0)})});
   ["#checkoutTotal","#promoDiscountAmount"].forEach(s=>{const el=o.querySelector(s);if(el)vsObs.observe(el,{childList:true,characterData:true,subtree:true})})}
 }catch(x){}}
-document.getElementById("chk").onclick=()=>{if(!Cart.items.length)return toast(t("cartEmpty"));const si=stockIssue();if(si)return toast(si);drawer(false);const sub=Cart.total(),ship=+ST.ship||0;let shot=null,shotP=null,shotNo=null,appliedPromo=null,discount=0;const calcTotal=()=>Math.max(0,sub-discount)+ship;
+window.vsStockIssue=stockIssue;document.getElementById("chk").onclick=()=>{if(!Cart.items.length)return toast(t("cartEmpty"));const si=stockIssue();if(si)return toast(si);drawer(false);const sub=Cart.total(),ship=+ST.ship||0;let shot=null,shotP=null,shotNo=null,appliedPromo=null,discount=0;const calcTotal=()=>Math.max(0,sub-discount)+ship;
 const o=modal(`<h3>${tr("إتمام الشراء","Checkout")}</h3><form id="cf"><div class="ck-main"><section class="ck-sec"><div class="ck-h"><i>1</i><span>${tr("بيانات التوصيل","Delivery details")}</span></div><div class="g2"><label class="fld">${tr("الاسم","Name")}<input name="name" required></label><label class="fld">${tr("الموبايل","Phone")}<input name="phone" required inputmode="tel" pattern="[0-9+ ]{10,15}"></label></div>
 <label class="fld">${tr("البريد الإلكتروني","Email Address")}<input name="email" type="email" required inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="name@example.com" pattern="[^@ ]+@[^@ ]+[.][^@ ]{2,}"></label>
 <div class="g2"><label class="fld">${tr("المحافظة","Governorate")}<input name="gov" required></label><label class="fld">${tr("العنوان بالتفصيل","Address")}<input name="addr" required></label></div>
@@ -2547,25 +2547,34 @@ h3.rv{transform:translate3d(0,30px,0) scale(.9);transform-origin:50% 100%}
 .drawer.open .dr-f{animation:drUp .7s .22s var(--ease) backwards}
 .drawer.open .dr-h{animation:drUp .6s .12s var(--ease) backwards}
 
-/* ---- intro between the bag and the checkout ---- */
-#ckIntro{position:fixed;inset:0;z-index:300;background:#0a0a0a;color:#fff;display:grid;place-items:center;overflow:hidden;pointer-events:auto;clip-path:circle(0 at var(--x,50%) var(--y,90%));-webkit-tap-highlight-color:transparent}
-#ckIntro::before{content:"";position:absolute;width:90vmax;height:90vmax;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.10),transparent 70%);animation:ckiGlow 2.4s ease-out both}
+/* ---- intro between the bag and the checkout (v2) ---- */
+#ckIntro{position:fixed;inset:0;z-index:300;color:#fff;display:grid;place-items:center;overflow:hidden;pointer-events:auto;clip-path:circle(0 at var(--x,50%) var(--y,90%));-webkit-tap-highlight-color:transparent}
 #ckIntro.in{animation:ckiOpen .6s var(--ease) forwards}
-#ckIntro.out{animation:ckiOut .8s cubic-bezier(.76,0,.24,1) forwards}
+#ckIntro.out{pointer-events:none}
 @keyframes ckiOpen{to{clip-path:circle(150% at var(--x,50%) var(--y,90%))}}
-@keyframes ckiOut{from{clip-path:inset(0)}to{clip-path:inset(0 0 100% 0)}}
-@keyframes ckiGlow{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
-.cki-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px;text-align:center}
-.cki-wm{font-size:clamp(34px,10vw,88px);line-height:1.15;display:flex;gap:.02em}
-.cki-wm span{display:inline-block;overflow:hidden;padding:.12em .02em .16em}
-.cki-wm b{display:inline-block;font-weight:inherit;transform:translateY(115%) rotate(4deg);animation:ckiRise .9s var(--ease) forwards;animation-delay:calc(.38s + var(--i)*.07s)}
-@keyframes ckiRise{to{transform:none}}
-.cki-ln{width:min(240px,56vw);height:2px;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden}
-.cki-ln i{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left center;animation:ckiLine 1.05s .6s cubic-bezier(.65,0,.35,1) forwards}
-[dir=rtl] .cki-ln i{transform-origin:right center}
-@keyframes ckiLine{to{transform:scaleX(1)}}
-.cki-tx{font:700 12px/1 Syne,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#a3a39e;opacity:0;transform:translateY(10px);animation:ckiTx .7s .95s var(--ease) forwards}
-[dir=rtl] .cki-tx{letter-spacing:.05em;font-family:inherit;font-size:14px}
+.cki-a,.cki-b{position:absolute;left:0;right:0;height:50.6%;background:#0a0a0a}
+.cki-a{top:0}.cki-b{bottom:0}
+#ckIntro.out .cki-a{animation:ckiUp .9s .12s cubic-bezier(.76,0,.24,1) forwards}
+#ckIntro.out .cki-b{animation:ckiDown .9s .12s cubic-bezier(.76,0,.24,1) forwards}
+@keyframes ckiUp{to{transform:translateY(-101%)}}
+@keyframes ckiDown{to{transform:translateY(101%)}}
+.cki-in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:20px;padding:24px;text-align:center}
+#ckIntro.out .cki-in{animation:ckiFade .4s ease forwards}
+@keyframes ckiFade{to{opacity:0;transform:scale(1.08)}}
+.cki-in::before{content:"";position:absolute;left:50%;top:38%;width:min(120vw,720px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,rgba(216,196,154,.16),transparent 70%);animation:ckiGlow 1.8s ease-out both;pointer-events:none;z-index:-1}
+@keyframes ckiGlow{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.cki-svg{width:clamp(104px,30vw,140px);height:auto;overflow:visible;animation:ckiPop .9s .15s var(--vs-spring,cubic-bezier(.34,1.56,.64,1)) both}
+@keyframes ckiPop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+.cki-svg circle,.cki-svg path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.cki-svg .r0{stroke:rgba(255,255,255,.12);stroke-width:1.5}
+.cki-svg .r1{stroke:#d8c49a;stroke-width:2.2;stroke-dasharray:327;stroke-dashoffset:327;transform-box:fill-box;transform-origin:center;transform:rotate(-90deg);animation:ckiDash 1.35s .4s cubic-bezier(.65,0,.35,1) forwards}
+.cki-svg .v{stroke:#fff;stroke-width:3.6;stroke-dasharray:90;stroke-dashoffset:90;animation:ckiDash .75s .55s cubic-bezier(.65,0,.35,1) forwards}
+@keyframes ckiDash{to{stroke-dashoffset:0}}
+.cki-wm{font:800 clamp(22px,6.4vw,34px)/1 Syne,sans-serif;direction:ltr;margin-inline-end:-.3em;opacity:0;animation:ckiWm 1.1s .8s var(--ease) forwards}
+@keyframes ckiWm{from{opacity:0;letter-spacing:.75em}to{opacity:1;letter-spacing:.3em}}
+.cki-sm{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border:1px solid rgba(255,255,255,.16);border-radius:999px;font:600 13px/1 Outfit,system-ui,sans-serif;color:#cfcfca;background:rgba(255,255,255,.04);opacity:0;transform:translateY(12px);animation:ckiTx .8s 1.05s var(--ease) forwards}
+.cki-sm i{width:3px;height:3px;border-radius:50%;background:#d8c49a}
+.cki-sm b{color:#fff;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 @keyframes ckiTx{to{opacity:1;transform:none}}
 </style>
 <div id="ss-share" role="dialog" aria-live="polite">
@@ -2598,16 +2607,20 @@ h3.rv{transform:translate3d(0,30px,0) scale(.9);transform-origin:50% 100%}
  b.onclick=function(ev){
   if(busy)return;
   if(!Cart.items.length)return toast(t("cartEmpty"));
-  var si=stockIssue();if(si)return toast(si);
+  var si=window.vsStockIssue?window.vsStockIssue():null;if(si)return toast(si);
   if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return open.call(b,ev);
   busy=true;
   var r=b.getBoundingClientRect(),el=document.createElement("div");
   el.id="ckIntro";el.setAttribute("aria-hidden","true");
   el.style.setProperty("--x",(r.left+r.width/2)+"px");el.style.setProperty("--y",(r.top+r.height/2)+"px");
-  el.innerHTML='<div class="cki-in"><div class="cki-wm wm" dir="ltr">'+"VESTRA".split("").map(function(c,k){return '<span><b style="--i:'+k+'">'+c+'</b></span>'}).join("")+'</div><div class="cki-ln"><i></i></div><div class="cki-tx">'+(L=="ar"?"إتمام الشراء":"Checkout")+'</div></div>';
+  var n=Cart.count(),tot=Cart.total(),ar=L=="ar";
+  var lab=ar?n+(n==1?" منتج":" منتجات"):n+(n==1?" item":" items");
+  el.innerHTML='<div class="cki-a"></div><div class="cki-b"></div><div class="cki-in"><svg class="cki-svg" viewBox="0 0 120 120" aria-hidden="true"><circle class="r0" cx="60" cy="60" r="52"/><circle class="r1" cx="60" cy="60" r="52"/><path class="v" d="M38 42L60 80L82 42"/></svg><div class="cki-wm">VESTRA</div><div class="cki-sm"><span>'+lab+'</span><i></i><b id="ckiTot">0 EGP</b></div></div>';
+  var tn=Number(tot)||0,tf=function(v){return Math.round(v).toLocaleString("en-US")+" EGP"},t0=performance.now()+1150,tb;
+  requestAnimationFrame(function tick(now){tb=tb||el.querySelector("#ckiTot");if(!tb||!el.isConnected)return;var p=Math.min(1,Math.max(0,(now-t0)/900));tb.textContent=tf(tn*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(tick)});
   document.body.appendChild(el);void el.offsetWidth;el.classList.add("in");
   setTimeout(function(){drawer(false)},620);
-  setTimeout(function(){try{open.call(b,ev)}catch(e){}el.classList.add("out");setTimeout(function(){el.remove();busy=false},900)},1750);
+  setTimeout(function(){try{open.call(b,ev)}catch(e){}el.classList.add("out");setTimeout(function(){el.remove();busy=false},1200)},2050);
   setTimeout(function(){if(el.isConnected){el.remove()}busy=false},4500);
  };
 })();
