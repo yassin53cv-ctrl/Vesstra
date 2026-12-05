@@ -1526,9 +1526,74 @@ function autoAd(){const a=AD;if(!a||a.active!==true)return;if(!(a.title||a.text|
 /* ---- modal helper ---- */
 function modal(html){let o=document.getElementById("mo");if(!o){o=document.createElement("div");o.id="mo";o.className="ovl";document.body.appendChild(o);o.addEventListener("mousedown",e=>{if(e.target==o)closeM()});o.addEventListener("touchmove",e=>{if(!e.target.closest(".mdl"))e.preventDefault()},{passive:false})}if(o.classList.contains("checkout-full"))document.body.style.overflow="";o.classList.remove("dk","checkout-full","vs-success");o.innerHTML=`<div class="mdl">${html}</div>`;o.classList.add("on");return o}
 const closeM=()=>{const o=document.getElementById("mo");if(!o)return;o.classList.remove("on","checkout-full","vs-success");document.body.style.overflow=""};
+/* ===== VESTRA: pending WhatsApp receipt (warning + cart box) ===== */
+const VS_PEND="vestra-wa-pending";
+function vsPend(v){try{if(v===undefined)return JSON.parse(localStorage.getItem(VS_PEND)||"null");if(v===null)localStorage.removeItem(VS_PEND);else localStorage.setItem(VS_PEND,JSON.stringify(v))}catch(e){return null}}
+const vsWaUrl=o=>"https://wa.me/201022950178?text="+encodeURIComponent("Hello VESTRA \u{1F44B}\nI'd like to confirm my order.\nOrder number: "+o.id+"\nTotal: "+money(+o.total||0)+"\nName: "+(o.name||"")+"\n(Receipt attached)");
+const loadImg=src=>new Promise(r=>{if(!src)return r(null);const im=new Image();im.crossOrigin="anonymous";im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
+async function vsMakeReceipt(o){const placed=new Date(o.at),dateTxt=isNaN(placed)?"":placed.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),fmtM=v=>money(+v||0),ship=+o.ship||0,disc=+o.discount||0;const logoW=await(async()=>{try{const el=document.querySelector(".dock .logo img");if(!el||!el.src)return null;const im=await loadImg(el.src);if(!im)return null;const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext("2d");g.drawImage(im,0,0);g.globalCompositeOperation="source-in";g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);return c}catch(e){return null}})();const imgs=await Promise.all((o.items||[]).map(i=>{const p=P.find(x=>String(x.id)===String(i.id))||{};return loadImg(p.img||p.image||(p.images&&p.images[0])||"")}));return new Promise(res=>{
+  const items=o.items||[],W=900,dpr=2,F="Manrope,'IBM Plex Sans Arabic',system-ui,sans-serif";
+  const big=document.createElement("canvas");big.width=W*dpr;big.height=(1500+items.length*140)*dpr;
+  const x=big.getContext("2d");x.scale(dpr,dpr);x.textBaseline="alphabetic";
+  const T=(t,px,py,sz,w,col,al)=>{x.font=w+" "+sz+"px "+F;x.fillStyle=col||"#0b0b0b";x.textAlign=al||"left";x.fillText(String(t),px,py)};
+  const fit=(t,mw,sz,w)=>{x.font=w+" "+sz+"px "+F;t=String(t);while(x.measureText(t).width>mw&&t.length>3)t=t.slice(0,-2);return t};
+  const wrap=(t,mw)=>{const out=[];let l="";String(t).split(/\s+/).forEach(wd=>{const n=l?l+" "+wd:wd;if(x.measureText(n).width>mw&&l){out.push(l);l=wd}else l=n});if(l)out.push(l);return out};
+  const line=y=>{x.fillStyle="#e9e9e9";x.fillRect(60,y,W-120,2)};
+  x.fillStyle="#fff";x.fillRect(0,0,W,big.height/dpr);
+  x.fillStyle="#0b0b0b";x.fillRect(0,0,W,160);
+  if(logoW){const lh=62,lw=lh*logoW.width/logoW.height;x.drawImage(logoW,(W-lw)/2,30,lw,lh)}else{try{x.letterSpacing="14px"}catch(e){}T("VESTRA",W/2+7,82,46,800,"#fff","center")}
+  try{x.letterSpacing="4px"}catch(e){}T("ORDER RECEIPT",W/2+2,134,17,700,"#9a9a9a","center");try{x.letterSpacing="0px"}catch(e){}
+  T("DATE",60,222,16,700,"#6b6b6b");T(dateTxt||"—",60,268,34,800);line(300);
+  T("ITEMS",60,350,16,700,"#6b6b6b");let y=392;
+  if(items.length>5){const cols=3,gap=20,cw=(W-120-gap*(cols-1))/cols,ih=230,ch=ih+104,top=y-34;
+   items.forEach((i,n)=>{const cx=60+(n%cols)*(cw+gap),cy=top+Math.floor(n/cols)*(ch+22),im=imgs[n],v=[i.size,i.col].filter(Boolean).join(" · ");
+    x.save();x.beginPath();x.roundRect?x.roundRect(cx,cy,cw,ih,16):x.rect(cx,cy,cw,ih);x.clip();x.fillStyle="#f3f3f3";x.fillRect(cx,cy,cw,ih);
+    if(im){const r=Math.max(cw/im.width,ih/im.height),dw=im.width*r,dh=im.height*r;x.drawImage(im,cx+(cw-dw)/2,cy+(ih-dh)/2,dw,dh)}x.restore();
+    T(fit(i.nm||"Item",cw,20,800),cx,cy+ih+32,20,800);
+    T(fit("Qty: "+(+i.q||1)+(v?" · "+v:""),cw,15,600),cx,cy+ih+58,15,600,"#6b6b6b");
+    T(fmtM((+i.price||0)*(+i.q||1)),cx,cy+ih+90,20,800)});
+   y=top+Math.ceil(items.length/cols)*(ch+22)-22+34}else{items.forEach((i,n)=>{const v=[i.size,i.col].filter(Boolean).join(" · "),im=imgs[n],ix=60,iy=y-34,iw=84,ih=108;
+   x.save();x.beginPath();x.roundRect?x.roundRect(ix,iy,iw,ih,14):x.rect(ix,iy,iw,ih);x.clip();x.fillStyle="#f3f3f3";x.fillRect(ix,iy,iw,ih);
+   if(im){const r=Math.max(iw/im.width,ih/im.height),dw=im.width*r,dh=im.height*r;x.drawImage(im,ix+(iw-dw)/2,iy+(ih-dh)/2,dw,dh)}x.restore();
+   const tx=ix+iw+22;T(fit(i.nm||"Item",470,24,800),tx,y,24,800);T("Qty: "+(+i.q||1)+(v?" · "+v:""),tx,y+32,17,600,"#6b6b6b");T(fmtM((+i.price||0)*(+i.q||1)),W-60,y,24,800,"#0b0b0b","right");y+=130});}
+  line(y-34);y+=24;
+  const row=(a,b,strong)=>{T(a,60,y,strong?28:21,strong?800:600,strong?"#0b0b0b":"#6b6b6b");T(b,W-60,y,strong?32:21,800,"#0b0b0b","right");y+=strong?58:42};
+  row("Subtotal",fmtM(o.sub));if(+o.discount)row("Discount","-"+fmtM(o.discount));row("Delivery",ship?fmtM(ship):"Free");line(y-14);y+=24;row("Total",fmtM(o.total),1);y+=10;line(y-18);y+=30;
+  T("DELIVERY DETAILS",60,y,16,700,"#6b6b6b");y+=42;
+  const det=(a,b)=>{T(a,60,y,16,700,"#6b6b6b");y+=32;x.font="800 23px "+F;wrap(b||"—",W-120).forEach(l=>{T(l,60,y,23,800);y+=34});y+=16};
+  det("Name",o.name);det("Phone",o.phone);det("Address",[o.addr,o.gov].filter(Boolean).join(", "));det("Payment",o.payLabel);
+  y+=24;
+  const f=document.createElement("canvas");f.width=W*dpr;f.height=y*dpr;f.getContext("2d").drawImage(big,0,0);
+  f.toBlob(b=>res(b),"image/png")})};
+const VS_WARN_AR="اوردرك متبعتش، لازم تبعت سكرين الريسيت.",VS_WARN_EN="Your order hasn't been sent. You must send the receipt screenshot.";
+function vsPendDone(){setTimeout(()=>{vsPend(null);vsPendUI()},400)}
+function vsPendUI(){
+ const o=vsPend();let box=document.getElementById("vsPendBox");
+ if(!o){if(box)box.remove();const w=document.getElementById("vsWarn");if(w)w.remove();return}
+ const dr=document.getElementById("drawer");if(!dr||box)return;
+ box=document.createElement("section");box.id="vsPendBox";dr.insertBefore(box,dr.querySelector(".dr-f"));
+ box.innerHTML=`<div class="pw-t"><span class="pw-i" aria-hidden="true">!</span><div><b class="pw-ar" dir="rtl">${VS_WARN_AR}</b><b class="pw-en" dir="ltr">${VS_WARN_EN}</b></div></div>
+ <div class="pw-b"><button type="button" class="pw-dl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg><span class="t"><span class="ar">تحميل الريسيت</span><small>Download receipt</small></span></button>
+ <a class="pw-wa" href="${vsWaUrl(o)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.4L3 21z"/><path d="M9.2 8.8c.4 2.4 2.6 4.6 5.1 5.2l1.2-1.3-1.9-1.1-.9.6c-.7-.4-1.3-1-1.6-1.7l.7-.9-1-1.9-1.6 1.1z"/></svg><span class="t"><span class="ar">ابعت على واتساب</span><small>Send on WhatsApp</small></span></a></div>`;
+ const dl=box.querySelector(".pw-dl");
+ dl.addEventListener("click",async()=>{if(dl.classList.contains("busy"))return;const t=dl.querySelector(".t");dl.classList.add("busy");t.innerHTML='<span class="ar">جاري التجهيز…</span><small>Preparing…</small>';
+  try{const blob=await vsMakeReceipt(o),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="VESTRA-receipt-"+String(o.id).replace(/[^\w-]/g,"")+".png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);t.innerHTML='<span class="ar">تم تحميل الريسيت ✓</span><small>Receipt downloaded ✓</small>'}
+  catch(e){console.error("receipt failed",e);t.innerHTML='<span class="ar">حاول تاني</span><small>Try again</small>'}dl.classList.remove("busy")});
+ box.querySelector(".pw-wa").addEventListener("click",vsPendDone)}
+function vsWarnShow(){
+ if(!vsPend()||document.getElementById("vsWarn"))return;
+ const w=document.createElement("div");w.id="vsWarn";w.setAttribute("role","alertdialog");w.setAttribute("aria-label","Order not sent");
+ w.innerHTML=`<div class="vw-c"><button type="button" class="vw-x" aria-label="Close">×</button><div class="vw-i" aria-hidden="true">!</div><p class="vw-ar" dir="rtl">${VS_WARN_AR}</p><p class="vw-en" dir="ltr">${VS_WARN_EN}</p><button type="button" class="vw-go"><span class="ar">افتح السلة</span><small>Open cart</small></button></div>`;
+ const kill=()=>w.remove();
+ w.addEventListener("click",e=>{if(e.target===w||e.target.closest(".vw-x"))kill()});
+ w.querySelector(".vw-go").addEventListener("click",()=>{kill();drawer(true)});
+ document.body.appendChild(w)}
+(function(){const go=()=>{vsPendUI();setTimeout(vsWarnShow,1200)};if(document.readyState==="complete")go();else window.addEventListener("load",go)})();
+
 function showClothingConfirmation(o){
  const online=o.payMethod!=="cod",placed=new Date(o.at);
  const dateTxt=isNaN(placed)?"":placed.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+ vsPend(o);vsPendUI();
  const fmtM=v=>money(+v||0),ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
  const I={
  bag:ic('<path d="M5 8h14l-1 12.5H6L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'),
@@ -1548,34 +1613,7 @@ function showClothingConfirmation(o){
  const WA_NUM="201022950178",WA_SHOW="+20 102 295 0178";
  const waText="Hello VESTRA \u{1F44B}\nI'd like to confirm my order.\nOrder number: "+o.id+"\nTotal: "+fmtM(o.total)+"\nName: "+(o.name||"")+"\n(Receipt attached)";
  const waUrl="https://wa.me/"+WA_NUM+"?text="+encodeURIComponent(waText);
- const loadImg=src=>new Promise(r=>{if(!src)return r(null);const im=new Image();im.crossOrigin="anonymous";im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
- const makeReceipt=async()=>{const logoW=await(async()=>{try{const el=document.querySelector(".dock .logo img");if(!el||!el.src)return null;const im=await loadImg(el.src);if(!im)return null;const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext("2d");g.drawImage(im,0,0);g.globalCompositeOperation="source-in";g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);return c}catch(e){return null}})();const imgs=await Promise.all((o.items||[]).map(i=>{const p=P.find(x=>String(x.id)===String(i.id))||{};return loadImg(p.img||p.image||(p.images&&p.images[0])||"")}));return new Promise(res=>{
-  const items=o.items||[],W=900,dpr=2,F="Manrope,'IBM Plex Sans Arabic',system-ui,sans-serif";
-  const big=document.createElement("canvas");big.width=W*dpr;big.height=(1500+items.length*140)*dpr;
-  const x=big.getContext("2d");x.scale(dpr,dpr);x.textBaseline="alphabetic";
-  const T=(t,px,py,sz,w,col,al)=>{x.font=w+" "+sz+"px "+F;x.fillStyle=col||"#0b0b0b";x.textAlign=al||"left";x.fillText(String(t),px,py)};
-  const fit=(t,mw,sz,w)=>{x.font=w+" "+sz+"px "+F;t=String(t);while(x.measureText(t).width>mw&&t.length>3)t=t.slice(0,-2);return t};
-  const wrap=(t,mw)=>{const out=[];let l="";String(t).split(/\s+/).forEach(wd=>{const n=l?l+" "+wd:wd;if(x.measureText(n).width>mw&&l){out.push(l);l=wd}else l=n});if(l)out.push(l);return out};
-  const line=y=>{x.fillStyle="#e9e9e9";x.fillRect(60,y,W-120,2)};
-  x.fillStyle="#fff";x.fillRect(0,0,W,big.height/dpr);
-  x.fillStyle="#0b0b0b";x.fillRect(0,0,W,160);
-  if(logoW){const lh=62,lw=lh*logoW.width/logoW.height;x.drawImage(logoW,(W-lw)/2,30,lw,lh)}else{try{x.letterSpacing="14px"}catch(e){}T("VESTRA",W/2+7,82,46,800,"#fff","center")}
-  try{x.letterSpacing="4px"}catch(e){}T("ORDER RECEIPT",W/2+2,134,17,700,"#9a9a9a","center");try{x.letterSpacing="0px"}catch(e){}
-  T("DATE",60,222,16,700,"#6b6b6b");T(dateTxt||"—",60,268,34,800);line(300);
-  T("ITEMS",60,350,16,700,"#6b6b6b");let y=392;
-  items.forEach((i,n)=>{const v=[i.size,i.col].filter(Boolean).join(" · "),im=imgs[n],ix=60,iy=y-34,iw=84,ih=108;
-   x.save();x.beginPath();x.roundRect?x.roundRect(ix,iy,iw,ih,14):x.rect(ix,iy,iw,ih);x.clip();x.fillStyle="#f3f3f3";x.fillRect(ix,iy,iw,ih);
-   if(im){const r=Math.max(iw/im.width,ih/im.height),dw=im.width*r,dh=im.height*r;x.drawImage(im,ix+(iw-dw)/2,iy+(ih-dh)/2,dw,dh)}x.restore();
-   const tx=ix+iw+22;T(fit(i.nm||"Item",470,24,800),tx,y,24,800);T("Qty: "+(+i.q||1)+(v?" · "+v:""),tx,y+32,17,600,"#6b6b6b");T(fmtM((+i.price||0)*(+i.q||1)),W-60,y,24,800,"#0b0b0b","right");y+=130});
-  line(y-34);y+=24;
-  const row=(a,b,strong)=>{T(a,60,y,strong?28:21,strong?800:600,strong?"#0b0b0b":"#6b6b6b");T(b,W-60,y,strong?32:21,800,"#0b0b0b","right");y+=strong?58:42};
-  row("Subtotal",fmtM(o.sub));if(+o.discount)row("Discount","-"+fmtM(o.discount));row("Delivery",ship?fmtM(ship):"Free");line(y-14);y+=24;row("Total",fmtM(o.total),1);y+=10;line(y-18);y+=30;
-  T("DELIVERY DETAILS",60,y,16,700,"#6b6b6b");y+=42;
-  const det=(a,b)=>{T(a,60,y,16,700,"#6b6b6b");y+=32;x.font="800 23px "+F;wrap(b||"—",W-120).forEach(l=>{T(l,60,y,23,800);y+=34});y+=16};
-  det("Name",o.name);det("Phone",o.phone);det("Address",[o.addr,o.gov].filter(Boolean).join(", "));det("Payment",o.payLabel);
-  y+=24;
-  const f=document.createElement("canvas");f.width=W*dpr;f.height=y*dpr;f.getContext("2d").drawImage(big,0,0);
-  f.toBlob(b=>res(b),"image/png")})};
+ const makeReceipt=()=>vsMakeReceipt(o);
  const overlay=modal("");overlay.classList.add("vs-success");
  const root=overlay.querySelector(".mdl");
  root.innerHTML=`<div class="vc-page">
@@ -1595,7 +1633,7 @@ function showClothingConfirmation(o){
  <section class="vc-sec vc-pay" style="--d:2.45s"><span class="vc-pay-ic">${online?I.wallet:I.truck}</span><p>${online?"We’ll review your submitted transfer confirmation and contact you if anything else is needed.":"We’ll contact you to confirm your order. You pay in cash to the courier when it arrives."}</p></section>
  <button class="vc-btn" type="button" data-vc-close>${I.bag}Continue shopping</button>
  <p class="vc-foot">Wear Your Confidence.</p></div>`;
- const close=()=>closeM();root.querySelectorAll("[data-vc-close]").forEach(b=>b.addEventListener("click",close));
+ const close=()=>closeM();root.querySelector(".vc-wabtn").addEventListener("click",vsPendDone);root.querySelectorAll("[data-vc-close]").forEach(b=>b.addEventListener("click",close));
  root.querySelector(".vc-brand").addEventListener("click",e=>{e.preventDefault();close()});
  const copy=root.querySelector("[data-vc-copy]"),live=root.querySelector(".vc-live");let timer;
  copy.addEventListener("click",async()=>{let ok=false;try{await navigator.clipboard.writeText(String(o.id));ok=true}catch(e){try{const ta=document.createElement("textarea");ta.value=String(o.id);ta.readOnly=true;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();ok=document.execCommand("copy");ta.remove()}catch(_){}}clearTimeout(timer);if(ok){copy.classList.add("is-copied");live.textContent="Order number copied";timer=setTimeout(()=>{copy.classList.remove("is-copied");live.textContent=""},2200)}else live.textContent="Press and hold the selected order number to copy it"});
@@ -2775,6 +2813,37 @@ h3.rv{transform:translate3d(0,30px,0) scale(.9);transform-origin:50% 100%}
 #mo.vs-success .vc-page .vc-h1 .ob b{animation:okFromBottom .95s 1.2s cubic-bezier(.22,1,.36,1) backwards}
 @keyframes okFromTop{from{opacity:0;transform:translateY(-115%)}}
 @keyframes okFromBottom{from{opacity:0;transform:translateY(115%)}}
+</style>
+<style id="vc-pend">
+#vsPendBox{flex:none;margin:0 18px 12px;padding:14px;border:1.5px solid #f04438;border-radius:18px;background:#fff1f0;color:#b42318;animation:pwIn .5s var(--ease) backwards}
+#vsPendBox .pw-t{display:flex;gap:11px;align-items:flex-start}
+#vsPendBox .pw-i,#vsWarn .vw-i{flex:none;display:grid;place-items:center;border-radius:50%;background:#d92d20;color:#fff;font:800 1rem Manrope,sans-serif}
+#vsPendBox .pw-i{width:28px;height:28px;animation:pwPulse 1.8s ease-in-out infinite}
+#vsPendBox b,#vsWarn p{display:block}
+.pw-ar,.vw-ar{font-family:'IBM Plex Sans Arabic','Alexandria',system-ui,sans-serif;font-weight:700;line-height:1.7;unicode-bidi:plaintext}
+.pw-en,.vw-en{font-family:'Manrope',system-ui,sans-serif;font-weight:700;line-height:1.5;opacity:.92}
+#vsPendBox .pw-ar{font-size:1rem}#vsPendBox .pw-en{font-size:.8rem;margin-top:1px}
+#vsPendBox .pw-b{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+#vsPendBox .pw-dl,#vsPendBox .pw-wa{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:8px 10px;border:0;border-radius:14px;color:#fff;text-decoration:none;cursor:pointer;font-family:inherit;text-align:center;transition:transform .25s var(--ease)}
+#vsPendBox .pw-dl{background:#0b0b0b}#vsPendBox .pw-wa{background:#25d366}
+#vsPendBox .pw-dl.busy{opacity:.7}
+#vsPendBox .pw-dl:active,#vsPendBox .pw-wa:active{transform:scale(.97)}
+#vsPendBox svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#vsPendBox .t,#vsWarn .vw-go{line-height:1.25}
+#vsPendBox .t .ar,#vsWarn .vw-go .ar{display:block;font-family:'IBM Plex Sans Arabic','Alexandria',system-ui,sans-serif;font-weight:700;font-size:.9rem}
+#vsPendBox .t small,#vsWarn .vw-go small{display:block;font:700 .68rem Manrope,sans-serif;opacity:.85}
+#vsWarn{position:fixed;inset:0;z-index:700;display:grid;place-items:center;padding:20px;background:rgba(60,8,4,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:pwFade .35s ease both}
+#vsWarn .vw-c{position:relative;width:min(400px,100%);padding:28px 22px 22px;border:2px solid #d92d20;border-radius:24px;background:#fff;text-align:center;color:#b42318;box-shadow:0 30px 80px -20px rgba(217,45,32,.6);animation:pwPop .55s cubic-bezier(.34,1.56,.64,1) both}
+#vsWarn .vw-i{width:54px;height:54px;margin:0 auto 14px;font-size:1.7rem;animation:pwPulse 1.8s ease-in-out infinite}
+#vsWarn .vw-ar{margin:0;font-size:1.25rem}#vsWarn .vw-en{margin:6px 0 0;font-size:.9rem}
+#vsWarn .vw-x{position:absolute;top:10px;inset-inline-end:12px;width:36px;height:36px;border:0;background:none;font-size:1.7rem;line-height:1;color:#b42318;cursor:pointer}
+#vsWarn .vw-go{margin-top:18px;width:100%;min-height:54px;border:0;border-radius:15px;background:#d92d20;color:#fff;cursor:pointer;font-family:inherit}
+@keyframes pwFade{from{opacity:0}}
+@keyframes pwPop{from{opacity:0;transform:translateY(16px) scale(.9)}}
+@keyframes pwIn{from{opacity:0;transform:translateY(10px)}}
+@keyframes pwPulse{0%,100%{box-shadow:0 0 0 0 rgba(217,45,32,.5)}60%{box-shadow:0 0 0 10px rgba(217,45,32,0)}}
+@media(prefers-reduced-motion:reduce){#vsPendBox,#vsPendBox *,#vsWarn,#vsWarn *{animation:none!important}}
+@media(max-width:380px){#vsPendBox .pw-b{grid-template-columns:1fr}}
 </style>
 </body>
 </html>
