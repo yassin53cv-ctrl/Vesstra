@@ -1548,9 +1548,10 @@ function showClothingConfirmation(o){
  const WA_NUM="201022950178",WA_SHOW="+20 102 295 0178";
  const waText="Hello VESTRA \u{1F44B}\nI'd like to confirm my order.\nOrder number: "+o.id+"\nTotal: "+fmtM(o.total)+"\nName: "+(o.name||"")+"\n(Receipt attached)";
  const waUrl="https://wa.me/"+WA_NUM+"?text="+encodeURIComponent(waText);
- const makeReceipt=()=>new Promise(res=>{
+ const loadImg=src=>new Promise(r=>{if(!src)return r(null);const im=new Image();im.crossOrigin="anonymous";im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
+ const makeReceipt=async()=>{const imgs=await Promise.all((o.items||[]).map(i=>{const p=P.find(x=>String(x.id)===String(i.id))||{};return loadImg(p.img||p.image||(p.images&&p.images[0])||"")}));return new Promise(res=>{
   const items=o.items||[],W=900,dpr=2,F="Manrope,'IBM Plex Sans Arabic',system-ui,sans-serif";
-  const big=document.createElement("canvas");big.width=W*dpr;big.height=(1500+items.length*80)*dpr;
+  const big=document.createElement("canvas");big.width=W*dpr;big.height=(1500+items.length*140)*dpr;
   const x=big.getContext("2d");x.scale(dpr,dpr);x.textBaseline="alphabetic";
   const T=(t,px,py,sz,w,col,al)=>{x.font=w+" "+sz+"px "+F;x.fillStyle=col||"#0b0b0b";x.textAlign=al||"left";x.fillText(String(t),px,py)};
   const fit=(t,mw,sz,w)=>{x.font=w+" "+sz+"px "+F;t=String(t);while(x.measureText(t).width>mw&&t.length>3)t=t.slice(0,-2);return t};
@@ -1559,11 +1560,13 @@ function showClothingConfirmation(o){
   x.fillStyle="#fff";x.fillRect(0,0,W,big.height/dpr);
   x.fillStyle="#0b0b0b";x.fillRect(0,0,W,160);
   try{x.letterSpacing="14px"}catch(e){}T("VESTRA",W/2+7,92,46,800,"#fff","center");try{x.letterSpacing="4px"}catch(e){}T("ORDER RECEIPT",W/2+2,130,17,700,"#9a9a9a","center");try{x.letterSpacing="0px"}catch(e){}
-  T("ORDER NUMBER",60,222,16,700,"#6b6b6b");T(o.id,60,268,38,800);
-  T(dateTxt||"",W-60,268,20,700,"#6b6b6b","right");line(300);
+  T("DATE",60,222,16,700,"#6b6b6b");T(dateTxt||"—",60,268,34,800);line(300);
   T("ITEMS",60,350,16,700,"#6b6b6b");let y=392;
-  items.forEach(i=>{const v=[i.size,i.col].filter(Boolean).join(" · ");T(fit(i.nm||"Item",560,24,800),60,y,24,800);T("Qty: "+(+i.q||1)+(v?" · "+v:""),60,y+30,17,600,"#6b6b6b");T(fmtM((+i.price||0)*(+i.q||1)),W-60,y,24,800,"#0b0b0b","right");y+=82});
-  line(y-18);y+=24;
+  items.forEach((i,n)=>{const v=[i.size,i.col].filter(Boolean).join(" · "),im=imgs[n],ix=60,iy=y-34,iw=84,ih=108;
+   x.save();x.beginPath();x.roundRect?x.roundRect(ix,iy,iw,ih,14):x.rect(ix,iy,iw,ih);x.clip();x.fillStyle="#f3f3f3";x.fillRect(ix,iy,iw,ih);
+   if(im){const r=Math.max(iw/im.width,ih/im.height),dw=im.width*r,dh=im.height*r;x.drawImage(im,ix+(iw-dw)/2,iy+(ih-dh)/2,dw,dh)}x.restore();
+   const tx=ix+iw+22;T(fit(i.nm||"Item",470,24,800),tx,y,24,800);T("Qty: "+(+i.q||1)+(v?" · "+v:""),tx,y+32,17,600,"#6b6b6b");T(fmtM((+i.price||0)*(+i.q||1)),W-60,y,24,800,"#0b0b0b","right");y+=130});
+  line(y-34);y+=24;
   const row=(a,b,strong)=>{T(a,60,y,strong?28:21,strong?800:600,strong?"#0b0b0b":"#6b6b6b");T(b,W-60,y,strong?32:21,800,"#0b0b0b","right");y+=strong?58:42};
   row("Subtotal",fmtM(o.sub));if(+o.discount)row("Discount","-"+fmtM(o.discount));row("Delivery",ship?fmtM(ship):"Free");line(y-14);y+=24;row("Total",fmtM(o.total),1);y+=10;line(y-18);y+=30;
   T("DELIVERY DETAILS",60,y,16,700,"#6b6b6b");y+=42;
@@ -1572,13 +1575,13 @@ function showClothingConfirmation(o){
   y+=10;x.fillStyle="#0b0b0b";const bx=y;x.beginPath();x.roundRect?x.roundRect(60,bx,W-120,150,24):x.rect(60,bx,W-120,150);x.fill();
   T("Send this receipt on WhatsApp to confirm your order",W/2,bx+58,22,800,"#fff","center");T(WA_SHOW,W/2,bx+104,30,800,"#25D366","center");y=bx+150+60;
   const f=document.createElement("canvas");f.width=W*dpr;f.height=y*dpr;f.getContext("2d").drawImage(big,0,0);
-  f.toBlob(b=>res(b),"image/png")});
+  f.toBlob(b=>res(b),"image/png")})};
  const overlay=modal("");overlay.classList.add("vs-success");
  const root=overlay.querySelector(".mdl");
  root.innerHTML=`<div class="vc-page">
  <header class="vc-hdr"><button class="vc-back" type="button" data-vc-close>${I.left}<span>Shop</span></button><a class="vc-brand" href="#" aria-label="VESTRA">VESTRA</a><span></span></header>
- <div class="vc-seal" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><linearGradient id="skG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#059669"/></linearGradient><radialGradient id="skD" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#4ade80"/><stop offset=".55" stop-color="#16a34a"/><stop offset="1" stop-color="#047857"/></radialGradient></defs><circle class="sk-glow" cx="60" cy="60" r="52"/><circle class="sk-wave" cx="60" cy="60" r="54"/><circle class="sk-wave sk-w2" cx="60" cy="60" r="54"/><circle class="sk-ring" cx="60" cy="60" r="56" pathLength="100"/><g class="sk-g"><circle class="sk-disc" cx="60" cy="60" r="45"/><path class="sk-shine" d="M31 52a32 32 0 0 1 58 0" /><path class="sk-tick" d="M40 61.5l13.5 13.5L82 47" pathLength="100"/></g></svg><span class="sk-dots">${[0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(n=>`<i style="--r:${Math.round(n*360/14)}deg;--dist:${72+((n*37)%5)*9}px;--c:${["#16a34a","#f5b301","#0b0b0b","#34d399","#f97316"][n%5]};--dl:${(n%4)*.04}s"></i>`).join("")}</span></div>
- <h1 class="vc-h1" id="confTitle" tabindex="-1" aria-label="Order Confirmed">${[..."Order Confirmed"].map((c,i)=>`<i style="--i:${i}" aria-hidden="true"${c===" "?' class="sp"':""}>${c}</i>`).join("")}</h1><div class="vc-line"></div><p class="vc-sub">Thank you for choosing VESTRA. Your order has been received successfully.</p>
+ <div class="vc-seal" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><radialGradient id="okD" cx=".35" cy=".28" r=".95"><stop offset="0" stop-color="#3a3a3a"/><stop offset=".6" stop-color="#0b0b0b"/><stop offset="1" stop-color="#000"/></radialGradient></defs><circle class="ok-wave" cx="60" cy="60" r="54"/><circle class="ok-wave ok-w2" cx="60" cy="60" r="54"/><circle class="ok-ring" cx="60" cy="60" r="56" pathLength="100"/><g class="ok-g"><circle class="ok-disc" cx="60" cy="60" r="46"/><circle class="ok-in" cx="60" cy="60" r="40"/><path class="ok-tick" d="M38.5 61.5L53 76l29-31.5" pathLength="100"/></g></svg><span class="sk-dots">${[0,1,2,3,4,5,6,7,8,9,10,11].map(n=>`<i style="--r:${Math.round(n*360/12)}deg;--dist:${74+((n*37)%5)*8}px;--c:${["#0b0b0b","#8a8a8a","#0b0b0b","#c9c9c9"][n%4]};--dl:${(n%4)*.04}s"></i>`).join("")}</span></div>
+ <h1 class="vc-h1" id="confTitle" tabindex="-1" aria-label="Order Confirmed"><span class="wd w1" aria-hidden="true"><b>Order</b></span><span class="wd w2" aria-hidden="true"><b>Confirmed</b></span></h1><div class="vc-line"></div><p class="vc-sub">Thank you for choosing VESTRA. Your order has been received successfully.</p>
  <div class="vc-ref"><div><span class="vc-ref-l">Order number</span><strong class="vc-no" dir="ltr">${esc(o.id)}</strong></div><button class="vc-copy" type="button" data-vc-copy aria-label="Copy order number"><span class="idle">${I.copy}Copy</span><span class="done">${I.tick}Copied</span></button><span class="vc-live" role="status" aria-live="polite"></span></div>
  <section class="vc-wa"><div class="vc-wa-alert"><span>!</span><div><b>One last step to confirm your order</b><p>Your order is confirmed only after you send us the receipt on WhatsApp.</p><p class="ar" dir="rtl">آخر خطوة عشان طلبك يتأكد: لازم تبعتلنا الإيصال على واتساب.</p></div></div>
  <ol class="vc-wsteps"><li style="--i:0" data-s1><i>1</i><div><b>Download the receipt</b><small class="ar" dir="rtl">حمّل الإيصال على موبايلك</small></div></li><li style="--i:1"><i>2</i><div><b>Tap “Send on WhatsApp”</b><small class="ar" dir="rtl">دوس على زرار واتساب</small></div></li><li style="--i:2"><i>3</i><div><b>Attach the receipt and send</b><small class="ar" dir="rtl">ارفق الإيصال واضغط إرسال</small></div></li></ol>
@@ -2753,6 +2756,25 @@ h3.rv{transform:translate3d(0,30px,0) scale(.9);transform-origin:50% 100%}
 #mo.vs-success .vc-dl svg,#mo.vs-success .vc-wabtn svg{width:22px;height:22px}
 #mo.vs-success .vc-dl:active,#mo.vs-success .vc-wabtn:active{transform:scale(.98)}
 #mo.vs-success .vc-wa-num{margin-top:12px;text-align:center;font-size:.8rem;font-weight:700;color:var(--m)}
+</style>
+<style id="vc-final">
+#mo.vs-success .vc-seal{width:140px;height:140px;margin:34px auto 20px}
+#mo.vs-success .vc-seal .ok-ring{fill:none;stroke:#0b0b0b;stroke-width:2;stroke-linecap:round;stroke-dasharray:100 100;transform:rotate(-90deg);animation:vcDraw 1s .1s cubic-bezier(.65,0,.35,1) backwards}
+#mo.vs-success .vc-seal .ok-g{transform-origin:60px 60px;animation:okPop .85s .7s cubic-bezier(.34,1.56,.64,1) backwards}
+#mo.vs-success .vc-seal .ok-disc{fill:url(#okD);stroke:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+#mo.vs-success .vc-seal .ok-in{fill:none;stroke:#fff;stroke-opacity:.22;stroke-width:1}
+#mo.vs-success .vc-seal .ok-tick{fill:none;stroke:#fff;stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100 100;animation:okTick .6s 1.15s cubic-bezier(.4,.9,.3,1) backwards}
+#mo.vs-success .vc-seal .ok-wave{fill:none;stroke:#0b0b0b;stroke-width:1.2;opacity:0;animation:vcWave 1.5s 1.5s var(--e)}
+#mo.vs-success .vc-seal .ok-w2{animation-delay:1.8s}
+@keyframes okPop{0%{opacity:0;transform:scale(0) rotate(-30deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes okTick{0%{stroke-dasharray:0 100;opacity:0}8%{opacity:1}100%{stroke-dasharray:100 100;opacity:1}}
+#mo.vs-success .vc-page .vc-h1{display:flex;flex-direction:column;align-items:center;margin:0;font-size:clamp(2.1rem,11.5vw,3.7rem);line-height:1;white-space:nowrap}
+#mo.vs-success .vc-page .vc-h1 .wd{display:block;overflow:hidden;padding:.06em .08em}
+#mo.vs-success .vc-page .vc-h1 b{display:block;font-family:'Playfair Display','DM Serif Display',Georgia,serif;font-weight:900;font-style:normal;text-transform:uppercase;letter-spacing:.005em;color:#000;line-height:1}
+#mo.vs-success .vc-page .vc-h1 .w1 b{animation:okFromTop .95s 1.05s cubic-bezier(.22,1,.36,1) backwards}
+#mo.vs-success .vc-page .vc-h1 .w2 b{animation:okFromBottom .95s 1.2s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes okFromTop{from{opacity:0;transform:translateY(-115%)}}
+@keyframes okFromBottom{from{opacity:0;transform:translateY(115%)}}
 </style>
 </body>
 </html>
