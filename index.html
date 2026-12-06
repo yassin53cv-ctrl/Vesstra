@@ -1057,13 +1057,96 @@ html[lang=en] #mo.checkout-full h3{font-family:'Cormorant Garamond',Georgia,seri
 <div class="ov" id="ov"></div>
 <aside class="drawer" id="drawer" aria-label="Cart" aria-hidden="true">
  <div class="dr-h"><h2 data-i="bag"></h2><span class="dr-n" id="bagn">0</span><button class="x" id="cx" aria-label="Close">×</button></div>
+ <div class="dr-tabs" id="drTabs"></div>
  <div class="items" id="items"></div>
+ <div class="mo" id="myOrders"></div>
  <div class="dr-f">
   <div class="row dr-sub"><span data-i="sub"></span><span class="price" id="subt"></span></div>
   <button class="btn dr-chk" id="chk"><span data-i="checkout"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
  </div>
 </aside>
 <div class="pd" id="pd" role="dialog" aria-modal="true" aria-label="Product"><div class="wrap" id="pdc"></div></div>
+<style id="vs-mo-css">
+/* ===== My orders + saved details + welcome ===== */
+.dr-tabs{display:flex;gap:4px;margin:0 22px 8px;padding:4px;border-radius:18px;background:#efefec}
+.dr-tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:42px;border-radius:14px;font-weight:700;font-size:14px;color:#6d6d69;transition:background .35s var(--ease),color .35s,box-shadow .35s}
+.dr-tabs button i{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#0a0a0a14;font:800 11px/20px Syne,sans-serif;text-align:center}
+.dr-tabs button.on{background:#fff;color:#0a0a0a;box-shadow:0 6px 16px -8px rgba(0,0,0,.35)}
+.dr-tabs button.on i{background:#0a0a0a;color:#fff}
+.drawer .mo{display:none;flex:1;overflow:auto;padding:10px 18px 24px;-webkit-overflow-scrolling:touch}
+.drawer[data-tab=orders] .mo{display:block}
+.drawer[data-tab=orders] .items,.drawer[data-tab=orders] .dr-f{display:none}
+.mo-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 14px}
+.mo-hd b{display:block;font-size:19px;font-weight:900;line-height:1.2}
+.mo-hd small{display:block;margin-top:2px;font-size:12px;font-weight:600;color:var(--g2);line-height:1.4}
+.mo-rf{flex:none;width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid #0a0a0a1a;display:grid;place-items:center;transition:background .3s,color .3s}
+.mo-rf svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mo-rf:hover{background:#0a0a0a;color:#fff}
+.mo-rf.spin svg{animation:moSpin .9s linear infinite}
+@keyframes moSpin{to{transform:rotate(360deg)}}
+.mo-card{--ac:#a15c00;--acb:#fff3d9;background:#fff;border:1px solid #0a0a0a14;border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 14px 30px -24px rgba(0,0,0,.5)}
+.mo-card.an{animation:moUp .65s var(--ease) both;animation-delay:calc(var(--i,0)*.08s)}
+@keyframes moUp{from{opacity:0;transform:translateY(16px)}}
+.mo-card[data-st=confirmed]{--ac:#0b5cad;--acb:#e6f1ff}
+.mo-card[data-st=shipped]{--ac:#5b3cc4;--acb:#eee9ff}
+.mo-card[data-st=delivered]{--ac:#0f7a43;--acb:#e2f6ea}
+.mo-card[data-st=cancelled]{--ac:#b3261e;--acb:#fdeceb}
+.mo-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.mo-no{font:800 15px/1.2 Syne,sans-serif;letter-spacing:.04em;direction:ltr;unicode-bidi:isolate;text-align:start}
+.mo-date{font-size:12px;font-weight:600;color:var(--g2);margin-top:4px}
+.mo-pill{flex:none;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:30px;background:var(--acb);color:var(--ac);font-weight:800;font-size:12.5px;line-height:1.2;white-space:nowrap}
+.mo-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ac);animation:moPulse 2s ease-out infinite}
+.mo-card[data-st=delivered] .mo-pill::before,.mo-card[data-st=cancelled] .mo-pill::before{animation:none}
+@keyframes moPulse{0%{box-shadow:0 0 0 0 var(--ac)}70%,100%{box-shadow:0 0 0 7px transparent}}
+.mo-trk{position:relative;display:flex;margin:20px 0 4px}
+.mo-trk::before{content:"";position:absolute;top:11px;inset-inline:12.5%;height:3px;border-radius:3px;background:#0a0a0a14}
+.mo-fill{position:absolute;top:11px;inset-inline-start:12.5%;height:3px;border-radius:3px;background:var(--ac);width:calc(75% * var(--p) / 3);animation:moFill 1s .25s var(--ease) backwards}
+@keyframes moFill{from{width:0}}
+.mo-s{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11px;font-weight:700;line-height:1.25;text-align:center;color:#9a9a96}
+.mo-s b{width:25px;height:25px;border-radius:50%;background:#fff;border:3px solid #dcdcd8;display:grid;place-items:center;transition:background .4s,border-color .4s,box-shadow .4s}
+.mo-s.done{color:#0a0a0a}
+.mo-s.done b{background:var(--ac);border-color:var(--ac)}
+.mo-s.done b::after{content:"";width:9px;height:5px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.mo-s.cur b{box-shadow:0 0 0 5px var(--acb)}
+.mo-msg{margin-top:14px;padding:11px 13px;border-radius:14px;background:var(--acb);color:var(--ac);font-size:13px;font-weight:700;line-height:1.5}
+.mo-its{margin-top:14px;padding-top:6px;border-top:1px dashed #0a0a0a22}
+.mo-it{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:8px 0}
+.mo-it .th{width:44px;height:56px;border-radius:10px;overflow:hidden;background:var(--g1)}
+.mo-it .th svg{width:100%;height:100%;display:block}
+.mo-it strong{display:block;font-size:13.5px;font-weight:700;line-height:1.3}
+.mo-it small{display:block;margin-top:2px;font-size:12px;font-weight:600;color:var(--g2)}
+.mo-it .pr{font:700 13px Outfit,system-ui,sans-serif;direction:ltr}
+.mo-tot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:12px;border-top:1px solid #0a0a0a14;font-weight:800;font-size:14px}
+.mo-tot b{font:800 17px Outfit,system-ui,sans-serif;direction:ltr}
+.mo-act{display:flex;gap:8px;margin-top:14px}
+.mo-dl{flex:1;height:48px;border-radius:15px;background:#0a0a0a;color:#fff;display:flex;align-items:center;justify-content:center;gap:9px;font-weight:700;font-size:14px;transition:transform .3s var(--ease),opacity .3s}
+.mo-dl svg,.mo-cp svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mo-dl:active,.mo-cp:active{transform:scale(.96)}
+.mo-dl.busy{opacity:.65;pointer-events:none}
+.mo-cp{flex:none;width:48px;height:48px;border-radius:15px;border:1px solid #0a0a0a22;display:grid;place-items:center;transition:background .3s,color .3s,transform .3s var(--ease)}
+.mo-cp.ok{background:#0f7a43;border-color:#0f7a43;color:#fff}
+.mo-empty{text-align:center;padding:46px 24px}
+.mo-ei{width:74px;height:74px;margin:0 auto 18px;border-radius:50%;background:#efefec;display:grid;place-items:center}
+.mo-ei svg{width:32px;height:32px;fill:none;stroke:#0a0a0a;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mo-empty b{display:block;font-size:18px;font-weight:900}
+.mo-empty p{margin:8px 0 22px;font-size:13.5px;font-weight:600;line-height:1.6;color:var(--g2)}
+.mo-shop{height:50px;padding:0 28px;border-radius:16px;background:#0a0a0a;color:#fff;font-weight:700;font-size:14px}
+.mo-foot{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:6px;padding:8px 0 6px;font-size:12.5px;font-weight:700}
+.mo-foot a{color:#0a0a0a;text-decoration:underline;text-underline-offset:3px}
+.mo-foot button{color:var(--g2);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+#vsWelcome{position:fixed;z-index:85;top:calc(env(safe-area-inset-top,0px) + 78px);left:50%;translate:-50% 0;width:min(420px,calc(100vw - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:22px;background:rgba(255,255,255,.93);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid #0a0a0a14;box-shadow:0 26px 50px -22px rgba(0,0,0,.5);animation:vswIn .8s var(--ease) both}
+#vsWelcome.out{animation:vswOut .5s var(--ease) forwards}
+@keyframes vswIn{from{opacity:0;transform:translateY(-18px) scale(.96)}}
+@keyframes vswOut{to{opacity:0;transform:translateY(-14px) scale(.97)}}
+.vsw-av{flex:none;width:42px;height:42px;border-radius:50%;background:#0a0a0a;color:#fff;display:grid;place-items:center;font:800 17px Syne,sans-serif}
+.vsw-tx{flex:1;min-width:0;line-height:1.35}
+.vsw-tx b{display:block;font-size:14.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vsw-tx small{display:block;margin-top:2px;font-size:12px;font-weight:600;color:var(--g2)}
+.vsw-or{flex:none;height:36px;padding:0 14px;border-radius:12px;background:#0a0a0a;color:#fff;font-weight:700;font-size:12.5px}
+.vsw-cl{flex:none;width:30px;height:30px;border-radius:50%;font-size:19px;line-height:1;color:var(--g2);display:grid;place-items:center}
+@media (prefers-reduced-motion:reduce){.mo-card.an,#vsWelcome,.mo-fill{animation:none}}
+.mo-sw{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #0003;vertical-align:-1px;margin-inline-start:6px}
+</style>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -1151,9 +1234,9 @@ $("#grid").addEventListener("click",e=>{const c=e.target.closest(".card");if(!c)
 $("#grid").addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.classList.contains("art"))openPD(+e.target.closest(".card").dataset.id)});
 function add(id,ci,sz,q){Cart.add(id,ci,sz,q);renderCart();toast(t("added"));const c=$("#cnt");c.classList.add("pop");setTimeout(()=>c.classList.remove("pop"),300)}
 function renderCart(){$("#cnt").textContent=Cart.count();{const bn=$("#bagn");if(bn)bn.textContent=Cart.count();const ck=$("#chk");if(ck)ck.classList.toggle("is-empty",!Cart.items.length)}$("#subt").textContent=money(Cart.total());
- $("#items").innerHTML=Cart.items.length?Cart.items.map((i,k)=>{const p=P.find(x=>x.id==i.id);return `<div class="it"><div class="art">${art(p,i.ci,0)}</div><div><strong>${nm(p)}</strong><div style="font-size:13px;color:var(--g2)">${i.size} · <span class="sw" style="display:inline-flex;margin:0"><span style="--c:${p.c[i.ci]}"></span></span></div><div class="qty" style="margin-top:6px"><button data-q="${k}" data-d="-1" aria-label="-">−</button><span>${i.q}</span><button data-q="${k}" data-d="1" aria-label="+">+</button></div></div><div style="text-align:end">${priceHTML({...p,p:p.p*i.q,oldPrice:oldPrice(p)*i.q})}<button class="lk" style="font-size:12px" data-rm="${k}">${t("remove")}</button></div></div>`}).join(""):`<p class="empty">${t("cartEmpty")}</p>`}
+ $("#items").innerHTML=Cart.items.length?Cart.items.map((i,k)=>{const p=P.find(x=>x.id==i.id);return `<div class="it"><div class="art">${art(p,i.ci,0)}</div><div><strong>${nm(p)}</strong><div style="font-size:13px;color:var(--g2)">${i.size} · <span class="sw" style="display:inline-flex;margin:0"><span style="--c:${p.c[i.ci]}"></span></span></div><div class="qty" style="margin-top:6px"><button data-q="${k}" data-d="-1" aria-label="-">−</button><span>${i.q}</span><button data-q="${k}" data-d="1" aria-label="+">+</button></div></div><div style="text-align:end">${priceHTML({...p,p:p.p*i.q,oldPrice:oldPrice(p)*i.q})}<button class="lk" style="font-size:12px" data-rm="${k}">${t("remove")}</button></div></div>`}).join(""):`<p class="empty">${t("cartEmpty")}</p>`;try{vsDrSync()}catch(e){}}
 $("#items").addEventListener("click",e=>{const q=e.target.closest("[data-q]"),r=e.target.closest("[data-rm]");if(q){Cart.set(+q.dataset.q,Cart.items[+q.dataset.q].q+ +q.dataset.d)}else if(r)Cart.set(+r.dataset.rm,0);else return;renderCart()});
-function drawer(o){$("#drawer").classList.toggle("open",o);$("#ov").classList.toggle("open",o);$("#drawer").setAttribute("aria-hidden",!o);const it=$("#items");clearTimeout(drawer.t);it.classList.remove("anim");if(o){$("#cx").focus();[...it.children].forEach((e,i)=>e.style.setProperty("--i",i));void it.offsetWidth;it.classList.add("anim");drawer.t=setTimeout(()=>it.classList.remove("anim"),2200)}}
+function drawer(o){if(o){try{vsDrOpen()}catch(e){}}$("#drawer").classList.toggle("open",o);$("#ov").classList.toggle("open",o);$("#drawer").setAttribute("aria-hidden",!o);const it=$("#items");clearTimeout(drawer.t);it.classList.remove("anim");if(o){$("#cx").focus();[...it.children].forEach((e,i)=>e.style.setProperty("--i",i));void it.offsetWidth;it.classList.add("anim");drawer.t=setTimeout(()=>it.classList.remove("anim"),2200)}}
 $("#nBag").onclick=()=>drawer(true);$("#cx").onclick=$("#ov").onclick=()=>drawer(false);
 $("#chk").onclick=()=>{if(!Cart.items.length)return toast(t("cartEmpty"));toast(t("chkMsg"))};
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){drawer(false);closePD()}});
@@ -1566,6 +1649,136 @@ async function vsMakeReceipt(o){const placed=new Date(o.at),dateTxt=isNaN(placed
   f.toBlob(b=>res(b),"image/png")})};
 vsPend(null); /* receipt is download-only now: clear any old pending state */
 
+/* ===== VESTRA: saved customer details + My orders + welcome (stored on the customer's own device) ===== */
+var VS_PROF_K="vestra-profile",VS_ORD_K="vestra-my-orders",vsTab="cart",vsForce=null,vsMoBusy=false,vsMoErr=false,vsMoAt=0,vsMoAnim=false;
+function vsJ(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}}
+function vsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function vsSaveCustomer(o){
+ try{
+  const pr=vsJ(VS_PROF_K,null)||{};vsSet(VS_PROF_K,{name:o.name||pr.name||"",phone:o.phone||pr.phone||"",email:o.email||pr.email||"",gov:o.gov||pr.gov||"",addr:o.addr||pr.addr||""});
+  const list=vsJ(VS_ORD_K,[]).filter(x=>x&&String(x.id)!==String(o.id));
+  list.unshift({...o,status:o.status||"new"});
+  vsSet(VS_ORD_K,list.slice(0,30));
+ }catch(e){}
+ try{vsDrSync()}catch(e){}
+}
+function vsPrefill(form){
+ try{const p=vsJ(VS_PROF_K,null);if(!p||!form)return;
+  ["name","phone","email","gov","addr"].forEach(k=>{const i=form.elements[k];if(i&&!i.value&&p[k])i.value=p[k]})}catch(e){}
+}
+var VS_FLOW=["new","confirmed","shipped","delivered"];
+function vsMeta(st){
+ const M={
+  new:{ar:"تم استلام الطلب",en:"Received",ma:"وصلنا طلبك وبنراجعه دلوقتي.",me:"We've got your order and we're reviewing it."},
+  confirmed:{ar:"تم التأكيد",en:"Confirmed",ma:"طلبك اتأكد وبنجهزه ليك.",me:"Your order is confirmed and being prepared."},
+  shipped:{ar:"تم الشحن",en:"Shipped",ma:"طلبك اتشحن وفي الطريق ليك.",me:"Your order has shipped and is on its way."},
+  delivered:{ar:"تم التسليم",en:"Delivered",ma:"طلبك اتسلم. نتمنى يعجبك 🖤",me:"Delivered. We hope you love it 🖤"},
+  cancelled:{ar:"ملغي",en:"Cancelled",ma:"الطلب ده اتلغى. لو محتاج مساعدة كلمنا على واتساب.",me:"This order was cancelled. Message us on WhatsApp if you need help."}
+ };
+ const m=M[st]||M.new;return{label:tr(m.ar,m.en),msg:tr(m.ma,m.me)};
+}
+function vsDate(t){const d=new Date(+t);if(isNaN(d))return"";return d.toLocaleDateString(L=="ar"?"ar-EG":"en-GB",{day:"numeric",month:"short",year:"numeric"})}
+function vsThumb(i){try{const p=P.find(x=>String(x.id)===String(i.id));if(!p)return"";let ci=Array.isArray(p.c)?p.c.indexOf(i.col):0;if(ci<0)ci=0;return art(p,ci,0)}catch(e){return""}}
+function vsOrderCard(o,n){
+ const st=String(o.status||"new"),canc=st==="cancelled",idx=Math.max(0,VS_FLOW.indexOf(st)),m=vsMeta(st);
+ const labs=VS_FLOW.map(k=>vsMeta(k).label);
+ const trk=canc?"":`<div class="mo-trk" style="--p:${idx}"><i class="mo-fill"></i>${VS_FLOW.map((k,i)=>`<div class="mo-s${i<=idx?" done":""}${i===idx?" cur":""}"><b></b><span>${labs[i]}</span></div>`).join("")}</div>`;
+ const items=(Array.isArray(o.items)?o.items:[]).map(i=>{const sw=/^#[0-9a-fA-F]{3,8}$/.test(String(i.col||""))?`<span class="mo-sw" style="background:${esc(i.col)}"></span>`:"";return`<div class="mo-it"><div class="th">${vsThumb(i)}</div><div><strong>${esc(i.nm||"VESTRA")}</strong><small>${i.size?esc(i.size)+" · ":""}${tr("الكمية","Qty")} ${+i.q||1}${sw}</small></div><span class="pr">${money((+i.price||0)*(+i.q||1))}</span></div>`}).join("");
+ return`<article class="mo-card${vsMoAnim?" an":""}" data-st="${esc(st)}" style="--i:${n}">
+ <div class="mo-top"><div><div class="mo-no">${esc(o.id)}</div><div class="mo-date">${esc(vsDate(o.at))}</div></div><span class="mo-pill">${m.label}</span></div>
+ ${trk}<div class="mo-msg">${m.msg}</div>
+ <div class="mo-its">${items}</div>
+ <div class="mo-tot"><span>${tr("الإجمالي","Total")}</span><b>${money(o.total)}</b></div>
+ <div class="mo-act"><button type="button" class="mo-dl" data-mo-dl="${esc(o.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg><span>${tr("تحميل الريسيت","Download receipt")}</span></button><button type="button" class="mo-cp" data-mo-cp="${esc(o.id)}" aria-label="${tr("نسخ رقم الطلب","Copy order number")}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="12" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg></button></div>
+ </article>`;
+}
+function vsMoRender(){
+ const el=document.getElementById("myOrders");if(!el)return;
+ const list=vsJ(VS_ORD_K,[]);
+ if(!list.length){
+  el.innerHTML=`<div class="mo-empty"><div class="mo-ei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12.5H6L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></div><b>${tr("لسه معندكش طلبات","No orders yet")}</b><p>${tr("أول ما تطلب هتلاقي طلبك هنا وتتابع حالته.","Once you place an order, you can follow its status here.")}</p><button type="button" class="mo-shop" data-mo-shop>${tr("ابدأ التسوق","Start shopping")}</button></div>`;
+  return}
+ const sub=vsMoErr?tr("مش قادرين نحدّث دلوقتي، دي آخر حالة محفوظة.","Couldn't refresh now, showing the last saved status."):tr("الحالة بتتحدث من فريق VESTRA.","Status is updated by the VESTRA team.");
+ el.innerHTML=`<div class="mo-hd"><div><b>${tr("طلباتي","My orders")}</b><small>${sub}</small></div><button type="button" class="mo-rf${vsMoBusy?" spin":""}" data-mo-rf aria-label="${tr("تحديث","Refresh")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button></div>`
+  +list.map((o,i)=>vsOrderCard(o,i)).join("")
+  +`<div class="mo-foot"><a href="https://wa.me/201133972445" target="_blank" rel="noopener">${tr("محتاج مساعدة؟ كلمنا على واتساب","Need help? Message us on WhatsApp")}</a><button type="button" data-mo-clear>${tr("مش أنت؟ امسح بياناتي من الجهاز ده","Not you? Clear my saved details")}</button></div>`;
+ vsMoAnim=false;
+}
+function vsMoSpin(b){const r=document.querySelector("#myOrders .mo-rf");if(r)r.classList.toggle("spin",!!b)}
+async function vsMoRefresh(force){
+ if(vsMoBusy)return;
+ if(!vsJ(VS_ORD_K,[]).length)return;
+ if(!force&&Date.now()-vsMoAt<15000)return;
+ vsMoBusy=true;vsMoSpin(true);
+ try{
+  const d=await DB.get(CFG.ORDERS_BIN,"vs-orders");
+  const arr=Array.isArray(d&&d.orders)?d.orders:[];
+  const map=new Map(arr.filter(x=>x&&x.id!=null).map(x=>[String(x.id).toUpperCase(),x]));
+  const list=vsJ(VS_ORD_K,[]);
+  list.forEach(o=>{const r=map.get(String(o.id).toUpperCase());if(r&&r.status)o.status=r.status});
+  vsSet(VS_ORD_K,list);vsMoErr=false;vsMoAt=Date.now();
+ }catch(e){vsMoErr=true;console.warn("my orders refresh failed",e)}
+ vsMoBusy=false;
+ if(vsTab=="orders")vsMoRender();
+}
+function vsDrSync(){
+ try{
+  const dr=document.getElementById("drawer"),tabs=document.getElementById("drTabs");if(!dr||!tabs)return;
+  const n=vsJ(VS_ORD_K,[]).length,c=Cart.count();
+  dr.dataset.tab=vsTab;
+  tabs.innerHTML=`<button type="button" data-tab="cart" class="${vsTab=="cart"?"on":""}"><span>${tr("السلة","Cart")}</span><i>${c}</i></button><button type="button" data-tab="orders" class="${vsTab=="orders"?"on":""}"><span>${tr("طلباتي","My orders")}</span><i>${n}</i></button>`;
+  if(vsTab=="orders")vsMoRender();
+ }catch(e){}
+}
+function vsDrTab(tab){vsTab=tab;vsMoAnim=true;vsDrSync();if(tab=="orders")vsMoRefresh(false)}
+function vsDrOpen(){
+ const n=vsJ(VS_ORD_K,[]).length;let c=0;try{c=Cart.count()}catch(e){}
+ vsTab=vsForce||(c?"cart":(n?"orders":"cart"));vsForce=null;vsMoAnim=true;vsDrSync();
+ if(vsTab=="orders")vsMoRefresh(true);
+}
+async function vsMoDownload(btn,id){
+ if(btn.classList.contains("busy"))return;
+ const o=vsJ(VS_ORD_K,[]).find(x=>String(x.id)===String(id));if(!o)return;
+ const lab=btn.querySelector("span"),old=lab.textContent;
+ btn.classList.add("busy");lab.textContent=tr("جاري التجهيز…","Preparing…");
+ try{const blob=await vsMakeReceipt(o),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="VESTRA-receipt-"+String(o.id).replace(/[^\w-]/g,"")+".png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);lab.textContent=tr("تم التحميل ✓","Downloaded ✓")}
+ catch(e){console.error("receipt failed",e);lab.textContent=tr("حاول تاني","Try again")}
+ setTimeout(()=>{lab.textContent=old},2400);btn.classList.remove("busy");
+}
+async function vsMoCopy(btn,id){
+ let ok=false;try{await navigator.clipboard.writeText(String(id));ok=true}catch(e){try{const ta=document.createElement("textarea");ta.value=String(id);ta.readOnly=true;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();ok=document.execCommand("copy");ta.remove()}catch(_){}}
+ if(ok){btn.classList.add("ok");setTimeout(()=>btn.classList.remove("ok"),1800);try{toast(tr("تم نسخ رقم الطلب","Order number copied"))}catch(e){}}
+}
+document.addEventListener("click",e=>{
+ const tb=e.target.closest("#drTabs [data-tab]");if(tb){vsDrTab(tb.dataset.tab);return}
+ const dl=e.target.closest("[data-mo-dl]");if(dl){vsMoDownload(dl,dl.dataset.moDl);return}
+ const cp=e.target.closest("[data-mo-cp]");if(cp){vsMoCopy(cp,cp.dataset.moCp);return}
+ if(e.target.closest("[data-mo-rf]")){vsMoRefresh(true);return}
+ if(e.target.closest("[data-mo-shop]")){drawer(false);const s=document.getElementById("shop");if(s)s.scrollIntoView({behavior:"smooth"});return}
+ if(e.target.closest("[data-mo-clear]")){
+  if(confirm(tr("تمسح بياناتك وطلباتك المحفوظة من الجهاز ده؟","Remove your saved details and orders from this device?"))){
+   try{localStorage.removeItem(VS_PROF_K);localStorage.removeItem(VS_ORD_K)}catch(_){}
+   vsTab="cart";vsDrSync();try{toast(tr("اتمسحت بياناتك من الجهاز ده","Saved details removed"))}catch(_){}}
+  return}
+});
+setInterval(()=>{try{const dr=document.getElementById("drawer");if(dr&&dr.classList.contains("open")&&vsTab=="orders"&&!document.hidden)vsMoRefresh(true)}catch(e){}},45000);
+function vsWelcome(){
+ try{
+  const p=vsJ(VS_PROF_K,null);if(!p||!String(p.name||"").trim())return;
+  try{if(sessionStorage.getItem("vestra-welcomed"))return;sessionStorage.setItem("vestra-welcomed","1")}catch(e){}
+  if(document.getElementById("vsWelcome"))return;
+  const first=String(p.name).trim().split(/\s+/)[0],n=vsJ(VS_ORD_K,[]).length;
+  const w=document.createElement("div");w.id="vsWelcome";w.setAttribute("role","status");
+  w.innerHTML=`<span class="vsw-av" aria-hidden="true">${esc(first.charAt(0).toUpperCase())}</span><div class="vsw-tx"><b>Welcome back, ${esc(first)} 👋</b><small>So good to see you again at VESTRA.</small></div>${n?`<button type="button" class="vsw-or">My orders</button>`:""}<button type="button" class="vsw-cl" aria-label="Close">×</button>`;
+  let tm;const kill=()=>{clearTimeout(tm);w.classList.add("out");setTimeout(()=>w.remove(),520)};
+  w.querySelector(".vsw-cl").addEventListener("click",kill);
+  const orb=w.querySelector(".vsw-or");if(orb)orb.addEventListener("click",()=>{kill();vsForce="orders";drawer(true)});
+  document.body.appendChild(w);tm=setTimeout(kill,6500);
+ }catch(e){console.warn(e)}
+}
+(function(){const go=()=>setTimeout(vsWelcome,2400);if(document.readyState==="complete")go();else window.addEventListener("load",go)})();
+
+
 function showClothingConfirmation(o){
  const online=o.payMethod!=="cod",placed=new Date(o.at);
  const dateTxt=isNaN(placed)?"":placed.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
@@ -1740,7 +1953,7 @@ const updateReceiver=()=>{
  receiverName.textContent=name;receiverPhone.textContent=phone;
  receiverSummary.hidden=!(name&&phone);
 };
-customerNameInput.addEventListener("input",updateReceiver);customerPhoneInput.addEventListener("input",updateReceiver);
+customerNameInput.addEventListener("input",updateReceiver);customerPhoneInput.addEventListener("input",updateReceiver);vsPrefill(o.querySelector("#cf"));updateReceiver();
 
 const applyPromo=()=>{
  const code=promoInput.value.trim().toLowerCase();
@@ -1789,7 +2002,7 @@ o.querySelector("#cf").onsubmit=async e=>{e.preventDefault();const er=o.querySel
 try{const f=Object.fromEntries(new FormData(e.target)),no=shotNo||"VS-"+Date.now().toString(36).toUpperCase().slice(-6);
 const isCod=pmSel=="cod";const [sid,latestOrdersDoc]=await Promise.all([isCod?Promise.resolve(""):(shotP?shotP.catch(()=>DB.make({shot},"shot-"+no)):DB.make({shot},"shot-"+no)),DB.get(CFG.ORDERS_BIN,"vs-orders")]);
 const ord={id:no,at:Date.now(),...f,email:emV,items:Cart.items.map(i=>{const p=P.find(x=>x.id==i.id);return{id:i.id,nm:p.nm[0],size:i.size,col:p.c[i.ci],q:i.q,price:p.p}}),sub,discount,promoCode:appliedPromo?.code||"",promoType:appliedPromo?.type||"",promoValue:appliedPromo?.value||0,ship,total:calcTotal(),shot:sid,status:"new",payMethod:pmSel,payLabel:pmLabel(pmSel),payStatus:"pending"};
-await mutOrders(a=>[ord,...a],latestOrdersDoc);sendOrderConfirmationEmail(ord);notifyVestraOrder(telegramReady(ord,"new"),"new");Cart.items=[];Cart.save();renderCart();await trkWait(1500);await vsLoad.wait(150);
+await mutOrders(a=>[ord,...a],latestOrdersDoc);vsSaveCustomer(ord);sendOrderConfirmationEmail(ord);notifyVestraOrder(telegramReady(ord,"new"),"new");Cart.items=[];Cart.save();renderCart();await trkWait(1500);await vsLoad.wait(150);
 showClothingConfirmation(ord);}
 catch(x){er.textContent=tr("حصل خطأ في الإرسال، حاول تاني. ","Submit failed, try again. ")+x.message;b.disabled=false;vsLoad.hide()}}};
 /* ---- secret entry: 3 consecutive clicks on the year ---- */
