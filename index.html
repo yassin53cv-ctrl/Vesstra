@@ -1744,7 +1744,9 @@ function vsDrSync(){
  try{
   const dr=document.getElementById("drawer"),tabs=document.getElementById("drTabs");if(!dr||!tabs)return;
   const n=vsJ(VS_ORD_K,[]).length,c=Cart.count();
-  dr.dataset.tab=vsTab;
+  if(!n)vsTab="cart";
+  dr.dataset.tab=vsTab;tabs.style.display=n?"":"none";
+  if(!n){tabs.innerHTML="";return}
   tabs.innerHTML=`<button type="button" data-tab="cart" class="${vsTab=="cart"?"on":""}"><span>${tr("السلة","Cart")}</span><i>${c}</i></button><button type="button" data-tab="orders" class="${vsTab=="orders"?"on":""}"><span>${tr("طلباتي","My orders")}</span><i>${n}</i></button>`;
   if(vsTab=="orders")vsMoRender();
  }catch(e){}
