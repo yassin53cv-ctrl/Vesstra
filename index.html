@@ -1529,7 +1529,6 @@ const closeM=()=>{const o=document.getElementById("mo");if(!o)return;o.classList
 /* ===== VESTRA: pending WhatsApp receipt (warning + cart box) ===== */
 const VS_PEND="vestra-wa-pending";
 function vsPend(v){try{if(v===undefined)return JSON.parse(localStorage.getItem(VS_PEND)||"null");if(v===null)localStorage.removeItem(VS_PEND);else localStorage.setItem(VS_PEND,JSON.stringify(v))}catch(e){return null}}
-const vsWaUrl=o=>"https://wa.me/201133972445?text="+encodeURIComponent("Hello VESTRA \u{1F44B}\nI'd like to confirm my order.\nOrder number: "+o.id+"\nTotal: "+money(+o.total||0)+"\nName: "+(o.name||"")+"\n(Receipt attached)");
 const loadImg=src=>new Promise(r=>{if(!src)return r(null);const im=new Image();im.crossOrigin="anonymous";im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
 async function vsMakeReceipt(o){const placed=new Date(o.at),dateTxt=isNaN(placed)?"":placed.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),fmtM=v=>money(+v||0),ship=+o.ship||0,disc=+o.discount||0;const logoW=await(async()=>{try{const el=document.querySelector(".dock .logo img");if(!el||!el.src)return null;const im=await loadImg(el.src);if(!im)return null;const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext("2d");g.drawImage(im,0,0);g.globalCompositeOperation="source-in";g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);return c}catch(e){return null}})();const imgs=await Promise.all((o.items||[]).map(i=>{const p=P.find(x=>String(x.id)===String(i.id))||{};return loadImg(p.img||p.image||(p.images&&p.images[0])||"")}));return new Promise(res=>{
   const items=o.items||[],W=900,dpr=2,F="Manrope,'IBM Plex Sans Arabic',system-ui,sans-serif";
@@ -1565,36 +1564,12 @@ async function vsMakeReceipt(o){const placed=new Date(o.at),dateTxt=isNaN(placed
   y+=24;
   const f=document.createElement("canvas");f.width=W*dpr;f.height=y*dpr;f.getContext("2d").drawImage(big,0,0);
   f.toBlob(b=>res(b),"image/png")})};
-const VS_WARN_AR="اوردرك متبعتش، لازم تبعت سكرين الريسيت.",VS_WARN_EN="Your order hasn't been sent. You must send the receipt screenshot.";
-function vsPendDone(){setTimeout(()=>{vsPend(null);vsPendUI()},400)}
-function vsPendUI(){
- const o=vsPend();let box=document.getElementById("vsPendBox");
- if(!o){if(box)box.remove();const w=document.getElementById("vsWarn");if(w)w.remove();return}
- const dr=document.getElementById("drawer");if(!dr||box)return;
- box=document.createElement("section");box.id="vsPendBox";dr.insertBefore(box,dr.querySelector(".dr-f"));
- box.innerHTML=`<div class="pw-t"><span class="pw-i" aria-hidden="true">!</span><div><b class="pw-ar" dir="rtl">${VS_WARN_AR}</b><b class="pw-en" dir="ltr">${VS_WARN_EN}</b></div></div>
- <div class="pw-b"><button type="button" class="pw-dl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg><span class="t"><span class="ar">تحميل الريسيت</span><small>Download receipt</small></span></button>
- <a class="pw-wa" href="${vsWaUrl(o)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.4L3 21z"/><path d="M9.2 8.8c.4 2.4 2.6 4.6 5.1 5.2l1.2-1.3-1.9-1.1-.9.6c-.7-.4-1.3-1-1.6-1.7l.7-.9-1-1.9-1.6 1.1z"/></svg><span class="t"><span class="ar">ابعت على واتساب</span><small>Send on WhatsApp</small></span></a></div>`;
- const dl=box.querySelector(".pw-dl");
- dl.addEventListener("click",async()=>{if(dl.classList.contains("busy"))return;const t=dl.querySelector(".t");dl.classList.add("busy");t.innerHTML='<span class="ar">جاري التجهيز…</span><small>Preparing…</small>';
-  try{const blob=await vsMakeReceipt(o),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="VESTRA-receipt-"+String(o.id).replace(/[^\w-]/g,"")+".png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);t.innerHTML='<span class="ar">تم تحميل الريسيت ✓</span><small>Receipt downloaded ✓</small>'}
-  catch(e){console.error("receipt failed",e);t.innerHTML='<span class="ar">حاول تاني</span><small>Try again</small>'}dl.classList.remove("busy")});
- box.querySelector(".pw-wa").addEventListener("click",vsPendDone)}
-function vsWarnShow(){
- if(!vsPend()||document.getElementById("vsWarn"))return;
- const w=document.createElement("div");w.id="vsWarn";w.setAttribute("role","alertdialog");w.setAttribute("aria-label","Order not sent");
- w.innerHTML=`<div class="vw-c"><button type="button" class="vw-x" aria-label="Close">×</button><div class="vw-i" aria-hidden="true">!</div><p class="vw-ar" dir="rtl">${VS_WARN_AR}</p><p class="vw-en" dir="ltr">${VS_WARN_EN}</p><button type="button" class="vw-go"><span class="ar">افتح السلة</span><small>Open cart</small></button></div>`;
- const kill=()=>w.remove();
- w.addEventListener("click",e=>{if(e.target===w||e.target.closest(".vw-x"))kill()});
- w.querySelector(".vw-go").addEventListener("click",()=>{kill();drawer(true)});
- document.body.appendChild(w)}
-(function(){const go=()=>{vsPendUI();setTimeout(vsWarnShow,1200)};if(document.readyState==="complete")go();else window.addEventListener("load",go)})();
+vsPend(null); /* receipt is download-only now: clear any old pending state */
 
 function showClothingConfirmation(o){
  const online=o.payMethod!=="cod",placed=new Date(o.at);
  const dateTxt=isNaN(placed)?"":placed.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
- vsPend(o);vsPendUI();
- const fmtM=v=>money(+v||0),ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const fmtM=v=>money(+v||0),ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
  const I={
  bag:ic('<path d="M5 8h14l-1 12.5H6L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>'),
  copy:ic('<rect x="9" y="9" width="11" height="12" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/>'),
@@ -1610,9 +1585,6 @@ function showClothingConfirmation(o){
   return `<li class="vc-item" style="--d:${(2.25+Math.min(n,6)*.1).toFixed(2)}s"><div class="vc-thumb">${pic}</div><div><h3>${esc(i.nm||"VESTRA item")}</h3><small>Qty: ${+i.q||1}${variant?" · "+esc(variant):""}</small></div><div class="amt">${fmtM((+i.price||0)*(+i.q||1))}</div></li>`;
  }).join("");
  const qty=(o.items||[]).reduce((s,i)=>s+(+i.q||1),0),disc=+o.discount||0,ship=+o.ship||0;
- const WA_NUM="201133972445",WA_SHOW="+20 113 397 2445";
- const waText="Hello VESTRA \u{1F44B}\nI'd like to confirm my order.\nOrder number: "+o.id+"\nTotal: "+fmtM(o.total)+"\nName: "+(o.name||"")+"\n(Receipt attached)";
- const waUrl="https://wa.me/"+WA_NUM+"?text="+encodeURIComponent(waText);
  const makeReceipt=()=>vsMakeReceipt(o);
  const overlay=modal("");overlay.classList.add("vs-success");
  const root=overlay.querySelector(".mdl");
@@ -1621,11 +1593,7 @@ function showClothingConfirmation(o){
  <div class="vc-seal" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><radialGradient id="okD" cx=".35" cy=".28" r=".95"><stop offset="0" stop-color="#3a3a3a"/><stop offset=".6" stop-color="#0b0b0b"/><stop offset="1" stop-color="#000"/></radialGradient></defs><circle class="ok-wave" cx="60" cy="60" r="54"/><circle class="ok-wave ok-w2" cx="60" cy="60" r="54"/><circle class="ok-ring" cx="60" cy="60" r="56" pathLength="100"/><g class="ok-g"><circle class="ok-disc" cx="60" cy="60" r="46"/><circle class="ok-in" cx="60" cy="60" r="40"/><path class="ok-tick" d="M38.5 61.5L53 76l29-31.5" pathLength="100"/></g></svg><span class="sk-dots">${[0,1,2,3,4,5,6,7,8,9,10,11].map(n=>`<i style="--r:${Math.round(n*360/12)}deg;--dist:${74+((n*37)%5)*8}px;--c:${["#0b0b0b","#8a8a8a","#0b0b0b","#c9c9c9"][n%4]};--dl:${(n%4)*.04}s"></i>`).join("")}</span></div>
  <h1 class="vc-h1" id="confTitle" tabindex="-1" aria-label="Order Confirmed"><span class="wd oa" aria-hidden="true"><b>Order</b></span><span class="wd ob" aria-hidden="true"><b>Confirmed</b></span></h1><div class="vc-line"></div><p class="vc-sub">Thank you for choosing VESTRA. Your order has been received successfully.</p>
  <div class="vc-ref"><div><span class="vc-ref-l">Order number</span><strong class="vc-no" dir="ltr">${esc(o.id)}</strong></div><button class="vc-copy" type="button" data-vc-copy aria-label="Copy order number"><span class="idle">${I.copy}Copy</span><span class="done">${I.tick}Copied</span></button><span class="vc-live" role="status" aria-live="polite"></span></div>
- <section class="vc-wa"><div class="vc-wa-alert"><span>!</span><div><b>One last step to confirm your order</b><p>Your order is confirmed only after you send us the receipt on WhatsApp.</p><p class="ar" dir="rtl">آخر خطوة عشان طلبك يتأكد: لازم تبعتلنا الإيصال على واتساب.</p></div></div>
- <ol class="vc-wsteps"><li style="--i:0" data-s1><i>1</i><div><b>Download the receipt</b><small class="ar" dir="rtl">حمّل الإيصال على موبايلك</small></div></li><li style="--i:1"><i>2</i><div><b>Tap “Send on WhatsApp”</b><small class="ar" dir="rtl">دوس على زرار واتساب</small></div></li><li style="--i:2"><i>3</i><div><b>Attach the receipt and send</b><small class="ar" dir="rtl">ارفق الإيصال واضغط إرسال</small></div></li></ol>
- <button class="vc-dl" type="button" data-vc-dl><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg><span class="t">Download the receipt</span></button>
- <a class="vc-wabtn" href="${waUrl}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.4L3 21z"/><path d="M9.2 8.8c.4 2.4 2.6 4.6 5.1 5.2l1.2-1.3-1.9-1.1-.9.6c-.7-.4-1.3-1-1.6-1.7l.7-.9-1-1.9-1.6 1.1z"/></svg><span>Send on WhatsApp</span></a>
- <p class="vc-wa-num" dir="ltr">${WA_SHOW}</p></section>
+ <section class="vc-wa"><button class="vc-dl" type="button" data-vc-dl><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg><span class="t">Download the receipt</span></button></section>
  <ol class="vc-steps"><li class="on" style="--i:0">Received</li><li style="--i:1">Shipped</li><li style="--i:2">Delivered</li></ol>
  <section class="vc-sec" style="--d:2.15s"><div class="vc-top"><h2>Order summary</h2><span>${dateTxt?esc(dateTxt)+" · ":""}${qty} ${qty===1?"item":"items"}</span></div>
  <ul class="vc-list">${items}</ul><div class="vc-tot"><span>Subtotal</span><b>${fmtM(o.sub)}</b></div>${disc?`<div class="vc-tot"><span>Discount</span><b>-${fmtM(disc)}</b></div>`:""}<div class="vc-tot"><span>Delivery</span><b>${ship?fmtM(ship):"Free"}</b></div><div class="vc-tot final"><span>Total</span><b>${fmtM(o.total)}</b></div></section>
@@ -1633,14 +1601,14 @@ function showClothingConfirmation(o){
  <section class="vc-sec vc-pay" style="--d:2.45s"><span class="vc-pay-ic">${online?I.wallet:I.truck}</span><p>${online?"We’ll review your submitted transfer confirmation and contact you if anything else is needed.":"We’ll contact you to confirm your order. You pay in cash to the courier when it arrives."}</p></section>
  <button class="vc-btn" type="button" data-vc-close>${I.bag}Continue shopping</button>
  <p class="vc-foot">Wear Your Confidence.</p></div>`;
- const close=()=>closeM();root.querySelector(".vc-wabtn").addEventListener("click",vsPendDone);root.querySelectorAll("[data-vc-close]").forEach(b=>b.addEventListener("click",close));
+ const close=()=>closeM();root.querySelectorAll("[data-vc-close]").forEach(b=>b.addEventListener("click",close));
  root.querySelector(".vc-brand").addEventListener("click",e=>{e.preventDefault();close()});
  const copy=root.querySelector("[data-vc-copy]"),live=root.querySelector(".vc-live");let timer;
  copy.addEventListener("click",async()=>{let ok=false;try{await navigator.clipboard.writeText(String(o.id));ok=true}catch(e){try{const ta=document.createElement("textarea");ta.value=String(o.id);ta.readOnly=true;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();ok=document.execCommand("copy");ta.remove()}catch(_){}}clearTimeout(timer);if(ok){copy.classList.add("is-copied");live.textContent="Order number copied";timer=setTimeout(()=>{copy.classList.remove("is-copied");live.textContent=""},2200)}else live.textContent="Press and hold the selected order number to copy it"});
  const dlb=root.querySelector("[data-vc-dl]"),s1=root.querySelector("[data-s1]");
  dlb.addEventListener("click",async()=>{if(dlb.classList.contains("busy"))return;dlb.classList.add("busy");dlb.querySelector(".t").textContent="Preparing…";
   try{const blob=await makeReceipt(),u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="VESTRA-receipt-"+String(o.id).replace(/[^\w-]/g,"")+".png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
-   dlb.classList.add("is-done");dlb.querySelector(".t").textContent="Receipt downloaded ✓";if(s1){s1.classList.add("done");s1.querySelector("i").textContent="✓"}root.querySelector(".vc-wabtn").classList.add("go")}
+   dlb.classList.add("is-done");dlb.querySelector(".t").textContent="Receipt downloaded ✓";if(s1){s1.classList.add("done");s1.querySelector("i").textContent="✓"}}
   catch(e){dlb.querySelector(".t").textContent="Try again"}dlb.classList.remove("busy")});
  root.scrollTop=0;const h=root.querySelector("#confTitle");if(h)h.focus({preventScroll:true});
 }
@@ -2770,30 +2738,13 @@ h3.rv{transform:translate3d(0,30px,0) scale(.9);transform-origin:50% 100%}
 @keyframes skWave{0%,100%{color:#0b0b0b;transform:none}40%{color:#059669;transform:translateY(-4px)}}
 #mo.vs-success .vc-sub{font-weight:600;font-size:1rem}
 #mo.vs-success .vc-wa{margin-top:26px;text-align:left;animation:vcUp .8s 2s var(--e) backwards}
-#mo.vs-success .vc-wa-alert{display:flex;gap:12px;padding:15px 16px;border-radius:18px;background:#fff8e8;border:1px solid #f1d28b;color:#5a3d02}
-#mo.vs-success .vc-wa-alert>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#f5a623;color:#fff;font-weight:800;animation:skAlert 1.8s 3s ease-in-out infinite}
-#mo.vs-success .vc-wa-alert b{display:block;font-size:1rem;font-weight:800;margin-bottom:3px}
-#mo.vs-success .vc-wa-alert p{font-size:.86rem;line-height:1.5;font-weight:600}
 #mo.vs-success .ar{font-family:'IBM Plex Sans Arabic','Manrope',sans-serif;text-align:left;unicode-bidi:plaintext}
-#mo.vs-success .vc-wa-alert .ar{margin-top:4px}
 @keyframes skAlert{0%,100%{box-shadow:0 0 0 0 rgba(245,166,35,.5)}60%{box-shadow:0 0 0 9px rgba(245,166,35,0)}}
-#mo.vs-success .vc-wsteps{list-style:none;display:grid;gap:10px;margin-top:14px}
-#mo.vs-success .vc-wsteps li{display:flex;align-items:center;gap:13px;padding:12px 14px;border:1px solid var(--l);border-radius:16px;background:#fff;animation:vcSide .6s var(--e) backwards;animation-delay:calc(2.2s + var(--i)*.13s);transition:background .4s,border-color .4s}
-#mo.vs-success .vc-wsteps li i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--k);color:#fff;font:800 .9rem Manrope,sans-serif;font-style:normal;transition:background .4s,transform .5s cubic-bezier(.34,1.56,.64,1)}
-#mo.vs-success .vc-wsteps li b{display:block;font-size:.95rem;font-weight:800}
-#mo.vs-success .vc-wsteps li small{display:block;font-size:.8rem;color:var(--m);font-weight:600}
-#mo.vs-success .vc-wsteps li.done{background:#f0faf4;border-color:#b7e3c8}
-#mo.vs-success .vc-wsteps li.done i{background:#16a34a;transform:scale(1.12)}
 #mo.vs-success .vc-dl,#mo.vs-success .vc-wabtn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;border-radius:16px;font:800 1rem Manrope,'IBM Plex Sans Arabic',sans-serif;cursor:pointer;text-decoration:none;transition:transform .3s var(--e),box-shadow .3s,background .4s}
 #mo.vs-success .vc-dl{margin-top:16px;background:var(--k);color:#fff;animation:vcUp .7s 2.6s var(--e) backwards}
 #mo.vs-success .vc-dl.is-done{background:var(--k)}
-#mo.vs-success .vc-dl.busy{opacity:.7}
-#mo.vs-success .vc-wabtn{margin-top:10px;background:#25d366;color:#fff;animation:vcUp .7s 2.7s var(--e) backwards}
-#mo.vs-success .vc-wabtn.go{animation:skRing 1.6s ease-in-out infinite}
+#mo.vs-success .vc-dl.busy{opacity:.7}.vc-dl svg{width:22px;height:22px}.vc-dl:active{transform:scale(.98)}
 @keyframes skRing{0%,100%{box-shadow:0 0 0 0 rgba(37,211,102,.55)}60%{box-shadow:0 0 0 12px rgba(37,211,102,0)}}
-#mo.vs-success .vc-dl svg,#mo.vs-success .vc-wabtn svg{width:22px;height:22px}
-#mo.vs-success .vc-dl:active,#mo.vs-success .vc-wabtn:active{transform:scale(.98)}
-#mo.vs-success .vc-wa-num{margin-top:12px;text-align:center;font-size:.8rem;font-weight:700;color:var(--m)}
 </style>
 <style id="vc-final">
 #mo.vs-success .vc-seal{width:140px;height:140px;margin:34px auto 20px}
@@ -2815,35 +2766,12 @@ h3.rv{transform:translate3d(0,30px,0) scale(.9);transform-origin:50% 100%}
 @keyframes okFromBottom{from{opacity:0;transform:translateY(115%)}}
 </style>
 <style id="vc-pend">
-#vsPendBox{flex:none;margin:0 18px 12px;padding:14px;border:1.5px solid #f04438;border-radius:18px;background:#fff1f0;color:#b42318;animation:pwIn .5s var(--ease) backwards}
-#vsPendBox .pw-t{display:flex;gap:11px;align-items:flex-start}
-#vsPendBox .pw-i,#vsWarn .vw-i{flex:none;display:grid;place-items:center;border-radius:50%;background:#d92d20;color:#fff;font:800 1rem Manrope,sans-serif}
-#vsPendBox .pw-i{width:28px;height:28px;animation:pwPulse 1.8s ease-in-out infinite}
-#vsPendBox b,#vsWarn p{display:block}
-.pw-ar,.vw-ar{font-family:'IBM Plex Sans Arabic','Alexandria',system-ui,sans-serif;font-weight:700;line-height:1.7;unicode-bidi:plaintext}
-.pw-en,.vw-en{font-family:'Manrope',system-ui,sans-serif;font-weight:700;line-height:1.5;opacity:.92}
-#vsPendBox .pw-ar{font-size:1rem}#vsPendBox .pw-en{font-size:.8rem;margin-top:1px}
-#vsPendBox .pw-b{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-#vsPendBox .pw-dl,#vsPendBox .pw-wa{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:8px 10px;border:0;border-radius:14px;color:#fff;text-decoration:none;cursor:pointer;font-family:inherit;text-align:center;transition:transform .25s var(--ease)}
-#vsPendBox .pw-dl{background:#0b0b0b}#vsPendBox .pw-wa{background:#25d366}
-#vsPendBox .pw-dl.busy{opacity:.7}
-#vsPendBox .pw-dl:active,#vsPendBox .pw-wa:active{transform:scale(.97)}
-#vsPendBox svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#vsPendBox .t,#vsWarn .vw-go{line-height:1.25}
-#vsPendBox .t .ar,#vsWarn .vw-go .ar{display:block;font-family:'IBM Plex Sans Arabic','Alexandria',system-ui,sans-serif;font-weight:700;font-size:.9rem}
-#vsPendBox .t small,#vsWarn .vw-go small{display:block;font:700 .68rem Manrope,sans-serif;opacity:.85}
-#vsWarn{position:fixed;inset:0;z-index:700;display:grid;place-items:center;padding:20px;background:rgba(60,8,4,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:pwFade .35s ease both}
-#vsWarn .vw-c{position:relative;width:min(400px,100%);padding:28px 22px 22px;border:2px solid #d92d20;border-radius:24px;background:#fff;text-align:center;color:#b42318;box-shadow:0 30px 80px -20px rgba(217,45,32,.6);animation:pwPop .55s cubic-bezier(.34,1.56,.64,1) both}
-#vsWarn .vw-i{width:54px;height:54px;margin:0 auto 14px;font-size:1.7rem;animation:pwPulse 1.8s ease-in-out infinite}
-#vsWarn .vw-ar{margin:0;font-size:1.25rem}#vsWarn .vw-en{margin:6px 0 0;font-size:.9rem}
-#vsWarn .vw-x{position:absolute;top:10px;inset-inline-end:12px;width:36px;height:36px;border:0;background:none;font-size:1.7rem;line-height:1;color:#b42318;cursor:pointer}
-#vsWarn .vw-go{margin-top:18px;width:100%;min-height:54px;border:0;border-radius:15px;background:#d92d20;color:#fff;cursor:pointer;font-family:inherit}
 @keyframes pwFade{from{opacity:0}}
 @keyframes pwPop{from{opacity:0;transform:translateY(16px) scale(.9)}}
 @keyframes pwIn{from{opacity:0;transform:translateY(10px)}}
 @keyframes pwPulse{0%,100%{box-shadow:0 0 0 0 rgba(217,45,32,.5)}60%{box-shadow:0 0 0 10px rgba(217,45,32,0)}}
-@media(prefers-reduced-motion:reduce){#vsPendBox,#vsPendBox *,#vsWarn,#vsWarn *{animation:none!important}}
-@media(max-width:380px){#vsPendBox .pw-b{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){}
+@media(max-width:380px){}
 </style>
 </body>
 </html>
