@@ -1146,6 +1146,25 @@ html[lang=en] #mo.checkout-full h3{font-family:'Cormorant Garamond',Georgia,seri
 .vsw-cl{flex:none;width:30px;height:30px;border-radius:50%;font-size:19px;line-height:1;color:var(--g2);display:grid;place-items:center}
 @media (prefers-reduced-motion:reduce){.mo-card.an,#vsWelcome,.mo-fill{animation:none}}
 .mo-sw{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #0003;vertical-align:-1px;margin-inline-start:6px}
+.mo-del{flex:none;width:48px;height:48px;border-radius:15px;border:1px solid #b3261e33;color:#b3261e;display:grid;place-items:center;transition:background .3s,color .3s,transform .3s var(--ease)}
+.mo-del svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.mo-del:hover{background:#b3261e;color:#fff}.mo-del:active{transform:scale(.96)}
+.vs-cf{position:fixed;inset:0;z-index:140;display:grid;place-items:center;padding:20px;background:rgba(10,10,10,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:vscfBg .3s ease both}
+.vs-cf.out{animation:vscfBgOut .26s ease forwards}
+.vs-cf-c{width:min(360px,100%);padding:26px 22px 20px;border-radius:26px;background:#fff;text-align:center;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);animation:vscfIn .5s var(--ease) both}
+.vs-cf.out .vs-cf-c{animation:vscfOut .26s ease forwards}
+.vs-cf-i{width:60px;height:60px;margin:0 auto 14px;border-radius:50%;background:#fdeceb;display:grid;place-items:center}
+.vs-cf-i svg{width:26px;height:26px;fill:none;stroke:#b3261e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vs-cf-c h4{font-size:19px;font-weight:900;line-height:1.3}
+.vs-cf-c p{margin:8px 0 20px;font-size:13.5px;font-weight:600;line-height:1.6;color:var(--g2)}
+.vs-cf-b{display:flex;gap:10px}
+.vs-cf-b button{flex:1;height:50px;border-radius:16px;font-weight:800;font-size:14.5px;transition:transform .3s var(--ease),opacity .3s}
+.vs-cf-b button:active{transform:scale(.97)}
+.vs-cf-no{background:#efefec;color:#0a0a0a}
+.vs-cf-yes{background:#b3261e;color:#fff}
+@keyframes vscfBg{from{opacity:0}}@keyframes vscfBgOut{to{opacity:0}}
+@keyframes vscfIn{from{opacity:0;transform:translateY(18px) scale(.94)}}@keyframes vscfOut{to{opacity:0;transform:translateY(10px) scale(.96)}}
+@media (prefers-reduced-motion:reduce){.vs-cf,.vs-cf-c{animation:none}}
 </style>
 <div class="toast" id="toast" role="status"></div>
 
@@ -1689,7 +1708,7 @@ function vsOrderCard(o,n){
  ${trk}<div class="mo-msg">${m.msg}</div>
  <div class="mo-its">${items}</div>
  <div class="mo-tot"><span>${tr("الإجمالي","Total")}</span><b>${money(o.total)}</b></div>
- <div class="mo-act"><button type="button" class="mo-dl" data-mo-dl="${esc(o.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg><span>${tr("تحميل الريسيت","Download receipt")}</span></button><button type="button" class="mo-cp" data-mo-cp="${esc(o.id)}" aria-label="${tr("نسخ رقم الطلب","Copy order number")}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="12" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg></button></div>
+ <div class="mo-act"><button type="button" class="mo-dl" data-mo-dl="${esc(o.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg><span>${tr("تحميل الريسيت","Download receipt")}</span></button><button type="button" class="mo-cp" data-mo-cp="${esc(o.id)}" aria-label="${tr("نسخ رقم الطلب","Copy order number")}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="12" rx="2.5"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5"/></svg></button><button type="button" class="mo-del" data-mo-del="${esc(o.id)}" aria-label="${tr("حذف الطلب","Delete order")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button></div>
  </article>`;
 }
 function vsMoRender(){
@@ -1753,6 +1772,7 @@ document.addEventListener("click",e=>{
  const tb=e.target.closest("#drTabs [data-tab]");if(tb){vsDrTab(tb.dataset.tab);return}
  const dl=e.target.closest("[data-mo-dl]");if(dl){vsMoDownload(dl,dl.dataset.moDl);return}
  const cp=e.target.closest("[data-mo-cp]");if(cp){vsMoCopy(cp,cp.dataset.moCp);return}
+ const dx=e.target.closest("[data-mo-del]");if(dx){vsMoDelete(dx.dataset.moDel);return}
  if(e.target.closest("[data-mo-rf]")){vsMoRefresh(true);return}
  if(e.target.closest("[data-mo-shop]")){drawer(false);const s=document.getElementById("shop");if(s)s.scrollIntoView({behavior:"smooth"});return}
  if(e.target.closest("[data-mo-clear]")){
@@ -1761,6 +1781,24 @@ document.addEventListener("click",e=>{
    vsTab="cart";vsDrSync();try{toast(tr("اتمسحت بياناتك من الجهاز ده","Saved details removed"))}catch(_){}}
   return}
 });
+function vsConfirm(o){return new Promise(res=>{
+ const w=document.createElement("div");w.className="vs-cf";w.setAttribute("role","alertdialog");w.setAttribute("aria-modal","true");
+ w.innerHTML=`<div class="vs-cf-c"><div class="vs-cf-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></div><h4>${o.title}</h4><p>${o.text}</p><div class="vs-cf-b"><button type="button" class="vs-cf-no">${o.no}</button><button type="button" class="vs-cf-yes">${o.yes}</button></div></div>`;
+ const key=e=>{if(e.key==="Escape"){e.stopImmediatePropagation();done(false)}};
+ const done=v=>{document.removeEventListener("keydown",key,true);w.classList.add("out");setTimeout(()=>w.remove(),260);res(v)};
+ w.addEventListener("click",e=>{if(e.target===w)done(false)});
+ w.querySelector(".vs-cf-no").onclick=()=>done(false);w.querySelector(".vs-cf-yes").onclick=()=>done(true);
+ document.addEventListener("keydown",key,true);document.body.appendChild(w);w.querySelector(".vs-cf-no").focus()})}
+async function vsMoDelete(id){
+ if(!vsJ(VS_ORD_K,[]).some(x=>String(x.id)===String(id)))return;
+ const ok=await vsConfirm({
+  title:tr("تحذف الطلب ده؟","Delete this order?"),
+  text:tr("هيتشال من قايمة طلباتك على الجهاز ده بس. الطلب نفسه عند VESTRA مش هيتلغى، ولو عايز تلغيه كلمنا على واتساب.","It will only be removed from your list on this device. The order itself stays with VESTRA and is not cancelled. Message us on WhatsApp to cancel it."),
+  yes:tr("آه، احذف","Yes, delete"),no:tr("لأ، سيبه","No, keep it")});
+ if(!ok)return;
+ vsSet(VS_ORD_K,vsJ(VS_ORD_K,[]).filter(x=>String(x.id)!==String(id)));
+ vsDrSync();try{toast(tr("اتشال الطلب من قايمتك","Order removed from your list"))}catch(e){}
+}
 setInterval(()=>{try{const dr=document.getElementById("drawer");if(dr&&dr.classList.contains("open")&&vsTab=="orders"&&!document.hidden)vsMoRefresh(true)}catch(e){}},45000);
 function vsWelcome(){
  try{
