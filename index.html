@@ -1842,6 +1842,60 @@ function vsWelcome(){
 }
 vsRestore();
 (function(){const go=()=>setTimeout(vsWelcome,2400);if(document.readyState==="complete")go();else window.addEventListener("load",go)})();
+/* ===== VESTRA: "Great news!" popup when the customer's order is confirmed / shipped / delivered (shown on entering the site) ===== */
+(function(){
+ var NK="vestra-order-notified",BUSY=false,LAST=0;
+ var st=document.createElement("style");
+ st.textContent="#vsNews{position:fixed;z-index:86;top:calc(env(safe-area-inset-top,0px) + 78px);left:50%;translate:-50% 0;width:min(420px,calc(100vw - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:22px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid #0a0a0a14;box-shadow:0 26px 50px -22px rgba(0,0,0,.5);animation:vswIn .8s var(--ease) both}#vsNews.out{animation:vswOut .5s var(--ease) forwards}#vsNews .vsw-av{font-size:20px}#vsNews .vsw-tx small{line-height:1.4}@media (prefers-reduced-motion:reduce){#vsNews{animation:none}}";
+ document.head.appendChild(st);
+ var MSG={
+  confirmed:{ic:"🎉",t:"Great news!",m:function(id){return"Your order #"+id+" has been confirmed and we're getting it ready for you."}},
+  shipped:{ic:"🚚",t:"Great news!",m:function(id){return"Your order #"+id+" is on its way to you."}},
+  delivered:{ic:"🖤",t:"Great news!",m:function(id){return"Your order #"+id+" has been delivered. We hope you love it!"}}
+ };
+ function showOne(x,done){
+  var old=document.getElementById("vsNews");if(old)old.remove();
+  var w0=document.getElementById("vsWelcome");if(w0)w0.remove();
+  var M=MSG[x.st],w=document.createElement("div");w.id="vsNews";w.setAttribute("role","status");
+  w.innerHTML='<span class="vsw-av" aria-hidden="true">'+M.ic+'</span><div class="vsw-tx"><b>'+M.t+'</b><small>'+esc(M.m(String(x.o.id)))+'</small></div><button type="button" class="vsw-or">My orders</button><button type="button" class="vsw-cl" aria-label="Close">×</button>';
+  var tm,gone=false;
+  var kill=function(){if(gone)return;gone=true;clearTimeout(tm);w.classList.add("out");setTimeout(function(){w.remove();done()},520)};
+  w.querySelector(".vsw-cl").addEventListener("click",kill);
+  w.querySelector(".vsw-or").addEventListener("click",function(){vsForce="orders";try{drawer(true)}catch(e){}kill()});
+  document.body.appendChild(w);tm=setTimeout(kill,8000);
+ }
+ async function vsNews(){
+  if(BUSY||Date.now()-LAST<30000)return;
+  try{
+   if(!vsJ(VS_ORD_K,[]).length)return;
+   BUSY=true;LAST=Date.now();
+   var d=await DB.get(CFG.ORDERS_BIN,"vs-orders");
+   var arr=Array.isArray(d&&d.orders)?d.orders:[];
+   var map=new Map(arr.filter(function(x){return x&&x.id!=null}).map(function(x){return[String(x.id).toUpperCase(),x]}));
+   var list=vsJ(VS_ORD_K,[]);
+   list.forEach(function(o){var r=map.get(String(o.id).toUpperCase());if(r&&r.status)o.status=r.status});
+   vsSet(VS_ORD_K,list);
+   var seen=vsJ(NK,null),first=!seen;seen=seen||{};
+   var q=[];
+   list.forEach(function(o){
+    var s2=String(o.status||"new"),id=String(o.id);
+    if(!MSG[s2]||seen[id]===s2)return;
+    seen[id]=s2;
+    if(first&&s2==="delivered")return; /* old delivered orders on first run: don't announce */
+    q.push({o:o,st:s2});
+   });
+   vsSet(NK,seen);
+   try{if(vsTab=="orders")vsMoRender()}catch(e){}
+   var run=function(){var x=q.shift();if(x)showOne(x,function(){setTimeout(run,250)})};
+   run();
+  }catch(e){console.warn("order news failed",e)}
+  BUSY=false;
+ }
+ var go=function(){setTimeout(vsNews,2600)};
+ if(document.readyState==="complete")go();else window.addEventListener("load",go);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)vsNews()});
+})();
+
 
 
 function showClothingConfirmation(o){
