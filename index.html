@@ -1670,8 +1670,34 @@ vsPend(null); /* receipt is download-only now: clear any old pending state */
 
 /* ===== VESTRA: saved customer details + My orders + welcome (stored on the customer's own device) ===== */
 var VS_PROF_K="vestra-profile",VS_ORD_K="vestra-my-orders",vsTab="cart",vsForce=null,vsMoBusy=false,vsMoErr=false,vsMoAt=0,vsMoAnim=false;
-function vsJ(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}}
-function vsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+/* storage layers: memory -> localStorage -> IndexedDB mirror (so orders survive refresh even if localStorage is full/blocked/wiped) */
+var vsMem={};
+function vsJ(k,d){
+ try{const v=JSON.parse(localStorage.getItem(k)||"null");if(v!=null)return v}catch(e){}
+ return vsMem[k]!=null?vsMem[k]:d;
+}
+function vsIdb(){return new Promise((res,rej)=>{try{const r=indexedDB.open("vestra-store",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+function vsIdbPut(k,v){vsIdb().then(db=>{const tx=db.transaction("kv","readwrite");tx.objectStore("kv").put(v,k);tx.oncomplete=tx.onerror=tx.onabort=()=>db.close()}).catch(()=>{})}
+function vsIdbDel(k){vsIdb().then(db=>{const tx=db.transaction("kv","readwrite");tx.objectStore("kv").delete(k);tx.oncomplete=tx.onerror=tx.onabort=()=>db.close()}).catch(()=>{})}
+function vsIdbGet(k){return vsIdb().then(db=>new Promise(res=>{const r=db.transaction("kv").objectStore("kv").get(k);r.onsuccess=()=>{db.close();res(r.result)};r.onerror=()=>{db.close();res(undefined)}})).catch(()=>undefined)}
+function vsSet(k,v){
+ vsMem[k]=v;const s=JSON.stringify(v);
+ try{localStorage.setItem(k,s)}catch(e){
+  /* quota full: drop the big re-downloadable caches, then retry */
+  try{localStorage.removeItem("vestra-img-cache-v1");localStorage.removeItem("vestra-cnt-cache-v1");localStorage.setItem(k,s)}catch(e2){}
+ }
+ vsIdbPut(k,v);
+}
+function vsDel(k){delete vsMem[k];try{localStorage.removeItem(k)}catch(e){}vsIdbDel(k)}
+async function vsRestore(){
+ for(const k of [VS_PROF_K,VS_ORD_K]){
+  let have=null;try{have=JSON.parse(localStorage.getItem(k)||"null")}catch(e){}
+  const empty=have==null||(Array.isArray(have)&&!have.length);
+  if(empty){const v=await vsIdbGet(k);if(v!=null&&!(Array.isArray(v)&&!v.length)){vsMem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}}
+  else vsIdbPut(k,have);
+ }
+ try{vsDrSync()}catch(e){}
+}
 function vsSaveCustomer(o){
  try{
   const pr=vsJ(VS_PROF_K,null)||{};vsSet(VS_PROF_K,{name:o.name||pr.name||"",phone:o.phone||pr.phone||"",email:o.email||pr.email||"",gov:o.gov||pr.gov||"",addr:o.addr||pr.addr||""});
@@ -1744,9 +1770,7 @@ function vsDrSync(){
  try{
   const dr=document.getElementById("drawer"),tabs=document.getElementById("drTabs");if(!dr||!tabs)return;
   const n=vsJ(VS_ORD_K,[]).length,c=Cart.count();
-  if(!n)vsTab="cart";
-  dr.dataset.tab=vsTab;tabs.style.display=n?"":"none";
-  if(!n){tabs.innerHTML="";return}
+  dr.dataset.tab=vsTab;tabs.style.display="";
   tabs.innerHTML=`<button type="button" data-tab="cart" class="${vsTab=="cart"?"on":""}"><span>${tr("السلة","Cart")}</span><i>${c}</i></button><button type="button" data-tab="orders" class="${vsTab=="orders"?"on":""}"><span>${tr("طلباتي","My orders")}</span><i>${n}</i></button>`;
   if(vsTab=="orders")vsMoRender();
  }catch(e){}
@@ -1779,7 +1803,7 @@ document.addEventListener("click",e=>{
  if(e.target.closest("[data-mo-shop]")){drawer(false);const s=document.getElementById("shop");if(s)s.scrollIntoView({behavior:"smooth"});return}
  if(e.target.closest("[data-mo-clear]")){
   if(confirm(tr("تمسح بياناتك وطلباتك المحفوظة من الجهاز ده؟","Remove your saved details and orders from this device?"))){
-   try{localStorage.removeItem(VS_PROF_K);localStorage.removeItem(VS_ORD_K)}catch(_){}
+   try{vsDel(VS_PROF_K);vsDel(VS_ORD_K)}catch(_){}
    vsTab="cart";vsDrSync();try{toast(tr("اتمسحت بياناتك من الجهاز ده","Saved details removed"))}catch(_){}}
   return}
 });
@@ -1816,6 +1840,7 @@ function vsWelcome(){
   document.body.appendChild(w);tm=setTimeout(kill,6500);
  }catch(e){console.warn(e)}
 }
+vsRestore();
 (function(){const go=()=>setTimeout(vsWelcome,2400);if(document.readyState==="complete")go();else window.addEventListener("load",go)})();
 
 
