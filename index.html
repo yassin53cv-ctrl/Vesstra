@@ -1337,10 +1337,10 @@ function notifyPushover(order,status){
    let wa="https://wa.me/"+digits+"?text="+encodeURIComponent(order.customer_message||"");
    if(wa.length>500)wa="https://wa.me/"+digits; /* حد Pushover للينك 512 حرف */
    /* القائمة الرئيسية: لينك الواتساب القديم داخل نص الإشعار | داخل الأوردر: زر واحد (supplementary URL) = رسالة الشحن */
-   const shipMsg="Shipment Arriving Soon\n\nHey "+String(order.name||"").trim()+"!\n\nOur delivery associate (+201133972445) is on the way with your delivery.\n\nPlease make sure you have EGP "+(Number(order.total)||0).toFixed(2)+" on hand or pay via QR code.";
+   const shipMsg=(typeof orderMsg==="function"?orderMsg(order,"new"):"")||order.customer_message||""; /* الرابط التكميلي = رسالة "Order Received" للعميل */
    let waShip="https://wa.me/"+digits+"?text="+encodeURIComponent(shipMsg);
    if(waShip.length>500)waShip="https://wa.me/"+digits; /* حد Pushover للينك 512 حرف */
-   params.url=waShip;params.url_title="Open WhatsApp Customer (Shipping)";
+   params.url=waShip;params.url_title="Open WhatsApp Customer (Order Received)";
    const linkHtml='\n\n<a href="'+wa+'">💬 Open WhatsApp with customer</a>';
    const hx=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
    let n=1000,body=hx(msg.slice(0,n));
@@ -2261,7 +2261,7 @@ function nameEn(n){n=String(n||"").trim().replace(/عبد\s+(?=\S)/g,"عبد");i
 const MSG_T={
  new:["Thank you for shopping with VESTRA! We've successfully received your order, and it's currently being reviewed. We'll update you once your order is confirmed.","Thank you for choosing VESTRA!"],
  confirmed:["Great news! Your order with VESTRA has been confirmed and is now being prepared. We'll keep you updated on its shipping status.","Thank you for shopping with VESTRA!"],
- shipped:["Your VESTRA order has been shipped and is now on its way to you! Please stay available to receive your package.","Thank you for choosing VESTRA. We hope you love your new items!"],
+ shipped:["Your VESTRA order has been shipped and is now on its way to you! Please stay available to receive your package.","You can check your order status through our website:\nCart → My Orders","Thank you for choosing VESTRA. We hope you love your new items!"],
  cancelled:["We'd like to inform you that your VESTRA order has been cancelled. If you have any questions or need assistance, please feel free to contact us.","Thank you for your interest in VESTRA!"],
  delivered:["Your VESTRA order has been delivered. We hope you love your new items!","Thank you for shopping with VESTRA!"]};
 function telegramReady(o,st){
@@ -2291,7 +2291,7 @@ function sendOrderEmail(o,btn){const r=orderMailto(o);
  atoast("تم تجهيز الرسالة في تطبيق البريد — راجعها واضغط إرسال بنفسك","ok");return true}
 function orderEmailBlock(o){const em=cleanEmail(o&&o.email);
  return `<div class="em-row${em?"":" em-miss"}"><span class="em-k">✉️ ${"البريد الإلكتروني"}</span>${em?`<b class="em-v" dir="ltr">${esc(em)}</b>`:`<span class="em-v em-none">${"لا يوجد بريد إلكتروني"}</span>`}</div><button type="button" class="btn2 em w${em?"":" noem"}" id="emb"><span class="em-i" aria-hidden="true">✉️</span> <span>Send Email</span></button>`}
-function orderMsg(o,st){const t=MSG_T[st||o.status];if(!t)return"";const n=nameEn(o.name);return`Hi ${n||"there"},\n\n${t[0]}\n\n${t[1]}`}
+function orderMsg(o,st){const t=MSG_T[st||o.status];if(!t)return"";const n=nameEn(o.name);return`Hi ${n||"there"},\n\n${t.join("\n\n")}`}
 async function copyMsg(o,st){const txt=orderMsg(o,st);if(!txt){atoast("لا يوجد قالب رسالة لهذه الحالة","er");return false}
  let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){try{const ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="position:fixed;opacity:0;top:0;left:0";document.body.appendChild(ta);ta.focus();ta.select();ok=document.execCommand("copy");ta.remove()}catch(x){}}
  if(ok)atoast("تم نسخ الرسالة بنجاح ✓","ok");else atoast("فشل النسخ — انسخ الرسالة يدوياً","er");return ok}
