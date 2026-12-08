@@ -1036,9 +1036,7 @@ html[lang=en] #mo.checkout-full h3{font-family:'Cormorant Garamond',Georgia,seri
 </div></section>
 
 <section class="dark show sec" id="signature"><div class="wrap">
- <h2 class="big" data-words="sigH"></h2>
- <div class="frame" id="frame"><div id="sigArt" style="height:100%" data-p="0"></div></div>
- <div style="margin-top:40px" class="rv"><a class="btn w" href="#shop" data-i="heroCta"></a></div>
+ <div class="rv" style="text-align:center"><a class="btn w" href="#shop" data-i="heroCta"></a></div>
 </div></section>
 </main>
 
@@ -1233,7 +1231,7 @@ function applyLang(){document.documentElement.lang=L;document.documentElement.di
  $("#sort").innerHTML=[["newest","newest"],["best","best"],["pl","pl"],["ph","ph"]].map(([v,k])=>`<option value="${v}" ${S.sort==v?"selected":""}>${t(k)}</option>`).join("");
  $("#chips").innerHTML=["all","tee","hood","pants","jacket"].map(c=>`<button class="chip" aria-pressed="${S.cat==c}" data-c="${c}">${c=="all"?t("all"):t("cats")[c]}</button>`).join("");
  $("#cols").innerHTML=[4,0,2,3,1].map((o,i)=>{const c=t("col")[o];return `<a class="col rv" style="--d:${i*.1}s" href="#shop" data-f="${["new","all","tee","hood","best"][o]}"><div class="art reveal-img">${art(P[[3,0,1,4,2][o]],0,i%2)}</div><div class="t"><h3>${c[0]}</h3><small>${c[1]}</small></div></a>`}).join("");
- $("#sigArt").innerHTML=art(P[3],0,0);
+ {const sa=$("#sigArt");if(sa)sa.innerHTML=art(P[3],0,0)}
  renderGrid();renderCart();observe();if(location.hash.startsWith("#p="))openPD(+location.hash.slice(3),true)}
 function list(){let a=P.filter(p=>(S.cat=="all"||S.cat=="new"&&p.n||S.cat=="best"&&p.b>=3||p.t==S.cat)&&(nm(p)+" "+ds(p)).toLowerCase().includes(S.q.toLowerCase()));
  const s=S.sort;return a.sort((x,y)=>s=="pl"?x.p-y.p:s=="ph"?y.p-x.p:s=="best"?y.b-x.b:y.id-x.id)}
@@ -1294,9 +1292,9 @@ const dockLinks=[...document.querySelectorAll(".dock [data-s]")];
 new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)dockLinks.forEach(a=>a.classList.toggle("on",a.dataset.s==e.target.id))}),{threshold:.35}).observe&&["collections","shop"].forEach(id=>new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)dockLinks.forEach(a=>a.classList.toggle("on",a.dataset.s==id))}),{threshold:.2}).observe(document.getElementById(id)));
 let tk=0;const ps=[...document.querySelectorAll("[data-p]")],fr=$("#frame");
 function frame(){tk=0;const y=scrollY,h=innerHeight;ps.forEach(e=>{if(e.id=="sigArt")return;e.style.transform=`translate3d(0,${y*e.dataset.p}px,0)`});
-  const r=fr.getBoundingClientRect(),k=Math.min(1,Math.max(0,(h-r.top)/(h*.9)));const m=18*(1-k);
- fr.style.clipPath=`inset(${m}% ${m*1.2}% round 28px)`;$("#sigArt").style.transform=`scale(${1.15-k*.1}) translateY(${(.5-k)*30}px)`}
-if(!RM){addEventListener("scroll",()=>{tk||(tk=requestAnimationFrame(frame))},{passive:true});frame()}else fr.style.clipPath="none";
+  if(fr){const r=fr.getBoundingClientRect(),k=Math.min(1,Math.max(0,(h-r.top)/(h*.9)));const m=18*(1-k);
+ fr.style.clipPath=`inset(${m}% ${m*1.2}% round 28px)`;const sa=$("#sigArt");if(sa)sa.style.transform=`scale(${1.15-k*.1}) translateY(${(.5-k)*30}px)`}}
+if(!RM){addEventListener("scroll",()=>{tk||(tk=requestAnimationFrame(frame))},{passive:true});frame()}else if(fr)fr.style.clipPath="none";
 /* ===== init ===== */
 window.__T0=JSON.parse(JSON.stringify(T));try{const cc=JSON.parse(localStorage.getItem("vestra-cnt-cache-v1")||"null");if(cc)for(const l of["ar","en"]){const c=cc[l]||{},tl=T[l];if(!tl)continue;for(const k in c)if(k!="col"&&typeof c[k]=="string"&&c[k]&&typeof tl[k]=="string")tl[k]=c[k].replace(/[<>]/g,"");(c.col||[]).forEach((e,i)=>{if(tl.col[i]&&Array.isArray(e)){if(e[0])tl.col[i][0]=e[0];if(e[1])tl.col[i][1]=e[1]}})}}catch(e){}
 Cart.load();applyLang();
@@ -1598,7 +1596,7 @@ function applySocial(){const ul=document.getElementById("socList");if(!ul)return
  ul.innerHTML=row("Instagram",cleanH(ST.ig),"https://www.instagram.com/")+row("TikTok",cleanH(ST.tt),"https://www.tiktok.com/@")}
 function applyImages(){applySocial();
  document.querySelectorAll("#cols .col").forEach((el,i)=>{if(IMG.col[i]){const a=el.querySelector(".art");if(a)a.innerHTML=imgTag(IMG.col[i],T.en.col[i][0])}});
- if(IMG.sig)document.getElementById("sigArt").innerHTML=imgTag(IMG.sig,"VESTRA");
+ {const sa=document.getElementById("sigArt");if(IMG.sig&&sa)sa.innerHTML=imgTag(IMG.sig,"VESTRA")}
  let fb=document.getElementById("ftBanner");
  if(IMG.footer){if(!fb){fb=document.createElement("div");fb.id="ftBanner";const fg=document.querySelector("footer .fg");fg.parentNode.insertBefore(fb,fg)}fb.innerHTML=imgTag(IMG.footer,"VESTRA")}else if(fb)fb.remove()}
 function soldOut(){document.querySelectorAll("#grid .card").forEach(c=>{const p=P.find(x=>x.id==c.dataset.id);if(hasStock(p)&&p.stock<=0){const b=c.querySelector("[data-add]");if(b){b.textContent=L=="ar"?"نفد من المخزون":"Sold out";b.style.opacity=.5}}})}
@@ -2998,35 +2996,15 @@ h3.rv{transform:translate3d(0,30px,0) scale(.9);transform-origin:50% 100%}
 .drawer.open .dr-f{animation:drUp .7s .22s var(--ease) backwards}
 .drawer.open .dr-h{animation:drUp .6s .12s var(--ease) backwards}
 
-/* ---- intro between the bag and the checkout (v2) ---- */
-#ckIntro{position:fixed;inset:0;z-index:300;color:#fff;display:grid;place-items:center;overflow:hidden;pointer-events:auto;clip-path:circle(0 at var(--x,50%) var(--y,90%));-webkit-tap-highlight-color:transparent}
-#ckIntro.in{animation:ckiOpen .6s var(--ease) forwards}
-#ckIntro.out{pointer-events:none}
-@keyframes ckiOpen{to{clip-path:circle(150% at var(--x,50%) var(--y,90%))}}
-.cki-a,.cki-b{position:absolute;left:0;right:0;height:50.6%;background:#0a0a0a}
-.cki-a{top:0}.cki-b{bottom:0}
-#ckIntro.out .cki-a{animation:ckiUp .9s .12s cubic-bezier(.76,0,.24,1) forwards}
-#ckIntro.out .cki-b{animation:ckiDown .9s .12s cubic-bezier(.76,0,.24,1) forwards}
-@keyframes ckiUp{to{transform:translateY(-101%)}}
-@keyframes ckiDown{to{transform:translateY(101%)}}
-.cki-in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:20px;padding:24px;text-align:center}
-#ckIntro.out .cki-in{animation:ckiFade .4s ease forwards}
-@keyframes ckiFade{to{opacity:0;transform:scale(1.08)}}
-.cki-in::before{content:"";position:absolute;left:50%;top:38%;width:min(120vw,720px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,rgba(216,196,154,.16),transparent 70%);animation:ckiGlow 1.8s ease-out both;pointer-events:none;z-index:-1}
-@keyframes ckiGlow{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
-.cki-svg{width:clamp(104px,30vw,140px);height:auto;overflow:visible;animation:ckiPop .9s .15s var(--vs-spring,cubic-bezier(.34,1.56,.64,1)) both}
-@keyframes ckiPop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
-.cki-svg circle,.cki-svg path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.cki-svg .r0{stroke:rgba(255,255,255,.12);stroke-width:1.5}
-.cki-svg .r1{stroke:#d8c49a;stroke-width:2.2;stroke-dasharray:327;stroke-dashoffset:327;transform-box:fill-box;transform-origin:center;transform:rotate(-90deg);animation:ckiDash 1.35s .4s cubic-bezier(.65,0,.35,1) forwards}
-.cki-svg .v{stroke:#fff;stroke-width:3.6;stroke-dasharray:90;stroke-dashoffset:90;animation:ckiDash .75s .55s cubic-bezier(.65,0,.35,1) forwards}
-@keyframes ckiDash{to{stroke-dashoffset:0}}
-.cki-wm{font:800 clamp(22px,6.4vw,34px)/1 Syne,sans-serif;direction:ltr;margin-inline-end:-.3em;opacity:0;animation:ckiWm 1.1s .8s var(--ease) forwards}
-@keyframes ckiWm{from{opacity:0;letter-spacing:.75em}to{opacity:1;letter-spacing:.3em}}
-.cki-sm{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border:1px solid rgba(255,255,255,.16);border-radius:999px;font:600 13px/1 Outfit,system-ui,sans-serif;color:#cfcfca;background:rgba(255,255,255,.04);opacity:0;transform:translateY(12px);animation:ckiTx .8s 1.05s var(--ease) forwards}
-.cki-sm i{width:3px;height:3px;border-radius:50%;background:#d8c49a}
-.cki-sm b{color:#fff;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
-@keyframes ckiTx{to{opacity:1;transform:none}}
+/* ---- checkout transition: orb from the right -> floods screen with VESTRA -> shrinks (checkout revealed) -> exits left ---- */
+#ckIntro{position:fixed;inset:0;z-index:2147483000;overflow:hidden;pointer-events:auto;contain:strict}
+#ckIntro .ckc,#ckIntro .ckr{position:absolute;left:0;top:0;width:84px;height:84px;border-radius:50%;will-change:transform;transform:translate3d(-300px,-300px,0)}
+#ckIntro .ckc{background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 20px 50px -14px rgba(0,0,0,.6)}
+#ckIntro .ckc::after{content:"";position:absolute;inset:13px;border-radius:50%;border:1.5px solid rgba(255,255,255,.18)}
+#ckIntro .ckr{border:2px solid #d8c49a;opacity:0}
+#ckIntro .ckw{position:absolute;left:50%;top:50%;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:16px;opacity:0;direction:ltr;color:#f3e9d6;pointer-events:none}
+#ckIntro .ckw b{font:800 clamp(28px,8.5vw,48px)/1 Syne,sans-serif;letter-spacing:.34em;margin-right:-.34em}
+#ckIntro .ckw i{display:block;height:1.5px;width:110px;background:linear-gradient(90deg,transparent,#d8c49a,transparent);transform:scaleX(0)}
 </style>
 <div id="ss-share" role="dialog" aria-live="polite">
  <button type="button" aria-label="إغلاق">×</button>
@@ -3051,28 +3029,56 @@ h3.rv{transform:translate3d(0,30px,0) scale(.9);transform-origin:50% 100%}
 })();
 </script>
 <script>
-/* intro that plays between pressing Checkout in the bag and the checkout opening */
+/* intro between pressing Checkout in the bag and the checkout opening (~2.2s):
+   small orb from the right -> to the middle -> floods the screen (VESTRA) -> checkout opens underneath
+   -> orb shrinks, revealing it -> orb exits to the left */
 (function(){
  var b=document.getElementById("chk");if(!b)return;
- var open=b.onclick,busy=false;
+ var open=b.onclick,busy=false,S=84;
  b.onclick=function(ev){
   if(busy)return;
   if(!Cart.items.length)return toast(t("cartEmpty"));
   var si=window.vsStockIssue?window.vsStockIssue():null;if(si)return toast(si);
-  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return open.call(b,ev);
+  var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var el=document.createElement("div"),r=document.createElement("div"),c=document.createElement("div"),wm=document.createElement("div");
+  if(rm||!c.animate)return open.call(b,ev);
   busy=true;
-  var r=b.getBoundingClientRect(),el=document.createElement("div");
-  el.id="ckIntro";el.setAttribute("aria-hidden","true");
-  el.style.setProperty("--x",(r.left+r.width/2)+"px");el.style.setProperty("--y",(r.top+r.height/2)+"px");
-  var n=Cart.count(),tot=Cart.total(),ar=L=="ar";
-  var lab=ar?n+(n==1?" منتج":" منتجات"):n+(n==1?" item":" items");
-  el.innerHTML='<div class="cki-a"></div><div class="cki-b"></div><div class="cki-in"><svg class="cki-svg" viewBox="0 0 120 120" aria-hidden="true"><circle class="r0" cx="60" cy="60" r="52"/><circle class="r1" cx="60" cy="60" r="52"/><path class="v" d="M38 42L60 80L82 42"/></svg><div class="cki-wm">VESTRA</div><div class="cki-sm"><span>'+lab+'</span><i></i><b id="ckiTot">0 EGP</b></div></div>';
-  var tn=Number(tot)||0,tf=function(v){return Math.round(v).toLocaleString("en-US")+" EGP"},t0=performance.now()+1150,tb;
-  requestAnimationFrame(function tick(now){tb=tb||el.querySelector("#ckiTot");if(!tb||!el.isConnected)return;var p=Math.min(1,Math.max(0,(now-t0)/900));tb.textContent=tf(tn*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(tick)});
-  document.body.appendChild(el);void el.offsetWidth;el.classList.add("in");
-  setTimeout(function(){drawer(false)},620);
-  setTimeout(function(){try{open.call(b,ev)}catch(e){}el.classList.add("out");setTimeout(function(){el.remove();busy=false},1200)},2050);
-  setTimeout(function(){if(el.isConnected){el.remove()}busy=false},4500);
+  el.id="ckIntro";el.setAttribute("aria-hidden","true");r.className="ckr";c.className="ckc";wm.className="ckw";
+  wm.innerHTML="<b>VESTRA</b><i></i>";
+  el.appendChild(r);el.appendChild(c);el.appendChild(wm);document.body.appendChild(el);
+  var w=innerWidth,h=innerHeight,cx=w/2,cy=h/2,full=Math.hypot(w,h)/S*1.06;
+  var T=function(x,y,sx,sy){return "translate3d("+(x-S/2)+"px,"+(y-S/2)+"px,0) scale("+sx+","+(sy==null?sx:sy)+")"};
+  var D=2200,opened=false,done=false;
+  var finish=function(){if(done)return;done=true;if(!opened){opened=true;try{open.call(b,ev)}catch(e){}}el.remove();busy=false};
+  var an=c.animate([
+   {transform:T(w+S,cy,.55),offset:0,easing:"cubic-bezier(.25,.1,.3,1)"},
+   {transform:T(w*.7,cy,1.35,.82),offset:.09,easing:"cubic-bezier(.2,.7,.3,1)"},
+   {transform:T(cx,cy,1),offset:.24,easing:"cubic-bezier(.6,0,.4,1)"},
+   {transform:T(cx,cy,.88),offset:.265,easing:"cubic-bezier(.7,0,.2,1)"},
+   {transform:T(cx,cy,full),offset:.42,easing:"linear"},
+   {transform:T(cx,cy,full),offset:.52,easing:"cubic-bezier(.6,0,.3,1)"},
+   {transform:T(cx,cy,1),offset:.70,easing:"cubic-bezier(.5,0,.3,1)"},
+   {transform:T(cx,cy,1),offset:.72,easing:"cubic-bezier(.5,0,.8,.4)"},
+   {transform:T(cx*.4,cy,1.35,.82),offset:.86,easing:"cubic-bezier(.2,.6,.3,1)"},
+   {transform:T(-S*1.5,cy,.55),offset:1}
+  ],{duration:D,fill:"forwards"});
+  r.animate([
+   {transform:T(cx,cy,1),opacity:0,offset:0},{transform:T(cx,cy,1),opacity:0,offset:.235},
+   {transform:T(cx,cy,1.1),opacity:.8,offset:.25,easing:"cubic-bezier(.2,.7,.3,1)"},
+   {transform:T(cx,cy,full*.7),opacity:0,offset:.43},{transform:T(cx,cy,full*.7),opacity:0,offset:1}
+  ],{duration:D,fill:"forwards"});
+  wm.animate([
+   {opacity:0,transform:"translateY(12px)",offset:0},{opacity:0,transform:"translateY(12px)",offset:.38},
+   {opacity:1,transform:"none",offset:.45,easing:"ease"},{opacity:1,transform:"none",offset:.5},
+   {opacity:0,transform:"translateY(-8px)",offset:.56},{opacity:0,offset:1}
+  ],{duration:D,fill:"forwards"});
+  wm.querySelector("b").animate([{letterSpacing:".6em",offset:0},{letterSpacing:".6em",offset:.38},{letterSpacing:".34em",offset:.5,easing:"cubic-bezier(.2,.7,.3,1)"},{letterSpacing:".34em",offset:1}],{duration:D,fill:"forwards"});
+  wm.querySelector("i").animate([{transform:"scaleX(0)",offset:0},{transform:"scaleX(0)",offset:.4},{transform:"scaleX(1)",offset:.48,easing:"cubic-bezier(.2,.7,.3,1)"},{transform:"scaleX(1)",offset:1}],{duration:D,fill:"forwards"});
+  setTimeout(function(){drawer(false)},D*.2);
+  setTimeout(function(){if(opened)return;opened=true;try{open.call(b,ev)}catch(e){}},D*.44);
+  setTimeout(function(){el.style.pointerEvents="none"},D*.54);
+  an.onfinish=finish;an.oncancel=finish;
+  setTimeout(finish,D+1500);
  };
 })();
 </script>
