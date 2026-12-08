@@ -1927,6 +1927,7 @@ function showClothingConfirmation(o){
  <div class="vc-ref"><div><span class="vc-ref-l">Order number</span><strong class="vc-no" dir="ltr">${esc(o.id)}</strong></div><button class="vc-copy" type="button" data-vc-copy aria-label="Copy order number"><span class="idle">${I.copy}Copy</span><span class="done">${I.tick}Copied</span></button><span class="vc-live" role="status" aria-live="polite"></span></div>
  <section class="vc-wa"><button class="vc-dl" type="button" data-vc-dl><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg><span class="t">Download the receipt</span></button></section>
  <ol class="vc-steps"><li class="on" style="--i:0">Received</li><li style="--i:1">Shipped</li><li style="--i:2">Delivered</li></ol>
+ <section class="vc-trk" style="--d:2.1s" aria-label="Track your order"><div class="vc-trk-hd"><span class="vc-trk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><div class="vc-trk-tx"><b>Track your order anytime</b><p>You can follow your order status right from your cart.</p></div></div><div class="vc-trk-path" aria-hidden="true"><span class="c1">Cart</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="c2">My Orders</span></div><button class="vc-trk-go" type="button" data-vc-trk>View My Orders</button></section>
  <section class="vc-sec" style="--d:2.15s"><div class="vc-top"><h2>Order summary</h2><span>${dateTxt?esc(dateTxt)+" · ":""}${qty} ${qty===1?"item":"items"}</span></div>
  <ul class="vc-list">${items}</ul><div class="vc-tot"><span>Subtotal</span><b>${fmtM(o.sub)}</b></div>${disc?`<div class="vc-tot"><span>Discount</span><b>-${fmtM(disc)}</b></div>`:""}<div class="vc-tot"><span>Delivery</span><b>${ship?fmtM(ship):"Free"}</b></div><div class="vc-tot final"><span>Total</span><b>${fmtM(o.total)}</b></div></section>
  <section class="vc-sec" style="--d:2.3s"><div class="vc-top"><h2>Delivery details</h2></div><dl class="vc-ship"><div><dt>Name</dt><dd dir="auto">${esc(o.name||"—")}</dd></div><div><dt>Phone</dt><dd dir="ltr">${esc(o.phone||"—")}</dd></div><div class="full"><dt>Address</dt><dd dir="auto">${esc([o.addr,o.gov].filter(Boolean).join(", ")||"—")}</dd></div><div><dt>Payment</dt><dd dir="auto">${esc(o.payLabel||"—")}</dd></div><div><dt>Status</dt><dd>Order received</dd></div></dl></section>
@@ -1935,6 +1936,7 @@ function showClothingConfirmation(o){
  <p class="vc-foot">Wear Your Confidence.</p></div>`;
  const close=()=>closeM();root.querySelectorAll("[data-vc-close]").forEach(b=>b.addEventListener("click",close));
  root.querySelector(".vc-brand").addEventListener("click",e=>{e.preventDefault();close()});
+ const trk=root.querySelector("[data-vc-trk]");if(trk)trk.addEventListener("click",()=>{close();setTimeout(()=>{vsForce="orders";try{drawer(true)}catch(e){}},260)});
  const copy=root.querySelector("[data-vc-copy]"),live=root.querySelector(".vc-live");let timer;
  copy.addEventListener("click",async()=>{let ok=false;try{await navigator.clipboard.writeText(String(o.id));ok=true}catch(e){try{const ta=document.createElement("textarea");ta.value=String(o.id);ta.readOnly=true;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.select();ok=document.execCommand("copy");ta.remove()}catch(_){}}clearTimeout(timer);if(ok){copy.classList.add("is-copied");live.textContent="Order number copied";timer=setTimeout(()=>{copy.classList.remove("is-copied");live.textContent=""},2200)}else live.textContent="Press and hold the selected order number to copy it"});
  const dlb=root.querySelector("[data-vc-dl]"),s1=root.querySelector("[data-s1]");
@@ -3125,6 +3127,28 @@ h3.rv{transform:translate3d(0,30px,0) scale(.9);transform-origin:50% 100%}
 @keyframes okFromTop{from{opacity:0;transform:translateY(-115%)}}
 @keyframes okFromBottom{from{opacity:0;transform:translateY(115%)}}
 </style>
+<style id="vc-trk-css">
+#mo.vs-success .vc-trk{position:relative;overflow:hidden;margin-top:28px;padding:18px;border:1px solid var(--k);border-radius:18px;background:var(--soft);text-align:left;animation:vcUp .8s var(--e) backwards;animation-delay:var(--d)}
+#mo.vs-success .vc-trk::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.7) 50%,transparent 65%);transform:translateX(-100%);animation:vcShine 1.3s 3s ease;pointer-events:none}
+#mo.vs-success .vc-trk-hd{display:flex;align-items:center;gap:14px}
+#mo.vs-success .vc-trk-ic{position:relative;flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--k);color:#fff;animation:vcPop .6s calc(var(--d) + .25s) cubic-bezier(.34,1.56,.64,1) backwards}
+#mo.vs-success .vc-trk-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:trkBob 2.4s 3s ease-in-out infinite}
+#mo.vs-success .vc-trk-ic::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--k);animation:trkRing 2.2s 2.8s ease-out infinite}
+#mo.vs-success .vc-trk-tx b{display:block;font-size:1rem;font-weight:800}
+#mo.vs-success .vc-trk-tx p{margin-top:2px;font-size:.86rem;color:var(--m);line-height:1.45}
+#mo.vs-success .vc-trk-path{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;direction:ltr}
+#mo.vs-success .vc-trk-path span{padding:8px 16px;border:1.5px solid #cfcfcf;border-radius:999px;background:#fff;font-size:.82rem;font-weight:800;color:var(--m);animation:trkChip 3.2s 2.8s ease-in-out infinite}
+#mo.vs-success .vc-trk-path .c2{animation-delay:3.4s}
+#mo.vs-success .vc-trk-path svg{width:18px;height:18px;fill:none;stroke:var(--k);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:trkArrow 1.6s 2.8s ease-in-out infinite}
+#mo.vs-success .vc-trk-go{width:100%;min-height:48px;margin-top:14px;border:1.5px solid var(--k);border-radius:14px;background:#fff;color:var(--k);font:800 .92rem Manrope,'IBM Plex Sans Arabic',sans-serif;cursor:pointer;transition:transform .3s var(--e),background .3s,color .3s}
+#mo.vs-success .vc-trk-go:active{transform:scale(.985)}
+@media (hover:hover){#mo.vs-success .vc-trk-go:hover{background:var(--k);color:#fff}}
+@keyframes trkBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes trkRing{0%{opacity:.5;transform:scale(1)}100%{opacity:0;transform:scale(1.6)}}
+@keyframes trkChip{0%,45%,100%{background:#fff;color:var(--m);border-color:#cfcfcf;transform:none}15%,30%{background:var(--k);color:#fff;border-color:var(--k);transform:translateY(-2px)}}
+@keyframes trkArrow{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+</style>
+
 <style id="vc-pend">
 @keyframes pwFade{from{opacity:0}}
 @keyframes pwPop{from{opacity:0;transform:translateY(16px) scale(.9)}}
