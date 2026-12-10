@@ -1293,6 +1293,18 @@ html[lang=en] #mo.vs-success .rcv .vs-dt{letter-spacing:-.025em}
 @keyframes itIn{from{opacity:0;transform:translate3d(calc(46px*var(--vs-d,1)),0,0) scale(.94)}to{opacity:1;transform:none}}
 @keyframes drUp{from{opacity:0;transform:translate3d(0,34px,0)}to{opacity:1;transform:none}}
 #drawer{--ol:#000;--old:#000;--bg:#fff;--g1:#e9e9e9;--g2:#6b6b6b;--beige:#f3f3f3;--beige2:#efefef;--paper:#fff;background:#fff;color:#000}
+#vsWelcome{position:fixed;z-index:85;top:calc(env(safe-area-inset-top,0px) + 78px);left:50%;translate:-50% 0;width:min(420px,calc(100vw - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:22px;background:rgba(255,255,255,.93);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid #0a0a0a14;box-shadow:0 26px 50px -22px rgba(0,0,0,.5);animation:vswIn .8s var(--ease) both}
+#vsWelcome.out{animation:vswOut .5s var(--ease) forwards}
+.vsw-av{flex:none;width:42px;height:42px;border-radius:50%;background:#0a0a0a;color:#fff;display:grid;place-items:center;font:800 17px Syne,sans-serif}
+.vsw-tx{flex:1;min-width:0;line-height:1.35}
+.vsw-tx b{display:block;font-size:14.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vsw-tx small{display:block;margin-top:2px;font-size:12px;font-weight:600;color:var(--g2)}
+.vsw-or{flex:none;height:36px;padding:0 14px;border-radius:12px;background:#0a0a0a;color:#fff;font-weight:700;font-size:12.5px}
+.vsw-cl{flex:none;width:30px;height:30px;border-radius:50%;font-size:19px;line-height:1;color:var(--g2);display:grid;place-items:center}
+@media (prefers-reduced-motion:reduce){.mo-card.an,#vsWelcome,.mo-fill{animation:none}}
+@keyframes vswIn{from{opacity:0;transform:translateY(-18px) scale(.96)}}
+@keyframes vswOut{to{opacity:0;transform:translateY(-14px) scale(.97)}}
+#vsWelcome .vsw-tx b{white-space:normal;overflow:visible}
 </style>
 </head>
 <body>
@@ -1986,6 +1998,74 @@ async function vsMoDelete(id){
 }
 setInterval(()=>{try{const dr=document.getElementById("drawer");if(dr&&dr.classList.contains("open")&&vsTab=="orders"&&!document.hidden)vsMoRefresh(true)}catch(e){}},45000);
 vsRestore();
+function vsWelcome(){
+ try{
+  const p=vsJ(VS_PROF_K,null);if(!p||!String(p.name||"").trim())return;
+  try{if(sessionStorage.getItem("vestra-welcomed"))return;sessionStorage.setItem("vestra-welcomed","1")}catch(e){}
+  if(document.getElementById("vsWelcome"))return;
+  const first=String(p.name).trim().split(/\s+/)[0],n=vsJ(VS_ORD_K,[]).length;
+  const w=document.createElement("div");w.id="vsWelcome";w.setAttribute("role","status");
+  w.innerHTML=`<span class="vsw-av" aria-hidden="true">${esc(first.charAt(0).toUpperCase())}</span><div class="vsw-tx"><b>Welcome back, ${esc(first)} 👋</b><small>So good to see you again at VESTRA.</small></div>${n?`<button type="button" class="vsw-or">My orders</button>`:""}<button type="button" class="vsw-cl" aria-label="Close">×</button>`;
+  let tm;const kill=()=>{clearTimeout(tm);w.classList.add("out");setTimeout(()=>w.remove(),520)};
+  w.querySelector(".vsw-cl").addEventListener("click",kill);
+  const orb=w.querySelector(".vsw-or");if(orb)orb.addEventListener("click",()=>{kill();vsForce="orders";drawer(true)});
+  document.body.appendChild(w);tm=setTimeout(kill,6500);
+ }catch(e){console.warn(e)}
+}
+(function(){const go=()=>setTimeout(vsWelcome,2400);if(document.readyState==="complete")go();else window.addEventListener("load",go)})();
+/* ===== VESTRA: "Great news!" popup when the customer's order is confirmed / shipped / delivered (shown on entering the site) ===== */
+(function(){
+ var NK="vestra-order-notified",BUSY=false,LAST=0;
+ var st=document.createElement("style");
+ st.textContent="#vsNews{position:fixed;z-index:86;top:calc(env(safe-area-inset-top,0px) + 78px);left:50%;translate:-50% 0;width:min(420px,calc(100vw - 24px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:22px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid #0a0a0a14;box-shadow:0 26px 50px -22px rgba(0,0,0,.5);animation:vswIn .8s var(--ease) both}#vsNews.out{animation:vswOut .5s var(--ease) forwards}#vsNews .vsw-av{font-size:20px}#vsNews .vsw-tx small{line-height:1.4}@media (prefers-reduced-motion:reduce){#vsNews{animation:none}}";
+ document.head.appendChild(st);
+ var MSG={
+  confirmed:{ic:"🎉",t:"Great news!",m:function(id){return"Your order #"+id+" has been confirmed and we're getting it ready for you."}},
+  shipped:{ic:"🚚",t:"Great news!",m:function(id){return"Your order #"+id+" is on its way to you."}},
+  delivered:{ic:"🖤",t:"Great news!",m:function(id){return"Your order #"+id+" has been delivered. We hope you love it!"}}
+ };
+ function showOne(x,done){
+  var old=document.getElementById("vsNews");if(old)old.remove();
+  var w0=document.getElementById("vsWelcome");if(w0)w0.remove();
+  var M=MSG[x.st],w=document.createElement("div");w.id="vsNews";w.setAttribute("role","status");
+  w.innerHTML='<span class="vsw-av" aria-hidden="true">'+M.ic+'</span><div class="vsw-tx"><b>'+M.t+'</b><small>'+esc(M.m(String(x.o.id)))+'</small></div><button type="button" class="vsw-or">My orders</button><button type="button" class="vsw-cl" aria-label="Close">×</button>';
+  var tm,gone=false;
+  var kill=function(){if(gone)return;gone=true;clearTimeout(tm);w.classList.add("out");setTimeout(function(){w.remove();done()},520)};
+  w.querySelector(".vsw-cl").addEventListener("click",kill);
+  w.querySelector(".vsw-or").addEventListener("click",function(){vsForce="orders";try{drawer(true)}catch(e){}kill()});
+  document.body.appendChild(w);tm=setTimeout(kill,8000);
+ }
+ async function vsNews(){
+  if(BUSY||Date.now()-LAST<30000)return;
+  try{
+   if(!vsJ(VS_ORD_K,[]).length)return;
+   BUSY=true;LAST=Date.now();
+   var d=await DB.get(CFG.ORDERS_BIN,"vs-orders");
+   var arr=Array.isArray(d&&d.orders)?d.orders:[];
+   var map=new Map(arr.filter(function(x){return x&&x.id!=null}).map(function(x){return[String(x.id).toUpperCase(),x]}));
+   var list=vsJ(VS_ORD_K,[]);
+   list.forEach(function(o){var r=map.get(String(o.id).toUpperCase());if(r&&r.status)o.status=r.status});
+   vsSet(VS_ORD_K,list);
+   var seen=vsJ(NK,null),first=!seen;seen=seen||{};
+   var q=[];
+   list.forEach(function(o){
+    var s2=String(o.status||"new"),id=String(o.id);
+    if(!MSG[s2]||seen[id]===s2)return;
+    seen[id]=s2;
+    if(first&&s2==="delivered")return; /* old delivered orders on first run: don't announce */
+    q.push({o:o,st:s2});
+   });
+   vsSet(NK,seen);
+   try{if(vsTab=="orders")vsMoRender()}catch(e){}
+   var run=function(){var x=q.shift();if(x)showOne(x,function(){setTimeout(run,250)})};
+   run();
+  }catch(e){console.warn("order news failed",e)}
+  BUSY=false;
+ }
+ var go=function(){setTimeout(vsNews,2600)};
+ if(document.readyState==="complete")go();else window.addEventListener("load",go);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)vsNews()});
+})();
 const loadImg=src=>new Promise(r=>{if(!src)return r(null);const im=new Image();im.crossOrigin="anonymous";im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
 async function vsMakeReceipt(o){const placed=new Date(o.at),dateTxt=isNaN(placed)?"":placed.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),fmtM=v=>money(+v||0),ship=+o.ship||0,disc=+o.discount||0;const logoW=await(async()=>{try{const el=document.querySelector(".dock .logo img");if(!el||!el.src)return null;const im=await loadImg(el.src);if(!im)return null;const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext("2d");g.drawImage(im,0,0);g.globalCompositeOperation="source-in";g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);return c}catch(e){return null}})();const imgs=await Promise.all((o.items||[]).map(i=>{const p=P.find(x=>String(x.id)===String(i.id))||{};return loadImg(p.img||p.image||(p.images&&p.images[0])||"")}));return new Promise(res=>{
   const items=o.items||[],W=900,dpr=2,F="Manrope,'IBM Plex Sans Arabic',system-ui,sans-serif";
