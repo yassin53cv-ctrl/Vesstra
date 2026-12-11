@@ -6,7 +6,7 @@
 *{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,sans-serif;background:#f4f4f4;color:#080808;padding:20px}
 .c{max-width:480px;margin:auto;background:#fff;border-radius:20px;padding:22px;box-shadow:0 8px 30px #0001}
 h1{font-size:20px;margin:0 0 4px}label{display:block;font-weight:700;margin:14px 0 6px;font-size:14px}
-input,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;font:inherit;background:#fafafa}
+input,textarea,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;font:inherit;background:#fafafa}
 textarea{min-height:90px}button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:40px;background:#080808;color:#fff;font:700 16px system-ui;cursor:pointer}
 button:disabled{opacity:.5}#m{margin-top:14px;font-size:14px;white-space:pre-line}.s{color:#666;font-size:13px}
 </style></head><body><div class="c">
@@ -16,6 +16,13 @@ button:disabled{opacity:.5}#m{margin-top:14px;font-size:14px;white-space:pre-lin
 <label>الرسالة</label><textarea id="b" maxlength="300" placeholder="تسوق دلوقتي من VESTRA"></textarea>
 <label>الرابط عند الضغط (اختياري)</label><input id="u" value="/" dir="ltr">
 <button id="go">إرسال لكل العملاء</button><div id="m"></div></div>
+<div class="c" style="margin-top:16px">
+<h1>إشعار أوردر لعميل معين</h1>
+<div class="s">بيوصل لتليفون العميل بس لو كان فعّل الإشعارات من الموقع وعمل أوردر بنفس الرقم.</div>
+<label>رقم تليفون العميل</label><input id="op" inputmode="tel" dir="ltr" placeholder="01012345678">
+<label>رقم الأوردر</label><input id="oid" dir="ltr" placeholder="مثال: 1042">
+<label>الحالة</label><select id="os"><option value="confirmed">اتأكد</option><option value="shipped">اتشحن</option><option value="delivered">تم الاستلام</option></select>
+<button id="og">إرسال للعميل ده</button><div id="om" style="margin-top:14px;font-size:14px;white-space:pre-line"></div></div>
 <script>
 const $=i=>document.getElementById(i),m=$("m");
 $("k").value=localStorage.getItem("vk")||"";
@@ -29,4 +36,18 @@ $("go").onclick=async()=>{
  try{const r=await fetch("/api/send",{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":$("k").value},body:JSON.stringify({title:$("t").value,body:$("b").value,url:$("u").value||"/"})});
  const j=await r.json();m.textContent=r.ok?`تم ✓\nوصل: ${j.sent}\nاتشال (اشتراك منتهي): ${j.removed}\nفشل: ${j.failed}`:("خطأ: "+(j.error||r.status));count()}
  catch(e){m.textContent="خطأ: "+e.message}$("go").disabled=false};
+
+const qp=new URLSearchParams(location.search);
+if(qp.get("phone"))$("op").value=qp.get("phone");
+if(qp.get("id"))$("oid").value=qp.get("id");
+if(["confirmed","shipped","delivered"].includes(qp.get("status")))$("os").value=qp.get("status");
+if(qp.get("phone"))$("op").scrollIntoView();
+$("og").onclick=async()=>{
+ const om=$("om"),p=$("op").value.trim();
+ if(!p){om.textContent="اكتب رقم التليفون";return}
+ $("og").disabled=true;om.textContent="جاري الإرسال…";
+ try{const r=await fetch("/api/notify-order",{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":$("k").value},body:JSON.stringify({phone:p,status:$("os").value,orderId:$("oid").value.trim()})});
+ let j={};try{j=await r.json()}catch(e){}
+ om.textContent=r.ok?("تم ✓\n"+JSON.stringify(j)):("خطأ: "+(j.error||r.status))}
+ catch(e){om.textContent="خطأ: "+e.message}$("og").disabled=false};
 </script></body></html>
