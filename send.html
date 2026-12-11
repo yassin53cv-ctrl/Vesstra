@@ -50,4 +50,16 @@ $("og").onclick=async()=>{
  let j={};try{j=await r.json()}catch(e){}
  om.textContent=r.ok?("تم ✓\n"+JSON.stringify(j)):("خطأ: "+(j.error||r.status))}
  catch(e){om.textContent="خطأ: "+e.message}$("og").disabled=false};
+
+/* bridge: lets the admin (vesstradmin.vercel.app) send order notifications through this same-origin page */
+window.addEventListener("message",async e=>{
+ if(e.origin!=="https://vesstradmin.vercel.app")return;
+ const d=e.data||{};if(d.type!=="notify-order")return;
+ const reply=o=>{try{e.source.postMessage(Object.assign({type:"notify-result",reqId:d.reqId},o),e.origin)}catch(_){}};
+ try{
+  const r=await fetch("/api/notify-order",{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":String(d.key||"")},body:JSON.stringify({phone:d.phone,status:d.status,orderId:d.orderId})});
+  let j={};try{j=await r.json()}catch(_){}
+  reply({ok:r.ok,status:r.status,data:j});
+ }catch(err){reply({ok:false,status:0,data:{error:err.message}})}
+});
 </script></body></html>
