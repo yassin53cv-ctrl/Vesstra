@@ -3315,6 +3315,11 @@ function timer(id){const p=ALL.find(x=>x.id==id);if(!p)return;
 const prod0=PAGES.prod;PAGES.prod=m=>{prod0(m);
  m.querySelectorAll("button[data-e]").forEach(b=>{const id=+b.dataset.e,p=id&&ALL.find(x=>x.id==id);if(!p)return;const out=isOut(p);
   const w=document.createElement("div");w.className="oos-adm";w.innerHTML=`<button type="button" class="btn2" data-oos="${id}">${out?"رجّعه متاح":"Out of stock"}</button><button type="button" class="btn2" data-tm="${id}">⏱ ${out&&p.backAt?left(p.backAt):"وقت الرجوع"}</button>`;b.parentElement.append(w)});
+ m.querySelectorAll("button[data-e]").forEach(b=>{const p=ALL.find(x=>x.id==b.dataset.e),r=b.closest("tr");if(!p||!r)return;const img=r.cells[0],name=r.cells[1];
+  const box=document.createElement("div");box.style.cssText="min-width:170px;margin-top:8px;white-space:normal;line-height:1.6;text-align:center";while(name.firstChild)box.append(name.firstChild);
+  const ds=document.createElement("p");ds.textContent=(p.d&&(p.d[0]||p.d[1]))||"";ds.style.cssText="margin:4px 0 0;font-size:12px;color:var(--am)";box.append(ds);img.append(box);
+  img.style.setProperty("width","180px","important");const th=img.querySelector(".th");if(th)th.style.margin="0 auto";name.style.setProperty("display","none","important")});
+ const h=m.querySelector("table tr");if(h&&h.cells[1]){h.cells[0].textContent="المنتج";h.cells[1].style.display="none"}
  const prev=m.onclick;m.onclick=e=>{const o=e.target.closest("[data-oos]"),t=e.target.closest("[data-tm]");
   if(o){const p=ALL.find(x=>x.id==o.dataset.oos),out=isOut(p);return save(p.id,{oos:!out,backAt:0},out?"المنتج متاح ✓":"المنتج Out of stock ✓")}
   if(t)return timer(+t.dataset.tm);return prev&&prev(e)}};
@@ -3996,6 +4001,36 @@ select.vx-sz{height:34px;padding:0 10px;border-radius:999px;background:#f4f4f2;b
 #drawer.open .dr-f,#drawer.open .dr-h,#drawer .items .it,#drawer .items .empty{animation:none!important}
 #ov{transition:opacity .2s!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 </style>
-<script id="vs-instant">(()=>{const show=()=>{document.documentElement.classList.remove("boot");document.getAnimations().forEach(a=>{const e=a.effect&&a.effect.target;if(e&&e.closest&&e.closest("#hero,.dock")&&isFinite(a.effect.getComputedTiming().endTime))a.finish()})};show();requestAnimationFrame(show)})()</script>
+<script id="vs-instant">(()=>{const show=()=>{document.documentElement.classList.remove("boot");document.getAnimations().forEach(a=>{const e=a.effect&&a.effect.target;if(!String(a.animationName).startsWith("vsIn")&&e&&e.closest&&e.closest("#hero,.dock")&&isFinite(a.effect.getComputedTiming().endTime))a.finish()})};show();requestAnimationFrame(show)})()</script>
+<style id="vs-logo-in">
+html.vs-wait #hero .hv-logo,html.vs-wait #hero .hv-logo2{visibility:hidden!important}
+html.vs-wait #hero .hv-p,html.vs-wait #hero .hv-cta{opacity:0!important}
+</style>
+<script id="vs-logo-js">(()=>{
+const R=document.documentElement,logo=[...document.querySelectorAll("#hero .hv-logo,#hero .hv-logo2")].find(e=>getComputedStyle(e).display!="none");
+if(!logo||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+R.classList.add("vs-wait");
+const done=()=>R.classList.remove("vs-wait"),safety=setTimeout(done,5000);
+let started=false;
+function play(){
+ if(started)return;started=true;
+ const box=logo.parentElement;if(getComputedStyle(box).position=="static")box.style.position="relative";
+ const cuts=[0,23.95,42.24,57.76,68.55,78.29,100],copies=[],anims=[];
+ const copy=clip=>{const c=logo.cloneNode();c.className="";c.alt="";c.setAttribute("aria-hidden","true");
+  c.style.cssText=`position:absolute;margin:0;left:${logo.offsetLeft}px;top:${logo.offsetTop}px;width:${logo.offsetWidth}px;height:${logo.offsetHeight}px;max-width:none;visibility:visible;animation:none;transition:none;clip-path:${clip};will-change:transform,opacity`;
+  box.append(c);copies.push(c);return c};
+ for(let i=0;i<6;i++)anims.push(copy(`inset(0 ${100-cuts[i+1]}% 28.2% ${cuts[i]}%)`).animate(
+  [{opacity:0,transform:`translateY(${i%2?-70:70}px) scale(.7)`},{opacity:1,transform:`translateY(${i%2?8:-8}px) scale(1.04)`,offset:.7},{opacity:1,transform:"none"}],
+  {duration:900,delay:i*130,easing:"cubic-bezier(.2,.8,.2,1)",fill:"both"}));
+ anims.push(copy("inset(71.8% 0 0 0)").animate([{opacity:0,clipPath:"inset(71.8% 50% 0 50%)"},{opacity:1,clipPath:"inset(71.8% 0 0 0)"}],{duration:800,delay:1250,easing:"ease-out",fill:"both"}));
+ Promise.all(anims.map(a=>a.finished)).catch(()=>{}).then(()=>{
+  clearTimeout(safety);done();copies.forEach(c=>c.remove());
+  box.querySelectorAll(".hv-p,.hv-cta").forEach((e,i)=>e.animate([{opacity:0,transform:"translateY(22px)"},{opacity:1,transform:"none"}],{duration:600,delay:i*180,easing:"ease-out",fill:"backwards"}))});
+}
+/* start only after the page has finished its heavy loading, so no frames are lost */
+const go=()=>logo.decode().catch(()=>{}).then(()=>setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(play)),250));
+if(document.readyState=="complete")go();else addEventListener("load",go,{once:true});
+setTimeout(go,2500);
+})()</script>
 </body>
 </html>
