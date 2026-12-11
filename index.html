@@ -4102,5 +4102,18 @@ function show(){
 }
 if(!standalone||canPush)addEventListener("load",later,{once:true});
 })()</script>
+<script id="vs-welcome">(()=>{
+if(!navigator.permissions)return;
+navigator.permissions.query({name:"notifications"}).then(p=>{
+ p.onchange=()=>{
+  if(p.state!=="granted")return;
+  const ar=document.documentElement.lang==="ar",w=document.createElement("div");
+  w.dir=ar?"rtl":"ltr";
+  w.textContent=ar?"أهلاً بيك في VESTRA 🎉 الإشعارات اتفعلت":"Welcome to VESTRA 🎉 Notifications are on";
+  w.style.cssText="position:fixed;z-index:100000;top:14px;left:14px;right:14px;background:#080808;color:#fff;border-radius:16px;padding:16px;text-align:center;font:700 15px system-ui,sans-serif";
+  document.body.appendChild(w);setTimeout(()=>w.remove(),5000);
+ };
+}).catch(()=>{});
+})()</script>
 </body>
 </html>
