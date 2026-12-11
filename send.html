@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>إرسال إشعار — VESTRA</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,sans-serif;background:#f4f4f4;color:#080808;padding:20px}
+.c{max-width:480px;margin:auto;background:#fff;border-radius:20px;padding:22px;box-shadow:0 8px 30px #0001}
+h1{font-size:20px;margin:0 0 4px}label{display:block;font-weight:700;margin:14px 0 6px;font-size:14px}
+input,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;font:inherit;background:#fafafa}
+textarea{min-height:90px}button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:40px;background:#080808;color:#fff;font:700 16px system-ui;cursor:pointer}
+button:disabled{opacity:.5}#m{margin-top:14px;font-size:14px;white-space:pre-line}.s{color:#666;font-size:13px}
+</style></head><body><div class="c">
+<h1>إرسال إشعار للعملاء</h1><div class="s" id="cnt">—</div>
+<div class="s">افتح الصفحة دي مرة على الجهاز اللي بتدير منه الطلبات واكتب المفتاح، علشان إشعارات حالة الأوردر توصل العميل تلقائي.</div><label>مفتاح الإدارة</label><input id="k" type="password" autocomplete="current-password">
+<label>العنوان</label><input id="t" maxlength="80" placeholder="خصم 20% لمدة 24 ساعة">
+<label>الرسالة</label><textarea id="b" maxlength="300" placeholder="تسوق دلوقتي من VESTRA"></textarea>
+<label>الرابط عند الضغط (اختياري)</label><input id="u" value="/" dir="ltr">
+<button id="go">إرسال لكل العملاء</button><div id="m"></div></div>
+<script>
+const $=i=>document.getElementById(i),m=$("m");
+$("k").value=localStorage.getItem("vk")||"";
+async function count(){try{const r=await fetch("/api/send",{headers:{"x-admin-key":$("k").value}});const j=await r.json();$("cnt").textContent=r.ok?("عدد المشتركين: "+j.count):""}catch(e){}}
+$("k").oninput=()=>localStorage.setItem("vk",$("k").value);
+$("k").onchange=()=>{localStorage.setItem("vk",$("k").value);count()};count();
+$("go").onclick=async()=>{
+ if(!$("t").value||!$("b").value){m.textContent="اكتب العنوان والرسالة";return}
+ if(!confirm("إرسال الإشعار لكل المشتركين؟"))return;
+ $("go").disabled=true;m.textContent="جاري الإرسال…";
+ try{const r=await fetch("/api/send",{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":$("k").value},body:JSON.stringify({title:$("t").value,body:$("b").value,url:$("u").value||"/"})});
+ const j=await r.json();m.textContent=r.ok?`تم ✓\nوصل: ${j.sent}\nاتشال (اشتراك منتهي): ${j.removed}\nفشل: ${j.failed}`:("خطأ: "+(j.error||r.status));count()}
+ catch(e){m.textContent="خطأ: "+e.message}$("go").disabled=false};
+</script></body></html>
