@@ -1790,13 +1790,16 @@ function pmInfo(k){const c=PAY[k]||{};const num=k=="vodafone"?String(ST.vcash||"
 async function copyTxt(txt){try{await navigator.clipboard.writeText(txt);return true}catch(e){try{const ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="position:fixed;opacity:0;top:0;left:0";document.body.appendChild(ta);ta.focus();ta.select();const ok=document.execCommand("copy");ta.remove();return ok}catch(x){return false}}}
 function applyContent(){for(const l of["ar","en"]){CK.forEach(([k])=>{T[l][k]=T0[l][k]});T[l].col.forEach((c,i)=>{c[0]=T0[l].col[i][0];c[1]=T0[l].col[i][1]});const c=CNT[l]||{};CK.forEach(([k])=>{if(c[k])T[l][k]=c[k]});(c.col||[]).forEach((e,i)=>{if(T[l].col[i]){if(e[0])T[l].col[i][0]=e[0];if(e[1])T[l].col[i][1]=e[1]}})}}
 /* ---- image-aware rendering (storefront) ---- */
-const imgTag=(u,alt,eager)=>`<img src="${esc(u)}" alt="${esc(alt)}" ${eager?'fetchpriority="high" data-hero="1"':'loading="lazy"'} decoding="async" referrerpolicy="no-referrer" onerror="vImgErr(this)" style="width:100%;height:100%;object-fit:cover;display:block">`;
-const _a=art;art=function(p,ci=0,v=0){if(!p)return"";const im=Array.isArray(p.img)?p.img.filter(okUrl):[];return im.length?imgTag(im[v%im.length],(p.nm&&p.nm[1])||"VESTRA"):_a(p,ci,v)};
+const imgTag=(u,alt,eager)=>`<img src="${esc(u)}" alt="${esc(alt)}" ${eager?'fetchpriority="high" data-hero="1"':'loading="lazy"'} decoding="async" referrerpolicy="no-referrer" class="vs-img" onload="vImgOk(this)" onerror="vImgErr(this)" style="width:100%;height:100%;object-fit:cover;display:block">`;
+const _a=art;art=function(p,ci=0,v=0){if(!p)return"";const im=Array.isArray(p.img)?p.img.filter(okUrl):[];return im.length?imgTag(im[v%im.length],(p.nm&&p.nm[1])||"VESTRA"):('<div class="vs-sk'+(window.VS_READY?' vs-empty':'')+'" aria-hidden="true"></div>')};
 /* ---- image cache: last-known-good ---- */
 const IMG_CACHE_KEY="vestra-img-cache-v1";
 function cacheImgs(){try{localStorage.setItem("vestra-cnt-cache-v1",JSON.stringify(CNT))}catch(e){}try{localStorage.setItem(IMG_CACHE_KEY,JSON.stringify({images:{sig:IMG.sig,footer:IMG.footer,hero:IMG.hero,col:IMG.col},at:Date.now()}))}catch(e){}}
 function readImgCache(){try{const c=JSON.parse(localStorage.getItem(IMG_CACHE_KEY)||"null");return c&&c.images?normImg(c.images):null}catch(e){return null}}
-function vImgErr(el){el.style.visibility="hidden"}
+function vImgErr(el){el.style.visibility="hidden";try{el.parentNode.classList.add("vs-ok")}catch(e){}}
+function vImgOk(el){el.classList.add("vs-in");try{el.parentNode.classList.add("vs-ok")}catch(e){}}
+window.vImgOk=vImgOk;window.VS_READY=false;
+(function(){let n=0;const t=setInterval(()=>{document.querySelectorAll("img.vs-img:not(.vs-in)").forEach(i=>{if(i.complete&&i.naturalWidth>0)vImgOk(i)});if(++n>40)clearInterval(t)},1000)})();
 window.vImgErr=vImgErr; /* inline onerror="" handlers can only see globals */
 async function getStoreRetry(){let err;for(let i=0;i<3;i++){try{return await getStore()}catch(e){err=e;if(/^HTTP (401|403|404)/.test(e.message||""))break;await new Promise(r=>setTimeout(r,700*(i+1)))}}throw err}
 const hasStock=p=>p&&typeof p.stock=="number"&&isFinite(p.stock);
@@ -1818,7 +1821,7 @@ const _al=applyLang;applyLang=function(){_al();try{applyImages();soldOut()}catch
 const _rg=renderGrid;renderGrid=function(){_rg();try{soldOut()}catch(e){}};
 function purgeCart(){const n=Cart.items.length;Cart.items=Cart.items.filter(i=>P.some(p=>p.id==i.id));if(Cart.items.length!=n)Cart.save()}
 function syncStore(){if(Array.isArray(ALL))P.splice(0,P.length,...ALL.filter(p=>p&&!p.hidden));purgeCart();applyContent();applyLang()}
-(async()=>{{const c=readImgCache();if(c){IMG=c;try{applyImages()}catch(e){console.warn(e)}}}try{const d=await getStoreRetry();if(d&&typeof d=="object"&&!Array.isArray(d)){if(Array.isArray(d.products))ALL=d.products;Object.assign(ST,d.settings||{});PROMOS=Array.isArray(d.promos)?d.promos:[{code:"yasiiiin0",type:"percent",value:20,active:true}];IMG=normImg(d.images);CNT=normCnt(d.content);AD=normAd(d.ad);PAY=normPay(d.payments);syncStore();cacheImgs();try{autoAd()}catch(e){console.warn(e)}}}catch(e){console.warn("store load failed",e)}})();
+(async()=>{{const c=readImgCache();if(c){IMG=c;try{applyImages()}catch(e){console.warn(e)}}}try{const d=await getStoreRetry();if(d&&typeof d=="object"&&!Array.isArray(d)){if(Array.isArray(d.products))ALL=d.products;Object.assign(ST,d.settings||{});PROMOS=Array.isArray(d.promos)?d.promos:[{code:"yasiiiin0",type:"percent",value:20,active:true}];IMG=normImg(d.images);CNT=normCnt(d.content);AD=normAd(d.ad);PAY=normPay(d.payments);window.VS_READY=true;syncStore();cacheImgs();try{autoAd()}catch(e){console.warn(e)}}}catch(e){console.warn("store load failed",e)}if(!window.VS_READY){window.VS_READY=true;try{syncStore()}catch(e){console.warn(e)}}})();
 
 /* ---- announcement popup (stored inside the existing store bin as "ad") ---- */
 const adClean=(v,n)=>String(v==null?"":v).replace(/[<>]/g,"").replace(/\s+/g," ").trim().slice(0,n);
@@ -3983,6 +3986,12 @@ select.vx-sz{height:34px;padding:0 10px;border-radius:999px;background:#f4f4f2;b
 .vx-sr.t{font-size:17px;padding-top:9px}
 .vx-sr.t b{font-size:19px}
 .dr-chk{height:54px}
+/* cart summary scrolls with items (not pinned over products) */
+.drawer{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.drawer .items{flex:1 0 auto;overflow:visible}
+.dr-h{position:sticky;top:0;z-index:3;background:var(--bg)}
+.dr-h,.dr-tabs,#vxCartTop,.vx-cm,.dr-f{flex-shrink:0}
+.dr-f{position:static;box-shadow:none;margin-top:6px}
 .vx-ctr{flex-direction:row;flex-wrap:wrap;gap:8px;margin-top:10px}
 .vx-pc{flex:1 1 100%}
 .vx-sec-n{display:none}
@@ -3994,6 +4003,18 @@ select.vx-sz{height:34px;padding:0 10px;border-radius:999px;background:#f4f4f2;b
 .oos-rel{position:relative}
 .oos-pd{position:static;margin:10px 0}
 .oos-adm{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+</style>
+<style id="vs-skel">
+@keyframes vsShim{0%{background-position:130% 0}100%{background-position:-130% 0}}
+@keyframes vsPulse{0%,100%{opacity:.35}50%{opacity:.9}}
+.vs-sk{width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(100deg,#ececec 28%,#f8f8f8 48%,#ececec 68%);background-size:240% 100%;animation:vsShim 1.5s linear infinite}
+.vs-sk::after{content:"VESTRA";font:800 11px/1 Syne,Manrope,sans-serif;letter-spacing:.55em;padding-inline-start:.55em;color:#00000038;animation:vsPulse 1.5s ease-in-out infinite}
+.it .art .vs-sk::after,.ck-it .art .vs-sk::after,.yc .art .vs-sk::after{display:none}
+.vs-img{opacity:0;transition:opacity .5s ease}
+.vs-img.vs-in{opacity:1}
+.art:has(>.vs-img):not(.vs-ok){background:linear-gradient(100deg,#ececec 28%,#f8f8f8 48%,#ececec 68%)!important;background-size:240% 100%;animation:vsShim 1.5s linear infinite}
+.vs-sk.vs-empty{animation:none;background:#efefef}.vs-sk.vs-empty::after{animation:none;opacity:.5}
+@media(prefers-reduced-motion:reduce){.vs-sk,.vs-sk::after,.art:has(>.vs-img):not(.vs-ok){animation:none}}
 </style>
 <style id="vs-removed">#signature,#vxFind{display:none!important}</style>
 <style id="vs-fast">
