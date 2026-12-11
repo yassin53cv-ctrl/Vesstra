@@ -4076,6 +4076,7 @@ async function sync(ask){
  let ph="";try{ph=localStorage.getItem("vs-pwa-phone")||""}catch(e){}await fetch("/api/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...s.toJSON(),phone:ph,lang:document.documentElement.lang||"ar"})});
  return true;
 }
+window.vsAskPush=()=>sync(true);
 if(canPush&&Notification.permission==="granted")sync(false).catch(()=>{});
 window.vsLinkPhone=p=>{try{localStorage.setItem("vs-pwa-phone",String(p||""))}catch(e){}if(canPush&&Notification.permission==="granted")sync(false).catch(()=>{})};
 window.vsPushOrder=(o,st)=>{if(!o||!o.phone||!st||st==="new")return;let k="";try{k=localStorage.getItem("vk")||""}catch(e){}if(!k)return;fetch("/api/notify-order",{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":k},body:JSON.stringify({phone:o.phone,status:st,orderId:o.id})}).catch(()=>{})};
@@ -4089,7 +4090,7 @@ function later(){setTimeout(show,5000)}
 function show(){
  if(bar)return;
  try{if(Date.now()-(+localStorage.getItem("vs-pwa-x")||0)<6048e5)return}catch(e){}
- const ua=navigator.userAgent,apk=/android/i.test(ua)&&!/; wv\)/.test(ua)&&!standalone,needInstall=!apk&&!!ev&&!standalone,needPush=canPush&&Notification.permission==="default";
+ const ua=navigator.userAgent,apk=/android/i.test(ua)&&!/; wv\)/.test(ua)&&!standalone,needInstall=!apk&&!!ev&&!standalone,needPush=false;
  if(!apk&&!needInstall&&!needPush)return;
  const t=T();bar=document.createElement("div");
  bar.style.cssText="position:fixed;z-index:99999;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;align-items:center;background:#080808;color:#fff;border-radius:40px;padding:6px 8px;box-shadow:0 10px 30px #0006;font:700 14px system-ui,sans-serif;max-width:calc(100vw - 20px)";
@@ -4102,6 +4103,28 @@ function show(){
  bar.appendChild(x);document.body.appendChild(bar);
 }
 if(!standalone||canPush)addEventListener("load",later,{once:true});
+})()</script>
+<script id="vs-push-ask">(()=>{
+if(!("Notification" in window)||!("PushManager" in window)||!("serviceWorker" in navigator))return;
+const KEY="vs-push-x",WAIT=864e5*2; /* لو العميل قال "مش دلوقتي" نسأله تاني بعد يومين */
+const ar=()=>document.documentElement.lang==="ar";
+const TX=()=>ar()?{t:"فعّل الإشعارات 🔔",d:"هنبعتلك حالة أوردرك أول بأول، وأحدث العروض والمنتجات الجديدة.",y:"سماح",n:"مش دلوقتي"}:{t:"Turn on notifications 🔔",d:"Get live updates on your order, plus new drops and offers.",y:"Allow",n:"Not now"};
+let box=null;
+function close(later){if(later){try{localStorage.setItem(KEY,Date.now())}catch(e){}}if(box){box.remove();box=null}}
+function open(){
+ if(box||Notification.permission!=="default")return;
+ try{if(Date.now()-(+localStorage.getItem(KEY)||0)<WAIT)return}catch(e){}
+ const t=TX();box=document.createElement("div");box.dir=ar()?"rtl":"ltr";
+ box.style.cssText="position:fixed;inset:0;z-index:100001;display:flex;align-items:flex-end;justify-content:center;background:#0008;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));font-family:system-ui,sans-serif";
+ box.innerHTML='<div role="dialog" aria-modal="true" style="background:#fff;color:#080808;border-radius:22px;padding:22px 20px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 50px #0005"><div style="font:800 19px system-ui,sans-serif;margin-bottom:8px"></div><div style="font:500 14px/1.6 system-ui,sans-serif;opacity:.75;margin-bottom:18px"></div><button data-y style="width:100%;background:#080808;color:#fff;border:0;border-radius:30px;padding:14px;font:700 15px system-ui,sans-serif;cursor:pointer"></button><button data-n style="width:100%;background:none;color:#080808;border:0;padding:12px;margin-top:4px;font:600 14px system-ui,sans-serif;opacity:.6;cursor:pointer"></button></div>';
+ const q=box.querySelector("div"),k=q.children;
+ k[0].textContent=t.t;k[1].textContent=t.d;k[2].textContent=t.y;k[3].textContent=t.n;
+ k[2].onclick=async()=>{k[2].disabled=true;try{await window.vsAskPush()}catch(e){}close(Notification.permission==="default")};
+ k[3].onclick=()=>close(true);
+ box.addEventListener("click",e=>{if(e.target===box)close(true)});
+ document.body.appendChild(box);
+}
+addEventListener("load",()=>setTimeout(open,4000),{once:true});
 })()</script>
 <script id="vs-welcome">(()=>{
 if(!navigator.permissions)return;
