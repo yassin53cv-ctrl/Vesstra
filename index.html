@@ -2366,7 +2366,7 @@ o.querySelector("#cf").onsubmit=async e=>{e.preventDefault();const er=o.querySel
 try{const f=Object.fromEntries(new FormData(e.target)),no=shotNo||"VS-"+Date.now().toString(36).toUpperCase().slice(-6);
 const [sid,latestOrdersDoc]=await Promise.all([pmSel=="cod"?Promise.resolve(""):shotP?shotP.catch(()=>DB.make({shot},"shot-"+no)):DB.make({shot},"shot-"+no),DB.get(CFG.ORDERS_BIN,"vs-orders")]);
 const ord={id:no,at:Date.now(),...f,email:emV,items:Cart.items.map(i=>{const p=P.find(x=>x.id==i.id);return{id:i.id,nm:p.nm[0],size:i.size,col:p.c[i.ci],q:i.q,price:p.p}}),sub,discount,promoCode:appliedPromo?.code||"",promoType:appliedPromo?.type||"",promoValue:appliedPromo?.value||0,ship,total:calcTotal(),shot:sid,status:"new",payMethod:pmSel,payLabel:pmLabel(pmSel),payStatus:"pending"};
-await mutOrders(a=>[ord,...a],latestOrdersDoc);try{if(o.querySelector("#remMe").checked)MYC.set({name:f.name,phone:f.phone,email:emV,gov:f.gov,addr:f.addr});else MYC.clear();MYO.add(ord)}catch(_){}try{window.vsLinkPhone&&window.vsLinkPhone(f.phone)}catch(_){}sendOrderConfirmationEmail(ord);notifyVestraOrder(telegramReady(ord,"new"),"new");Cart.items=[];Cart.save();renderCart();await trkWait(1500);await vsLoad.wait(150);
+await mutOrders(a=>[ord,...a],latestOrdersDoc);try{if(o.querySelector("#remMe").checked)MYC.set({name:f.name,phone:f.phone,email:emV,gov:f.gov,addr:f.addr});else MYC.clear();MYO.add(ord)}catch(_){}try{window.vsLinkPhone&&window.vsLinkPhone(f.phone)}catch(_){}try{window.vsThanksPush&&window.vsThanksPush()}catch(_){}sendOrderConfirmationEmail(ord);notifyVestraOrder(telegramReady(ord,"new"),"new");Cart.items=[];Cart.save();renderCart();await trkWait(1500);await vsLoad.wait(150);
 showClothingConfirmation(ord)}
 catch(x){er.textContent=tr("حصل خطأ في الإرسال، حاول تاني. ","Submit failed, try again. ")+x.message;b.disabled=false;vsLoad.hide()}}};
 /* ===== VESTRA: cinematic intro before the checkout opens ===== */
@@ -4077,6 +4077,14 @@ async function sync(ask){
  return true;
 }
 window.vsAskPush=()=>sync(true);
+/* رسالة شكر تلقائية بعد الأوردر — بتظهر كإشعار على جهاز العميل نفسه (من غير سيرفر ولا مفتاح إدارة) */
+window.vsThanksPush=async()=>{try{
+ if(!canPush)return false;
+ if(Notification.permission==="default")await sync(true);
+ if(Notification.permission!=="granted")return false;
+ const w=await navigator.serviceWorker.ready;
+ await w.showNotification("Thank you for shopping with VESTRA ✨",{body:"We appreciate your trust. Enjoy your purchase!\n\nVESTRA Team",icon:"/icon-192.png",badge:"/icon-192.png",tag:"vestra-thanks",data:{url:"/"}});
+ return true}catch(e){return false}};
 if(canPush&&Notification.permission==="granted")sync(false).catch(()=>{});
 window.vsLinkPhone=p=>{try{localStorage.setItem("vs-pwa-phone",String(p||""))}catch(e){}if(canPush&&Notification.permission==="granted")sync(false).catch(()=>{})};
 window.vsPushOrder=(o,st)=>{if(!o||!o.phone||!st||st==="new")return;let k="";try{k=localStorage.getItem("vk")||""}catch(e){}if(!k)return;fetch("/api/notify-order",{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":k},body:JSON.stringify({phone:o.phone,status:st,orderId:o.id})}).catch(()=>{})};
