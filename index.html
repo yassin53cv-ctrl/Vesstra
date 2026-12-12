@@ -4068,12 +4068,16 @@ const reg=navigator.serviceWorker.register("/sw.js").catch(()=>null);
 const canPush="PushManager" in window&&"Notification" in window;
 async function sync(ask){
  const r=await reg;if(!r||!canPush)return false;
- if(ask&&Notification.permission==="default")await Notification.requestPermission();
+ const fresh=ask&&Notification.permission==="default";
+ if(fresh)await Notification.requestPermission();
  if(Notification.permission!=="granted")return false;
  const w=await navigator.serviceWorker.ready;
  let s=await w.pushManager.getSubscription();
  if(!s)s=await w.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(PUB)});
- let ph="";try{ph=localStorage.getItem("vs-pwa-phone")||""}catch(e){}await fetch("/api/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...s.toJSON(),phone:ph,lang:document.documentElement.lang||"ar"})});
+ let ph="";try{ph=localStorage.getItem("vs-pwa-phone")||""}catch(e){}const res=await fetch("/api/subscribe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...s.toJSON(),phone:ph,lang:document.documentElement.lang||"ar"})});
+ if(!res.ok)return false;
+ /* إشعار ترحيب أول ما العميل يفعّل الإشعارات، من غير ما يعمل أوردر */
+ if(fresh){const a=document.documentElement.lang==="ar";await w.showNotification(a?"أهلاً بيك في VESTRA ✨":"Welcome to VESTRA ✨",{body:a?"الإشعارات اتفعلت، هتوصلك أحدث العروض والمنتجات.":"Notifications are on. You'll get our latest offers and new drops.",icon:"/icon-192.png",badge:"/icon-192.png",tag:"vestra-welcome",data:{url:"/"}}).catch(()=>{})}
  return true;
 }
 window.vsAskPush=()=>sync(true);
@@ -4118,10 +4122,11 @@ const KEY="vs-push-x",WAIT=864e5*2; /* لو العميل قال "مش دلوقت
 const ar=()=>document.documentElement.lang==="ar";
 const TX=()=>ar()?{t:"فعّل الإشعارات 🔔",d:"هنبعتلك حالة أوردرك أول بأول، وأحدث العروض والمنتجات الجديدة.",y:"سماح",n:"مش دلوقتي"}:{t:"Turn on notifications 🔔",d:"Get live updates on your order, plus new drops and offers.",y:"Allow",n:"Not now"};
 let box=null;
+const installed=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 function close(later){if(later){try{localStorage.setItem(KEY,Date.now())}catch(e){}}if(box){box.remove();box=null}}
 function open(){
  if(box||Notification.permission!=="default")return;
- try{if(Date.now()-(+localStorage.getItem(KEY)||0)<WAIT)return}catch(e){}
+ try{if(!installed()&&Date.now()-(+localStorage.getItem(KEY)||0)<WAIT)return}catch(e){}
  const t=TX();box=document.createElement("div");box.dir=ar()?"rtl":"ltr";
  box.style.cssText="position:fixed;inset:0;z-index:100001;display:flex;align-items:flex-end;justify-content:center;background:#0008;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));font-family:system-ui,sans-serif";
  box.innerHTML='<div role="dialog" aria-modal="true" style="background:#fff;color:#080808;border-radius:22px;padding:22px 20px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 50px #0005"><div style="font:800 19px system-ui,sans-serif;margin-bottom:8px"></div><div style="font:500 14px/1.6 system-ui,sans-serif;opacity:.75;margin-bottom:18px"></div><button data-y style="width:100%;background:#080808;color:#fff;border:0;border-radius:30px;padding:14px;font:700 15px system-ui,sans-serif;cursor:pointer"></button><button data-n style="width:100%;background:none;color:#080808;border:0;padding:12px;margin-top:4px;font:600 14px system-ui,sans-serif;opacity:.6;cursor:pointer"></button></div>';
@@ -4132,7 +4137,14 @@ function open(){
  box.addEventListener("click",e=>{if(e.target===box)close(true)});
  document.body.appendChild(box);
 }
-addEventListener("load",()=>setTimeout(open,4000),{once:true});
+/* في التطبيق المثبّت: اطلب الإذن فوراً أول ما يفتح. في المتصفح العادي: بعد 4 ثواني زي ما هو */
+function start(){
+ if(!installed()){setTimeout(open,4000);return}
+ if(Notification.permission!=="default"||!window.vsAskPush)return;
+ open();
+ window.vsAskPush().then(()=>{if(Notification.permission!=="default")close()}).catch(()=>{});
+}
+if(document.readyState==="complete")start();else addEventListener("load",start,{once:true});
 })()</script>
 <script id="vs-welcome">(()=>{
 if(!navigator.permissions)return;
