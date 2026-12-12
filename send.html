@@ -3,14 +3,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#21150E">
 <title>إرسال إشعار — VESTRA</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
  --espresso:#21150E;--espresso-2:#32211A;--bone:#EFE8DC;--sand:#D9CBB5;--mocha:#6A4B37;--onyx:#0A0807;
  --brass:#B38A4D;--ink:#1B1410;--ok:#33704F;--err:#A3392B;--warn:#C0792B;
- --f-ui:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";
- --f-brand:"Archivo","Arial Black",Impact,sans-serif;
+ --f-ui:"Segoe UI",Tahoma,system-ui,-apple-system,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";
+ --f-brand:"Arial Black",Impact,sans-serif;
  --ease:cubic-bezier(.2,.8,.2,1);
 }
 *{box-sizing:border-box;margin:0}
@@ -231,11 +229,33 @@ textarea.in{min-height:156px;resize:vertical;line-height:1.75}
  .dg-act{grid-template-columns:1fr}.dg-act .btn-primary{order:-1}
  .in{font-size:16px}
 }
+
+/* lightweight overrides: no blur, no infinite animations, no web fonts */
+html{scroll-behavior:auto}
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.bg{background:#EBE1D1}
+.rise{opacity:1;transform:none;animation:none}
+.panel{background:#FBF7EF;border-color:#fff;box-shadow:0 2px 14px rgba(60,35,20,.08)}
+.btn-primary,.btn-primary:hover:not(:disabled){box-shadow:none}
+.btn-primary::after{display:none}
+.btn-primary:hover:not(:disabled){transform:none;background:#2a1d15}
+.btn-ghost:hover:not(:disabled),.step:hover,.em:hover,.icon-btn:hover{transform:none}
+.em:hover{box-shadow:none}
+.step[aria-checked=true]{box-shadow:none}
+.seg::before{box-shadow:0 1px 4px rgba(60,35,20,.25)}
+.sn .load{animation:none;opacity:.5}
+.panel.busy::before{animation:none;background:var(--brass)}
+.phone{box-shadow:0 10px 24px rgba(30,15,8,.3)}
+.notif{background:rgba(255,255,255,.2);box-shadow:none}
+.toast{background:#17100b;box-shadow:0 6px 16px rgba(0,0,0,.35);animation:none}
+.scrim{background:rgba(20,12,8,.62)}
+.dlg{background:#FBF7EF;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.pane-in,.result.show{animation:none}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 </style></head><body>
-<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="bg" aria-hidden="true"></div>
 
 <div class="keybar rise" style="--d:0s">
 <div class="keybox">
@@ -477,7 +497,9 @@ function fillLines(box,text,empty,ph){
  (empty?ph:text).split("\n").forEach(l=>{const d=document.createElement("div");d.dir=empty?"auto":(mode==="auto"?"auto":mode);d.textContent=l;box.append(d)});
 }
 function meter(id,used,lim){const e=$(id);e.style.setProperty("--p",Math.min(100,used/lim*100)+"%");e.classList.toggle("warn",used>=lim*.9&&used<lim);e.classList.toggle("full",used>=lim)}
-function refresh(){
+let rq=0;
+function refresh(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;refreshNow()})}
+function refreshNow(){
  const tv=$("t").value,bv=$("b").value,st=prepare(tv),sb=prepare(bv);
  applyDir($("t"));applyDir($("b"));
  $("ct-t").textContent=st.length+" / 80";$("ct-b").textContent=sb.length+" / 300";
@@ -539,8 +561,7 @@ function setCount(v){
  const el=$("cnt"),tok=++cntTok,n=Number(v);
  if(!Number.isFinite(n)){el.textContent=String(v);return}
  const s=n.toLocaleString("en-US");el.parentElement.classList.toggle("sm",s.length>6);
- const from=Number((el.dataset.n)||0),t0=performance.now(),dur=700;el.dataset.n=n;
- (function step(t){if(tok!==cntTok)return;const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(n-from)*e).toLocaleString("en-US");if(k<1)requestAnimationFrame(step)})(t0);
+ el.dataset.n=n;el.textContent=s;
 }
 async function count(){
  const el=$("cnt"),cs=$("cs");el.classList.add("load");cs.textContent="";
