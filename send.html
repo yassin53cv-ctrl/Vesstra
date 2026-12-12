@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<html lang="en" dir="ltr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#21150E">
-<title>إرسال إشعار — VESTRA</title>
+<title>Send Notification — VESTRA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
  --espresso:#21150E;--espresso-2:#32211A;--bone:#EFE8DC;--sand:#D9CBB5;--mocha:#6A4B37;--onyx:#0A0807;
  --brass:#B38A4D;--ink:#1B1410;--ok:#33704F;--err:#A3392B;--warn:#C0792B;
- --f-ui:"Segoe UI",Tahoma,system-ui,-apple-system,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";
- --f-brand:"Arial Black",Impact,sans-serif;
+ --f-ui:"Outfit","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";
+ --f-brand:"Outfit","Arial Black",Impact,sans-serif;
  --ease:cubic-bezier(.2,.8,.2,1);
 }
 *{box-sizing:border-box;margin:0}
@@ -18,6 +20,7 @@ body{font:400 16px/1.65 var(--f-ui);color:var(--ink);min-height:100vh;min-height
 body.lock{overflow:hidden}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+[data-mode=auto] #t,[data-mode=auto] #b{unicode-bidi:plaintext}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ic{display:inline-flex;width:20px;height:20px;flex:none}.ic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
@@ -34,7 +37,7 @@ button{font:inherit;color:inherit}
 .rail{position:sticky;top:16px;align-self:start;height:calc(100dvh - 32px);min-height:520px;padding:34px 28px;display:flex;flex-direction:column;gap:26px;border-radius:32px;color:#EADFCF;background:radial-gradient(90% 50% at 100% 0%,rgba(179,138,77,.28),transparent 70%),linear-gradient(170deg,var(--espresso-2),var(--espresso) 55%,#160D08);overflow:hidden;isolation:isolate;box-shadow:0 40px 70px -40px rgba(30,15,8,.8)}
 .rail::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.14;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 .brand{display:grid;gap:6px}
-.wm{display:flex;overflow:hidden;font:800 clamp(40px,4.4vw,54px)/1.05 var(--f-brand);font-stretch:125%;letter-spacing:.02em;color:#F6EEE0}
+.wm{display:flex;overflow:hidden;font:800 clamp(40px,4.4vw,54px)/1.05 var(--f-brand);letter-spacing:.02em;color:#F6EEE0}
 .wm span{display:inline-block;transform:translateY(110%);animation:up .9s var(--ease) forwards;animation-delay:calc(.2s + var(--k)*.07s)}
 @keyframes up{to{transform:none}}
 .tag{font-size:14px;color:#BFAE97}
@@ -55,7 +58,7 @@ button{font:inherit;color:inherit}
 
 
 .shell{grid-template-columns:minmax(0,1fr)!important;min-height:0!important;gap:0}
-.wm2{font:800 22px/1 var(--f-brand);font-stretch:125%;letter-spacing:.04em;color:var(--onyx);margin-bottom:14px}
+.wm2{font:800 22px/1 var(--f-brand);letter-spacing:.04em;color:var(--onyx);margin-bottom:14px}
 .countline{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:15px;color:var(--mocha)}
 .countline .sn{font:700 20px/1 var(--f-brand);color:var(--onyx);letter-spacing:0}
 .countline .sn.sm{font-size:20px}
@@ -72,7 +75,7 @@ button{font:inherit;color:inherit}
 
 /* segmented controls */
 .seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:999px;background:rgba(106,75,55,.12);isolation:isolate}
-.seg::before{content:"";position:absolute;inset-block:4px;inset-inline-start:4px;width:calc((100% - 8px)/var(--n,3));border-radius:999px;background:#fff;box-shadow:0 6px 16px -6px rgba(60,35,20,.4);transform:translateX(calc(var(--i,0)*-100%));transition:transform .38s cubic-bezier(.3,.9,.3,1);z-index:-1}
+.seg::before{content:"";position:absolute;inset-block:4px;inset-inline-start:4px;width:calc((100% - 8px)/var(--n,3));border-radius:999px;background:#fff;box-shadow:0 6px 16px -6px rgba(60,35,20,.4);transform:translateX(calc(var(--i,0)*100%));transition:transform .38s cubic-bezier(.3,.9,.3,1);z-index:-1}
 .seg button{min-height:46px;padding:0 10px;border:0;background:none;border-radius:999px;font-weight:600;font-size:14px;color:var(--mocha);cursor:pointer;transition:color .2s}
 .seg button:hover{color:var(--onyx)}
 .seg button[aria-checked=true],.seg button[aria-selected=true]{color:var(--onyx)}
@@ -234,23 +237,59 @@ textarea.in{min-height:156px;resize:vertical;line-height:1.75}
 html{scroll-behavior:auto}
 *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .bg{background:#EBE1D1}
-.rise{opacity:1;transform:none;animation:none}
 .panel{background:#FBF7EF;border-color:#fff;box-shadow:0 2px 14px rgba(60,35,20,.08)}
-.btn-primary,.btn-primary:hover:not(:disabled){box-shadow:none}
-.btn-primary::after{display:none}
-.btn-primary:hover:not(:disabled){transform:none;background:#2a1d15}
-.btn-ghost:hover:not(:disabled),.step:hover,.em:hover,.icon-btn:hover{transform:none}
-.em:hover{box-shadow:none}
-.step[aria-checked=true]{box-shadow:none}
+.btn-primary{box-shadow:0 8px 16px -8px rgba(10,8,7,.6)}
+.btn-primary:hover:not(:disabled){box-shadow:0 12px 20px -8px rgba(10,8,7,.6)}
+.step[aria-checked=true]{box-shadow:0 8px 16px -8px rgba(10,8,7,.6)}
 .seg::before{box-shadow:0 1px 4px rgba(60,35,20,.25)}
 .sn .load{animation:none;opacity:.5}
 .panel.busy::before{animation:none;background:var(--brass)}
 .phone{box-shadow:0 10px 24px rgba(30,15,8,.3)}
 .notif{background:rgba(255,255,255,.2);box-shadow:none}
-.toast{background:#17100b;box-shadow:0 6px 16px rgba(0,0,0,.35);animation:none}
+.toast{background:#17100b;box-shadow:0 6px 16px rgba(0,0,0,.35)}
 .scrim{background:rgba(20,12,8,.62)}
 .dlg{background:#FBF7EF;box-shadow:0 12px 30px rgba(0,0,0,.35)}
-.pane-in,.result.show{animation:none}
+
+.okmark{display:block;width:64px;height:64px;margin:2px auto 8px}
+.okmark circle{fill:none;stroke:#2E8B57;stroke-width:3;stroke-dasharray:151;stroke-dashoffset:151;animation:draw .6s ease forwards}
+.okmark path{fill:none;stroke:#2E8B57;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .4s .5s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes okflash{from{background:rgba(51,112,79,.35)}}
+.result.ok.show{animation:okflash 1s ease;text-align:center}
+.result.ok .rh{justify-content:center}
+.btn-primary.done,.btn-primary.done:hover:not(:disabled){background:#2E8B57;opacity:1}
+#p-bc .panel{max-width:760px}
+.split{grid-template-columns:minmax(0,1fr)!important}
+.panel .f,.panel .callout,.panel .grid2,.panel .actions{opacity:0;animation:rise .6s var(--ease) forwards}
+.panel>:nth-child(1){animation-delay:.25s}.panel>:nth-child(2){animation-delay:.31s}.panel>:nth-child(3){animation-delay:.37s}.panel>:nth-child(4){animation-delay:.43s}.panel>:nth-child(5){animation-delay:.49s}.panel>:nth-child(6){animation-delay:.55s}
+.input-fx,.in{transition:border-color .2s,box-shadow .2s,background .2s,transform .2s}
+.in:focus{transform:translateY(-1px)}
+.step,.icon-btn,.btn{will-change:auto}
+
+/* extra motion: transform/opacity only (no blur, no heavy repaint) */
+.bg::before,.bg::after{content:"";position:absolute;width:60vmax;height:60vmax;border-radius:50%;will-change:transform;animation:float 16s ease-in-out infinite alternate}
+.bg::before{left:-20vmax;top:-20vmax;background:radial-gradient(circle,rgba(201,168,120,.55),transparent 65%)}
+.bg::after{right:-24vmax;bottom:-24vmax;background:radial-gradient(circle,rgba(140,100,68,.35),transparent 65%);animation-delay:-7s}
+@keyframes float{to{transform:translate3d(10vmax,7vmax,0) scale(1.2)}}
+.wm2 span{display:inline-block;opacity:0;transform:translateY(60%) rotate(6deg);animation:letter .7s var(--ease) forwards;animation-delay:calc(.1s + var(--k)*.06s)}
+@keyframes letter{to{opacity:1;transform:none}}
+.btn-primary:not(:disabled)::after{display:block;animation:sheen 4s ease-in-out infinite}
+@keyframes sheen{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:rip .65s ease-out forwards;pointer-events:none}
+.btn-ghost .rip{background:rgba(106,75,55,.22)}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.step[aria-checked=true] .ic{animation:pop .5s var(--ease)}
+@keyframes pop{40%{transform:scale(1.4) rotate(-8deg)}}
+.icon-btn.done{animation:pop .5s var(--ease)}
+.panel.busy::before{background:linear-gradient(90deg,transparent,var(--brass),transparent);width:40%;animation:bar 1s ease-in-out infinite}
+@keyframes bar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.okwrap{position:relative;width:64px;height:64px;margin:2px auto 10px}
+.okwrap .okmark{margin:0}
+.okwrap i{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3px;border-radius:50%;background:#2E8B57;opacity:0;animation:burst .9s .45s ease-out forwards}
+.okwrap i:nth-child(odd){background:var(--brass);width:5px;height:5px}
+@keyframes burst{0%{opacity:1;transform:rotate(var(--a)) translateY(-26px)}100%{opacity:0;transform:rotate(var(--a)) translateY(-58px) scale(.4)}}
+.tile{opacity:0;animation:rise .5s var(--ease) forwards}.tile:nth-child(2){animation-delay:.12s}.tile:nth-child(3){animation-delay:.24s}
+.tabs button:active,.seg button:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
@@ -259,13 +298,13 @@ html{scroll-behavior:auto}
 
 <div class="keybar rise" style="--d:0s">
 <div class="keybox">
-   <label for="k">مفتاح الإدارة</label>
+   <label for="k">Admin key</label>
    <div class="keyrow">
     <input id="k" class="in ltr" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="••••••••">
-    <button type="button" class="icon-btn" id="kv" aria-label="إظهار المفتاح" aria-pressed="false"><span class="ic" data-ic="eye"></span></button>
+    <button type="button" class="icon-btn" id="kv" aria-label="Show key" aria-pressed="false"><span class="ic" data-ic="eye"></span></button>
    </div>
    <div class="ks" id="ks"></div>
-<p class="note">افتح الصفحة دي مرة على الجهاز اللي بتدير منه الطلبات واكتب المفتاح، علشان إشعارات حالة الأوردر توصل العميل تلقائي.</p>
+<p class="note">Open this page once on the device you manage orders from and enter the key, so order status notifications reach customers automatically.</p>
   </div>
 </div>
 
@@ -274,97 +313,79 @@ html{scroll-behavior:auto}
  <main class="main">
   <header class="head rise" style="--d:.2s">
    <div class="wm2" dir="ltr">VESTRA</div>
-   <h1>إرسال إشعار للعملاء</h1>
-   <p>اكتب الرسالة بالعربي أو الإنجليزي أو الاتنين، وشوف شكلها على الموبايل قبل ما تبعتها.</p>
-   <div class="countline"><span>عدد المشتركين:</span><span class="sn"><span id="cnt" dir="ltr">—</span></span><button type="button" class="icon-btn" id="rf" aria-label="تحديث العدد"><span class="ic" data-ic="refresh"></span></button><span class="sh" id="cs" role="status"></span></div>
+   <h1>Send a notification</h1>
+   <p>Write in Arabic, English, or both. Text and emoji order is sent exactly as you type it.</p>
+   <div class="countline"><span>Subscribers:</span><span class="sn"><span id="cnt" dir="ltr">—</span></span><button type="button" class="icon-btn" id="rf" aria-label="Refresh count"><span class="ic" data-ic="refresh"></span></button><span class="sh" id="cs" role="status"></span></div>
   </header>
 
-  <div class="seg tabs rise" id="tabs" role="tablist" aria-label="نوع الإشعار" style="--n:2;--d:.28s">
-   <button type="button" role="tab" data-v="bc" id="tab-bc" aria-controls="p-bc">إشعار لكل العملاء</button>
-   <button type="button" role="tab" data-v="od" id="tab-od" aria-controls="p-od">إشعار أوردر لعميل</button>
+  <div class="seg tabs rise" id="tabs" role="tablist" aria-label="Notification type" style="--n:2;--d:.28s">
+   <button type="button" role="tab" data-v="bc" id="tab-bc" aria-controls="p-bc">All customers</button>
+   <button type="button" role="tab" data-v="od" id="tab-od" aria-controls="p-od">Order update</button>
   </div>
 
   <!-- Broadcast -->
   <section id="p-bc" class="split rise" role="tabpanel" aria-labelledby="tab-bc" style="--d:.36s">
    <div class="panel" id="pn-bc">
     <div class="f">
-     <div class="fh"><span class="lab" id="dl">لغة واتجاه الرسالة</span></div>
+     <div class="fh"><span class="lab" id="dl">Message language and direction</span></div>
      <div class="seg" id="dirseg" role="radiogroup" aria-labelledby="dl" style="--n:3">
-      <button type="button" role="radio" data-v="auto">تلقائي</button>
-      <button type="button" role="radio" data-v="rtl">عربي <bdi dir="ltr">RTL</bdi></button>
+      <button type="button" role="radio" data-v="auto">Auto detect</button>
+      <button type="button" role="radio" data-v="rtl">Arabic <bdi dir="ltr">RTL</bdi></button>
       <button type="button" role="radio" data-v="ltr">English <bdi dir="ltr">LTR</bdi></button>
      </div>
      <div class="hint" id="dh"></div>
     </div>
 
     <div class="f">
-     <div class="fh"><label for="t">العنوان</label>
-      <div class="tools"><span class="ct" id="ct-t" dir="ltr">0 / 80</span><button type="button" class="icon-btn" id="cpt" aria-label="نسخ العنوان"><span class="ic" data-ic="copy"></span></button></div></div>
-     <input id="t" class="in" autocomplete="off" placeholder="خصم 20% لمدة 24 ساعة">
+     <div class="fh"><label for="t">Title</label>
+      <div class="tools"><span class="ct" id="ct-t" dir="ltr">0 / 80</span><button type="button" class="icon-btn" id="cpt" aria-label="Copy title"><span class="ic" data-ic="copy"></span></button></div></div>
+     <input id="t" class="in" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="20% off for 24 hours">
      <div class="meter" id="mt-t"><b></b></div>
     </div>
 
     <div class="f">
-     <div class="fh"><label for="b">الرسالة</label>
-      <div class="tools"><span class="ct" id="ct-b" dir="ltr">0 / 300</span><button type="button" class="icon-btn" id="cpb" aria-label="نسخ الرسالة"><span class="ic" data-ic="copy"></span></button></div></div>
-     <textarea id="b" class="in" placeholder="تسوق دلوقتي من VESTRA"></textarea>
+     <div class="fh"><label for="b">Message</label>
+      <div class="tools"><span class="ct" id="ct-b" dir="ltr">0 / 300</span><button type="button" class="icon-btn" id="cpb" aria-label="Copy message"><span class="ic" data-ic="copy"></span></button></div></div>
+     <textarea id="b" class="in" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Shop now at VESTRA"></textarea>
      <div class="meter" id="mt-b"><b></b></div>
-     <div class="hint">الإيموجي بيتحسب حرفين. ترتيب الإيموجي والنص بيتحفظ زي ما كتبته بالظبط.</div>
+     <div class="hint">An emoji counts as 2 characters. Emoji and text keep exactly the order you typed.</div>
     </div>
 
-    <div class="f">
-     <div class="fh"><span class="lab">إيموجي سريع</span></div>
-     <div class="emojis" id="emojis"></div>
-    </div>
 
     <div class="f">
-     <div class="fh"><label for="u">الرابط عند الضغط (اختياري)</label></div>
+     <div class="fh"><label for="u">Link when tapped (optional)</label></div>
      <input id="u" class="in ltr" value="/" dir="ltr" autocomplete="off" inputmode="url" autocapitalize="off" spellcheck="false">
     </div>
 
     <div class="actions">
-     <button type="button" class="btn btn-primary btn-wide" id="go" aria-busy="false"><i class="sp"></i><span class="ic" data-ic="send"></span><span class="lbl">إرسال لكل العملاء</span></button>
+     <button type="button" class="btn btn-primary btn-wide" id="go" aria-busy="false"><i class="sp"></i><span class="ic" data-ic="send"></span><span class="lbl">Send to all customers</span></button>
      <div id="m" class="result" aria-live="polite"></div>
     </div>
    </div>
 
-   <aside class="preview" aria-label="معاينة الإشعار">
-    <div class="phone"><div class="screen">
-     <div class="clock" id="clk" dir="ltr">9:41</div>
-     <div class="date" id="dt"></div>
-     <div class="notif" id="nf">
-      <div class="nh"><span class="ico">V</span><bdi>VESTRA</bdi><span class="nw" id="nw">الآن</span></div>
-      <div class="nt" id="pt"></div>
-      <div class="nb" id="pb"></div>
-     </div>
-    </div></div>
-    <div class="pmeta"><span class="chip" id="c-dir"></span><span class="chip" id="c-mk" hidden></span></div>
-    <div class="purl">عند الضغط يفتح: <bdi dir="ltr" id="pu">/</bdi></div>
-    <button type="button" class="btn btn-ghost btn-wide" id="cp"><span class="ic" data-ic="copy"></span><span class="lbl">نسخ العنوان والرسالة</span></button>
-   </aside>
   </section>
 
   <!-- Order -->
   <section id="p-od" role="tabpanel" aria-labelledby="tab-od" hidden>
    <div class="panel" id="pn-od">
-    <div class="callout"><span class="ic" data-ic="info"></span><span>بيوصل لتليفون العميل بس لو كان فعّل الإشعارات من الموقع وعمل أوردر بنفس الرقم.</span></div>
+    <div class="callout"><span class="ic" data-ic="info"></span><span>Delivered only if the customer enabled notifications on the website and placed an order with the same phone number.</span></div>
     <div class="grid2">
-     <div class="f" style="margin-top:0"><div class="fh"><label for="op">رقم تليفون العميل</label></div>
+     <div class="f" style="margin-top:0"><div class="fh"><label for="op">Customer phone number</label></div>
       <input id="op" class="in ltr" inputmode="tel" dir="ltr" autocomplete="off" placeholder="01012345678"></div>
-     <div class="f" style="margin-top:0"><div class="fh"><label for="oid">رقم الأوردر</label></div>
-      <input id="oid" class="in ltr" dir="ltr" autocomplete="off" placeholder="مثال: 1042"></div>
+     <div class="f" style="margin-top:0"><div class="fh"><label for="oid">Order number</label></div>
+      <input id="oid" class="in ltr" dir="ltr" autocomplete="off" placeholder="e.g. 1042"></div>
     </div>
     <div class="f">
-     <div class="fh"><span class="lab" id="osl">الحالة</span></div>
-     <select id="os" class="sr" tabindex="-1" aria-hidden="true"><option value="confirmed">اتأكد</option><option value="shipped">اتشحن</option><option value="delivered">تم الاستلام</option></select>
+     <div class="fh"><span class="lab" id="osl">Status</span></div>
+     <select id="os" class="sr" tabindex="-1" aria-hidden="true"><option value="confirmed">Confirmed</option><option value="shipped">Shipped</option><option value="delivered">Delivered</option></select>
      <div class="steps" id="stepseg" role="radiogroup" aria-labelledby="osl">
-      <button type="button" class="step" role="radio" data-v="confirmed"><span class="ic" data-ic="okc"></span>اتأكد</button>
-      <button type="button" class="step" role="radio" data-v="shipped"><span class="ic" data-ic="truck"></span>اتشحن</button>
-      <button type="button" class="step" role="radio" data-v="delivered"><span class="ic" data-ic="box"></span>تم الاستلام</button>
+      <button type="button" class="step" role="radio" data-v="confirmed"><span class="ic" data-ic="okc"></span>Confirmed</button>
+      <button type="button" class="step" role="radio" data-v="shipped"><span class="ic" data-ic="truck"></span>Shipped</button>
+      <button type="button" class="step" role="radio" data-v="delivered"><span class="ic" data-ic="box"></span>Delivered</button>
      </div>
     </div>
     <div class="actions">
-     <button type="button" class="btn btn-primary btn-wide" id="og" aria-busy="false"><i class="sp"></i><span class="ic" data-ic="send"></span><span class="lbl">إرسال للعميل ده</span></button>
+     <button type="button" class="btn btn-primary btn-wide" id="og" aria-busy="false"><i class="sp"></i><span class="ic" data-ic="send"></span><span class="lbl">Send to this customer</span></button>
      <div id="om" class="result" aria-live="polite"></div>
     </div>
    </div>
@@ -377,11 +398,11 @@ html{scroll-behavior:auto}
 <div class="scrim" id="sc" aria-hidden="true">
  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dg-t" aria-describedby="dg-d">
   <div class="dg-ico"><span class="ic" data-ic="bell"></span></div>
-  <h2 id="dg-t">إرسال الإشعار لكل المشتركين؟</h2>
+  <h2 id="dg-t">Send to all subscribers?</h2>
   <p id="dg-d"></p>
   <div class="dg-prev"><b id="dg-pt" dir="auto"></b><div id="dg-pb" dir="auto"></div></div>
-  <p class="dg-warn" id="dg-w" hidden>الإشعار ده نفسه اتبعت من أقل من 10 دقايق. متأكد إنك عايز تبعته تاني؟</p>
-  <div class="dg-act"><button type="button" class="btn btn-ghost" id="dg-no">إلغاء</button><button type="button" class="btn btn-primary" id="dg-ok">تأكيد وإرسال</button></div>
+  <p class="dg-warn" id="dg-w" hidden>This exact notification was sent less than 10 minutes ago. Send it again?</p>
+  <div class="dg-act"><button type="button" class="btn btn-ghost" id="dg-no">Cancel</button><button type="button" class="btn btn-primary" id="dg-ok">Confirm and send</button></div>
  </div>
 </div>
 
@@ -426,7 +447,7 @@ const MARK={rtl:"\u200F",ltr:"\u200E"};
 const BAD_T=/[\u202A-\u202E\uFEFF]/,BAD_G=/[\u202A-\u202E\uFEFF]/g; /* hidden embedding/override controls that make emojis jump around */
 function firstStrong(s){for(const ch of s){if(RTL.test(ch))return"rtl";if(LTR.test(ch))return"ltr"}return null}
 let mode=store.get("vdir");if(!["auto","rtl","ltr"].includes(mode))mode="auto";
-const resolve=(t,m=mode)=>m==="auto"?(firstStrong(t)||"rtl"):m;
+const resolve=(t,m=mode)=>m==="auto"?(firstStrong(t)||"ltr"):m;
 /* the exact string that is previewed, copied and sent. In "auto" it is byte-for-byte what was typed.
    In RTL/LTR mode an invisible direction mark is added ONLY to lines whose natural direction differs. Nothing is ever reordered. */
 function prepare(text,m=mode){
@@ -447,7 +468,7 @@ function graphemes(s){
 }
 function bounds(t){const B=new Set([0]);let i=0;for(const g of graphemes(t)){i+=g.length;B.add(i)}return B}
 let lastHit=0;
-function hit(){if(Date.now()-lastHit>2500){lastHit=Date.now();toast("info","وصلت للحد الأقصى للحروف")}}
+function hit(){if(Date.now()-lastHit>2500){lastHit=Date.now();toast("info","Character limit reached")}}
 /* enforce the length limit on grapheme boundaries (replaces the native maxlength that could slice an emoji in half) and clean hidden controls */
 function fit(el,lim){
  let v=el.value,c=el.selectionStart==null?v.length:el.selectionStart,strip=false;
@@ -468,9 +489,10 @@ function fit(el,lim){
  }
  if(v!==el.value){el.value=v;try{el.setSelectionRange(c,c)}catch(_){}}
  el._prev=v;
- if(strip)toast("info","اتشالت رموز اتجاه مخفية من النص الملصوق علشان الإيموجي متتحركش");
+ if(strip)toast("info","Hidden direction characters were removed from the pasted text");
 }
-function applyDir(el){const d=resolve(el.value);if(el.dir!==d)el.dir=d;el.style.unicodeBidi=mode==="auto"?"plaintext":"normal"}
+let comp=false;
+function applyDir(el){if(comp)return;const d=resolve(el.value);if(el.dir!==d)el.dir=d}
 
 /* ---------- radio / tab groups ---------- */
 function group(root,attr,cb){
@@ -478,7 +500,7 @@ function group(root,attr,cb){
  const sel=(i,silent)=>{items.forEach((b,j)=>{b.setAttribute(attr,j===i?"true":"false");b.tabIndex=j===i?0:-1});root.style.setProperty("--i",i);if(!silent)cb(items[i].dataset.v,i)};
  items.forEach((b,i)=>{
   b.onclick=()=>sel(i);
-  b.onkeydown=e=>{const mp={ArrowLeft:1,ArrowDown:1,ArrowRight:-1,ArrowUp:-1};let n=null;
+  b.onkeydown=e=>{const mp={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1};let n=null;
    if(e.key in mp)n=(i+mp[e.key]+items.length)%items.length;else if(e.key==="Home")n=0;else if(e.key==="End")n=items.length-1;
    if(n!==null){e.preventDefault();sel(n);items[n].focus()}};
  });
@@ -487,15 +509,11 @@ function group(root,attr,cb){
 
 /* ---------- counters, preview ---------- */
 const HINT={
- auto:"النص بيتبعت زي ما كتبته بالظبط، والاتجاه بيتحدد من أول حرف في كل سطر.",
- rtl:"الاتجاه ثابت يمين لشمال. بنزوّد علامة اتجاه غير مرئية بس للسطور اللي محتاجاها.",
- ltr:"الاتجاه ثابت شمال لليمين. بنزوّد علامة اتجاه غير مرئية بس للسطور اللي محتاجاها."
+ auto:"Text is sent exactly as typed. Each line takes its direction from its first letter.",
+ rtl:"Fixed right-to-left. An invisible direction mark is added only to lines that need it.",
+ ltr:"Fixed left-to-right. An invisible direction mark is added only to lines that need it."
 };
-const PH={ar:["خصم 20% لمدة 24 ساعة","تسوق دلوقتي من VESTRA"],en:["20% off for 24 hours","Shop now at VESTRA"]};
-function fillLines(box,text,empty,ph){
- box.textContent="";box.classList.toggle("empty",empty);
- (empty?ph:text).split("\n").forEach(l=>{const d=document.createElement("div");d.dir=empty?"auto":(mode==="auto"?"auto":mode);d.textContent=l;box.append(d)});
-}
+const PH={ar:["خصم 20% لمدة 24 ساعة","تسوق الآن من VESTRA"],en:["20% off for 24 hours","Shop now at VESTRA"]};
 function meter(id,used,lim){const e=$(id);e.style.setProperty("--p",Math.min(100,used/lim*100)+"%");e.classList.toggle("warn",used>=lim*.9&&used<lim);e.classList.toggle("full",used>=lim)}
 let rq=0;
 function refresh(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;refreshNow()})}
@@ -504,40 +522,22 @@ function refreshNow(){
  applyDir($("t"));applyDir($("b"));
  $("ct-t").textContent=st.length+" / 80";$("ct-b").textContent=sb.length+" / 300";
  meter("mt-t",st.length,80);meter("mt-b",sb.length,300);
- const ph=mode==="ltr"?PH.en:PH.ar,base=mode==="auto"?(firstStrong(tv)||firstStrong(bv)||"rtl"):mode;
- const nf=$("nf");nf.dir=base;
- fillLines($("pt"),tv,tv.trim()==="",ph[0]);fillLines($("pb"),bv,bv.trim()==="",ph[1]);
- $("nw").textContent=base==="ltr"?"now":"الآن";
- $("c-dir").textContent=mode==="auto"?"تلقائي ← "+base.toUpperCase():base.toUpperCase()+" ثابت";
- const marks=(st.length-tv.length)+(sb.length-bv.length),mk=$("c-mk");mk.hidden=marks<=0;mk.textContent="علامات اتجاه مخفية: "+marks;
- $("pu").textContent=$("u").value||"/";
 }
-function setPlaceholders(){const p=mode==="ltr"?PH.en:PH.ar;$("t").placeholder=p[0];$("b").placeholder=p[1]}
+function setPlaceholders(){const p=mode==="rtl"?PH.ar:PH.en;$("t").placeholder=p[0];$("b").placeholder=p[1]}
 function setMode(v){
- mode=v;store.set("vdir",v);$("dh").textContent=HINT[v];setPlaceholders();
+ mode=v;document.body.dataset.mode=v;store.set("vdir",v);$("dh").textContent=HINT[v];setPlaceholders();
  fit($("t"),80);fit($("b"),300);refresh();
 }
 let lastField=$("b");
 [["t",80],["b",300]].forEach(([id,lim])=>{
  const el=$(id);el._prev=el.value;
  el.addEventListener("input",e=>{el.classList.remove("bad");if(!e.isComposing)fit(el,lim);refresh()});
- el.addEventListener("compositionend",()=>{fit(el,lim);refresh()});
+ el.addEventListener("compositionstart",()=>{comp=true});
+ el.addEventListener("compositionend",()=>{comp=false;fit(el,lim);refresh()});
  el.addEventListener("focus",()=>{lastField=el});
 });
 $("b").addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();$("go").click()}});
 $("u").addEventListener("input",refresh);
-
-/* emoji quick row: inserts at the caret without touching the rest of the text */
-["🔥","✨","🎁","💌","🛍️","⏳","🖤","💥","🚚","🤍"].forEach(e=>{
- const b=document.createElement("button");b.type="button";b.className="em";b.textContent=e;b.setAttribute("aria-label","إدراج "+e);
- b.onmousedown=ev=>ev.preventDefault();
- b.onclick=()=>{
-  const el=lastField;el.focus();let ok=false;
-  try{ok=document.execCommand("insertText",false,e)}catch(_){}
-  if(!ok){const s=el.selectionStart,en=el.selectionEnd;el.setRangeText(e,s,en,"end");el.dispatchEvent(new Event("input",{bubbles:true}))}
- };
- $("emojis").append(b);
-});
 
 /* ---------- copy ---------- */
 async function copyText(s){
@@ -545,15 +545,14 @@ async function copyText(s){
  try{const ta=document.createElement("textarea");ta.value=s;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:-1000px;opacity:0";document.body.append(ta);ta.select();ta.setSelectionRange(0,s.length);const ok=document.execCommand("copy");ta.remove();return ok}catch(_){return false}
 }
 async function doCopy(text,btn){
- if(!text.trim()){toast("err","مفيش نص تنسخه");return}
+ if(!text.trim()){toast("err","Nothing to copy");return}
  const ok=await copyText(text);
- if(!ok){toast("err","مقدرناش ننسخ. حدّد النص وانسخه يدويًا");return}
- toast("ok","اتنسخ النص بنفس ترتيب الإيموجي");
+ if(!ok){toast("err","Could not copy. Select the text and copy it manually");return}
+ toast("ok","Copied exactly as typed");
  if(btn&&btn.classList.contains("icon-btn")){btn.classList.add("done");btn.querySelector(".ic").innerHTML=ic("check");setTimeout(()=>{btn.classList.remove("done");btn.querySelector(".ic").innerHTML=ic("copy")},1400)}
 }
 $("cpt").onclick=e=>doCopy(prepare($("t").value),e.currentTarget);
 $("cpb").onclick=e=>doCopy(prepare($("b").value),e.currentTarget);
-$("cp").onclick=()=>doCopy([prepare($("t").value),prepare($("b").value)].filter(x=>x.trim()).join("\n"));
 
 /* ---------- subscribers, key ---------- */
 let cntTok=0;
@@ -561,26 +560,28 @@ function setCount(v){
  const el=$("cnt"),tok=++cntTok,n=Number(v);
  if(!Number.isFinite(n)){el.textContent=String(v);return}
  const s=n.toLocaleString("en-US");el.parentElement.classList.toggle("sm",s.length>6);
- el.dataset.n=n;el.textContent=s;
+ const from=Number(el.dataset.n)||0,t0=performance.now();el.dataset.n=n;
+ (function step(t){if(tok!==cntTok)return;const k=Math.min(1,(t-t0)/650),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(n-from)*e).toLocaleString("en-US");if(k<1)requestAnimationFrame(step)})(t0);
 }
 async function count(){
  const el=$("cnt"),cs=$("cs");el.classList.add("load");cs.textContent="";
  try{const r=await fetch("/api/send",{headers:{"x-admin-key":$("k").value}});const j=await r.json();
-  if(r.ok){setCount(j.count)}else{cntTok++;el.textContent="—";delete el.dataset.n;if(r.status===401||r.status===403)cs.textContent="المفتاح غير صحيح"}
+  if(r.ok){setCount(j.count)}else{cntTok++;el.textContent="—";delete el.dataset.n;if(r.status===401||r.status===403)cs.textContent="Invalid key"}
  }catch(e){}
  el.classList.remove("load");
 }
-function keyState(){const s=$("ks");s.innerHTML="";if($("k").value){const i=document.createElement("span");i.className="ic";i.innerHTML=ic("check");s.append(i,document.createTextNode("محفوظ على الجهاز ده"))}else s.textContent="اكتب المفتاح مرة واحدة على الجهاز ده"}
+function keyState(){const s=$("ks");s.innerHTML="";if($("k").value){const i=document.createElement("span");i.className="ic";i.innerHTML=ic("check");s.append(i,document.createTextNode("Saved on this device"))}else s.textContent="Enter the key once on this device"}
 $("k").value=store.get("vk")||"";keyState();
 $("k").oninput=()=>{store.set("vk",$("k").value);keyState()};
 $("k").onchange=()=>{store.set("vk",$("k").value);count()};
-$("kv").onclick=()=>{const k=$("k"),show=k.type==="password";k.type=show?"text":"password";$("kv").setAttribute("aria-pressed",show);$("kv").setAttribute("aria-label",show?"إخفاء المفتاح":"إظهار المفتاح");$("kv").querySelector(".ic").innerHTML=ic(show?"eyeoff":"eye")};
+$("kv").onclick=()=>{const k=$("k"),show=k.type==="password";k.type=show?"text":"password";$("kv").setAttribute("aria-pressed",show);$("kv").setAttribute("aria-label",show?"Hide key":"Show key");$("kv").querySelector(".ic").innerHTML=ic(show?"eyeoff":"eye")};
 $("rf").onclick=()=>{const b=$("rf");b.classList.remove("spin");void b.offsetWidth;b.classList.add("spin");count()};
 count();
 
 /* ---------- helpers: buttons + results ---------- */
 function setBtn(b,on,label){b.disabled=on;b.setAttribute("aria-busy",on?"true":"false");b.querySelector(".lbl").textContent=label}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function okMark(){const d=document.createElement("div");d.className="okwrap";d.innerHTML='<svg class="okmark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24"/><path d="M21 33l8 8 15-17"/></svg>'+Array.from({length:10},(_,i)=>'<i style="--a:'+i*36+'deg"></i>').join("");return d}
 function showResult(box,type,build){box.className="result "+type;box.textContent="";build(box);void box.offsetWidth;box.classList.add("show")}
 function errBox(box,msg){showResult(box,"err",b=>{const h=el("div","rh",msg);h.dir="auto";b.append(h)})}
 
@@ -588,7 +589,7 @@ function errBox(box,msg){showResult(box,"err",b=>{const h=el("div","rh",msg);h.d
 function ask(title,body,dup){
  return new Promise(res=>{
   const sc=$("sc"),prev=document.activeElement,c=$("cnt").textContent;
-  $("dg-d").textContent=/\d/.test(c)?"الإشعار هيتبعت لـ "+c+" مشترك ومش هتقدر تتراجع بعد الإرسال.":"الإشعار هيتبعت لكل المشتركين ومش هتقدر تتراجع بعد الإرسال.";
+  $("dg-d").textContent=/\d/.test(c)?"This will be sent to "+c+" subscribers and cannot be undone.":"This will be sent to all subscribers and cannot be undone.";
   $("dg-pt").textContent=title;$("dg-pb").textContent=body;$("dg-w").hidden=!dup;
   const done=v=>{sc.classList.remove("open");sc.setAttribute("aria-hidden","true");sc.removeEventListener("keydown",kd);$("dg-ok").onclick=$("dg-no").onclick=sc.onclick=null;document.body.classList.remove("lock");try{prev&&prev.focus()}catch(_){}res(v)};
   const kd=e=>{
@@ -609,31 +610,31 @@ $("go").onclick=async()=>{
  if(!rt.trim()||!rb.trim()){
   if(!rt.trim())$("t").classList.add("bad");if(!rb.trim())$("b").classList.add("bad");
   ($("t").classList.contains("bad")?$("t"):$("b")).focus();
-  toast("err","اكتب العنوان والرسالة");errBox(m,"اكتب العنوان والرسالة");return;
+  toast("err","Enter a title and a message");errBox(m,"Enter a title and a message");return;
  }
  const title=prepare(rt),body=prepare(rb),url=$("u").value||"/",sig=JSON.stringify([title,body,url]);
  const dup=!!lastSent&&lastSent.sig===sig&&Date.now()-lastSent.at<600000;
  const yes=await ask(rt,rb,dup);
  if(!yes||busy)return;
- busy=true;setBtn($("go"),true,"جاري الإرسال…");$("pn-bc").classList.add("busy");m.className="result";
+ busy=true;setBtn($("go"),true,"Sending…");$("pn-bc").classList.add("busy");m.className="result";
  let sent=false;
  try{const r=await fetch("/api/send",{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":$("k").value},body:JSON.stringify({title:title,body:body,url:url})});
   let j={};try{j=await r.json()}catch(_){}
   if(r.ok){
    sent=true;lastSent={sig,at:Date.now()};
    showResult(m,"ok",b=>{
-    b.append(el("div","rh","تم ✓"));
+    b.append(okMark(),el("div","rh","Sent ✓"));
     const t=el("div","tiles"),v=x=>x==null?"—":String(x);
-    [[j.sent,"وصل"],[j.removed,"اتشال (اشتراك منتهي)"],[j.failed,"فشل"]].forEach(([n,l])=>{const d=el("div","tile");d.append(el("b",null,v(n)),el("span",null,l));t.append(d)});
+    [[j.sent,"Delivered"],[j.removed,"Removed (expired)"],[j.failed,"Failed"]].forEach(([n,l])=>{const d=el("div","tile");d.append(el("b",null,v(n)),el("span",null,l));t.append(d)});
     b.append(t);
    });
-   toast("ok","تم إرسال الإشعار");
-  }else{const msg="خطأ: "+(j.error||r.status);errBox(m,msg);toast("err",msg)}
+   toast("ok","Notification sent");
+  }else{const msg="Error: "+(j.error||r.status);errBox(m,msg);toast("err",msg)}
   count();
- }catch(e){const msg="خطأ: "+e.message;errBox(m,msg);toast("err",msg)}
+ }catch(e){const msg="Error: "+e.message;errBox(m,msg);toast("err",msg)}
  $("pn-bc").classList.remove("busy");busy=false;
- if(sent){setBtn($("go"),true,"تم الإرسال ✓");setTimeout(()=>{if(!busy)setBtn($("go"),false,"إرسال لكل العملاء")},3000)}
- else setBtn($("go"),false,"إرسال لكل العملاء");
+ if(sent){setBtn($("go"),true,"Sent ✓");$("go").classList.add("done");setTimeout(()=>{$("go").classList.remove("done");if(!busy)setBtn($("go"),false,"Send to all customers")},3000)}
+ else setBtn($("go"),false,"Send to all customers");
 };
 
 /* ---------- order notification ---------- */
@@ -648,17 +649,27 @@ let obusy=false;
 $("og").onclick=async()=>{
  if(obusy)return;
  const om=$("om"),p=$("op").value.trim();
- if(!p){$("op").classList.add("bad");$("op").focus();toast("err","اكتب رقم التليفون");errBox(om,"اكتب رقم التليفون");return}
- obusy=true;setBtn($("og"),true,"جاري الإرسال…");$("pn-od").classList.add("busy");om.className="result";
+ if(!p){$("op").classList.add("bad");$("op").focus();toast("err","Enter the phone number");errBox(om,"Enter the phone number");return}
+ obusy=true;setBtn($("og"),true,"Sending…");$("pn-od").classList.add("busy");om.className="result";
  try{const r=await fetch("/api/notify-order",{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":$("k").value},body:JSON.stringify({phone:p,status:$("os").value,orderId:$("oid").value.trim()})});
   let j={};try{j=await r.json()}catch(e){}
   if(r.ok){
-   showResult(om,"ok",b=>{b.append(el("div","rh","تم ✓"));if(j&&Object.keys(j).length)b.append(el("pre",null,JSON.stringify(j,null,2)))});
-   toast("ok","تم إرسال إشعار الأوردر");
-  }else{const msg="خطأ: "+(j.error||r.status);errBox(om,msg);toast("err",msg)}
- }catch(e){const msg="خطأ: "+e.message;errBox(om,msg);toast("err",msg)}
- $("pn-od").classList.remove("busy");obusy=false;setBtn($("og"),false,"إرسال للعميل ده");
+   showResult(om,"ok",b=>{b.append(okMark(),el("div","rh","Sent ✓"));if(j&&Object.keys(j).length)b.append(el("pre",null,JSON.stringify(j,null,2)))});
+   toast("ok","Order notification sent");
+  }else{const msg="Error: "+(j.error||r.status);errBox(om,msg);toast("err",msg)}
+ }catch(e){const msg="Error: "+e.message;errBox(om,msg);toast("err",msg)}
+ $("pn-od").classList.remove("busy");obusy=false;setBtn($("og"),false,"Send to this customer");
 };
+
+/* ---------- motion helpers ---------- */
+document.addEventListener("pointerdown",e=>{
+ const b=e.target.closest(".btn");if(!b||b.disabled)return;
+ const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,x=el("span","rip");
+ x.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.clientX-r.left-d/2)+"px;top:"+(e.clientY-r.top-d/2)+"px";
+ b.append(x);setTimeout(()=>x.remove(),700);
+});
+const wm2=document.querySelector(".wm2");
+if(wm2){const t=wm2.textContent;wm2.textContent="";wm2.setAttribute("aria-label",t);[...t].forEach((c,i)=>{const sp=el("span",null,c);sp.style.setProperty("--k",i);sp.setAttribute("aria-hidden","true");wm2.append(sp)})}
 
 /* ---------- tabs + init ---------- */
 let tabInit=true;
@@ -670,8 +681,6 @@ const tabsG=group($("tabs"),"aria-selected",v=>{
 tabsG.set("bc");
 const dirG=group($("dirseg"),"aria-checked",setMode);
 dirG.set(mode);
-function tick(){const d=new Date();$("clk").textContent=d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});try{$("dt").textContent=d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"})}catch(_){}}
-tick();setInterval(tick,20000);
 refresh();
 if(qp.get("phone")||qp.get("id")||qp.get("status"))tabsG.set("od");
 if(qp.get("phone"))requestAnimationFrame(()=>$("op").scrollIntoView());
