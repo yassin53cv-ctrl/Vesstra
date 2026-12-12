@@ -1374,6 +1374,7 @@ html[lang=en] #mo.vs-success .rcv .vs-dt{letter-spacing:-.025em}
  </div>
  <p style="color:#777;margin-top:50px;font-size:13px">© 2026 VESTRA. <span data-i="rights"></span></p>
  <p id="credit" dir="ltr" style="color:#666;margin-top:10px;font-size:12px;letter-spacing:.04em">website by <a href="https://yassiiiin.vercel.app/" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><b style="color:#aaa;font-weight:700">Yassin Khaled</b></a></p>
+ <p id="privLine" dir="rtl" style="color:#aaa;margin-top:14px;font-size:14px;text-align:center">سياسة الأمان والخصوصية <button type="button" id="privBtn">اضغط هنا</button></p>
 </div></footer>
 
 <div class="ov" id="ov"></div>
@@ -4159,5 +4160,45 @@ navigator.permissions.query({name:"notifications"}).then(p=>{
  };
 }).catch(()=>{});
 })()</script>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+#privLine,#privLine button,#privDlg,#privDlg *{font-family:"Tajawal",Tahoma,sans-serif!important;letter-spacing:0!important}
+#privLine{font-size:13px!important}
+#privDlg h2,#privDlg h3{font-family:"El Messiri","Tajawal",serif!important}
+#privDlg h2{font-size:24px!important}
+#privBody{font-size:17px}
+#privBody h3{font-size:19px!important}
+#privBtn{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;color:#fff;font-weight:700}
+#privDlg{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#fff;color:#080808;overflow:auto;overscroll-behavior:contain}
+#privDlg::backdrop{background:rgba(0,0,0,.7)}
+#privDlg header{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(16px + env(safe-area-inset-top,0px)) 22px 16px;background:#fff;border-bottom:1px solid #e1e1e1}
+#privDlg h2{font-size:20px;margin:0}
+#privDlg header button{border:0;background:none;font-size:28px;line-height:1;cursor:pointer;color:inherit;padding:4px 8px}
+#privBody{max-width:720px;margin:0 auto;padding:4px 22px calc(32px + env(safe-area-inset-bottom,0px));line-height:1.75}
+#privBody h3{font-size:15px;margin:20px 0 4px}
+#privBody p{margin:0;color:#333}
+#privBody a{text-decoration:underline}
+</style>
+<dialog id="privDlg" aria-labelledby="privT"><header><h2 id="privT"></h2><button type="button" id="privX">×</button></header><div id="privBody"></div></dialog>
+<script>
+(function(){
+var P={ar:{t:"سياسة الأمان والخصوصية",x:"إغلاق",w:"راسلنا على واتساب",u:"آخر تحديث: ديسمبر 2026",s:[
+["البيانات اللي بنجمعها","الاسم ورقم الموبايل والإيميل وعنوان التوصيل وتفاصيل الطلب، وصورة إيصال التحويل لو دفعت بتحويل. ولو اشتركت في النشرة، الإيميل."],
+["بنستخدمها في إيه","تنفيذ الطلب وشحنه، تأكيد الدفع، التواصل معك بخصوص طلبك، وتتبع حالته."],
+["مين بيوصلها","فريق VESTRA، ومندوب الشحن في حدود اللازم للتوصيل، ومزودو الخدمات التقنية اللي بنستخدمهم لحفظ الطلبات وإرسال الإشعارات. لا نبيع بياناتك."],
+["التخزين على جهازك","الموقع بيحفظ في متصفحك السلة واللغة وبعض بياناتك وطلباتك لتسهيل الاستخدام. تقدر تمسحها من إعدادات المتصفح."],
+["الدفع","الموقع لا يطلب الرقم السري أو رمز OTP أو CVV. لا تشاركهم مع أي حد، حتى لو قال إنه من VESTRA. وحوّل فقط للبيانات الظاهرة في صفحة الدفع."],
+["حقوقك","تقدر تطلب الاطلاع على بياناتك أو تعديلها أو حذفها، مع مراعاة السجلات اللي لازم نحتفظ بها."],
+["التعديلات والتواصل","قد نحدّث السياسة، وأي تغيير هيظهر هنا."]]}};
+var $=function(i){return document.getElementById(i)},d=$("privDlg");
+function fill(){var c=P.ar;
+d.dir="rtl";d.lang="ar";$("privT").textContent=c.t;$("privX").setAttribute("aria-label",c.x);
+$("privBody").innerHTML=c.s.map(function(x){return"<h3>"+x[0]+"</h3><p>"+x[1]+"</p>"}).join("")+'<p><a href="https://wa.me/201133972445" target="_blank" rel="noopener">'+c.w+"</a></p><h3>"+c.u+"</h3>"}
+fill();
+$("privBtn").onclick=function(){d.showModal();d.scrollTop=0};
+$("privX").onclick=function(){d.close()};
+d.onclick=function(e){if(e.target===d)d.close()};
+})();
+</script>
 </body>
 </html>
