@@ -1,55 +1,659 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#21150E">
 <title>إرسال إشعار — VESTRA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,sans-serif;background:#f4f4f4;color:#080808;padding:20px}
-.c{max-width:480px;margin:auto;background:#fff;border-radius:20px;padding:22px;box-shadow:0 8px 30px #0001}
-h1{font-size:20px;margin:0 0 4px}label{display:block;font-weight:700;margin:14px 0 6px;font-size:14px}
-input,textarea,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;font:inherit;background:#fafafa}
-textarea{min-height:90px}button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:40px;background:#080808;color:#fff;font:700 16px system-ui;cursor:pointer}
-button:disabled{opacity:.5}#m{margin-top:14px;font-size:14px;white-space:pre-line}.s{color:#666;font-size:13px}
-</style></head><body><div class="c">
-<h1>إرسال إشعار للعملاء</h1><div class="s" id="cnt">—</div>
-<div class="s">افتح الصفحة دي مرة على الجهاز اللي بتدير منه الطلبات واكتب المفتاح، علشان إشعارات حالة الأوردر توصل العميل تلقائي.</div><label>مفتاح الإدارة</label><input id="k" type="password" autocomplete="current-password">
-<label>العنوان</label><input id="t" maxlength="80" placeholder="خصم 20% لمدة 24 ساعة">
-<label>الرسالة</label><textarea id="b" maxlength="300" placeholder="تسوق دلوقتي من VESTRA"></textarea>
-<label>الرابط عند الضغط (اختياري)</label><input id="u" value="/" dir="ltr">
-<button id="go">إرسال لكل العملاء</button><div id="m"></div></div>
-<div class="c" style="margin-top:16px">
-<h1>إشعار أوردر لعميل معين</h1>
-<div class="s">بيوصل لتليفون العميل بس لو كان فعّل الإشعارات من الموقع وعمل أوردر بنفس الرقم.</div>
-<label>رقم تليفون العميل</label><input id="op" inputmode="tel" dir="ltr" placeholder="01012345678">
-<label>رقم الأوردر</label><input id="oid" dir="ltr" placeholder="مثال: 1042">
-<label>الحالة</label><select id="os"><option value="confirmed">اتأكد</option><option value="shipped">اتشحن</option><option value="delivered">تم الاستلام</option></select>
-<button id="og">إرسال للعميل ده</button><div id="om" style="margin-top:14px;font-size:14px;white-space:pre-line"></div></div>
+:root{
+ --espresso:#21150E;--espresso-2:#32211A;--bone:#EFE8DC;--sand:#D9CBB5;--mocha:#6A4B37;--onyx:#0A0807;
+ --brass:#B38A4D;--ink:#1B1410;--ok:#33704F;--err:#A3392B;--warn:#C0792B;
+ --f-ui:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";
+ --f-brand:"Archivo","Arial Black",Impact,sans-serif;
+ --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:#E9DFCF;scroll-behavior:smooth}
+body{font:400 16px/1.65 var(--f-ui);color:var(--ink);min-height:100vh;min-height:100dvh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.lock{overflow:hidden}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ic{display:inline-flex;width:20px;height:20px;flex:none}.ic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ambient background */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(160deg,#F3ECE1,#E6DAC7 60%,#DCCBB0)}
+.bg i{position:absolute;border-radius:50%;filter:blur(70px);animation:drift 24s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:46vmax;height:46vmax;left:-12vmax;top:-14vmax;background:#C9A878;opacity:.55}
+.bg i:nth-child(2){width:38vmax;height:38vmax;right:-10vmax;bottom:-12vmax;background:#8C6444;opacity:.32;animation-delay:-9s}
+.bg i:nth-child(3){width:26vmax;height:26vmax;left:38%;top:30%;background:#FAF4EA;opacity:.7;animation-delay:-4s}
+@keyframes drift{to{transform:translate3d(6vmax,4vmax,0) scale(1.14)}}
+
+/* shell */
+.shell{display:grid;grid-template-columns:minmax(280px,320px) minmax(0,1fr);gap:16px;padding:16px;min-height:calc(100dvh - 110px)}
+.rail{position:sticky;top:16px;align-self:start;height:calc(100dvh - 32px);min-height:520px;padding:34px 28px;display:flex;flex-direction:column;gap:26px;border-radius:32px;color:#EADFCF;background:radial-gradient(90% 50% at 100% 0%,rgba(179,138,77,.28),transparent 70%),linear-gradient(170deg,var(--espresso-2),var(--espresso) 55%,#160D08);overflow:hidden;isolation:isolate;box-shadow:0 40px 70px -40px rgba(30,15,8,.8)}
+.rail::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.14;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.brand{display:grid;gap:6px}
+.wm{display:flex;overflow:hidden;font:800 clamp(40px,4.4vw,54px)/1.05 var(--f-brand);font-stretch:125%;letter-spacing:.02em;color:#F6EEE0}
+.wm span{display:inline-block;transform:translateY(110%);animation:up .9s var(--ease) forwards;animation-delay:calc(.2s + var(--k)*.07s)}
+@keyframes up{to{transform:none}}
+.tag{font-size:14px;color:#BFAE97}
+.stat{margin-top:auto}
+.sn{font:700 clamp(60px,6vw,80px)/1 var(--f-brand);letter-spacing:-.02em;color:var(--sand);font-variant-numeric:tabular-nums}
+.sn.sm{font-size:52px}
+.sn .load{opacity:.45;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.9}}
+.sl{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px;color:#CDBDA6}
+.sh{font-size:13px;color:#E0A58F;min-height:20px;margin-top:2px}
+.keybar{padding:16px 16px 0}
+.keybox{max-width:520px}
+.keybox label{display:block;font-size:14px;font-weight:600;color:var(--mocha);margin-bottom:8px}
+.keyrow{display:flex;gap:8px}
+.ks{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--mocha);min-height:22px}
+.ks .ic{width:15px;height:15px;color:var(--ok)}
+.note{font-size:13px;line-height:1.7;color:#A8977F}
+
+
+.shell{grid-template-columns:minmax(0,1fr)!important;min-height:0!important;gap:0}
+.wm2{font:800 22px/1 var(--f-brand);font-stretch:125%;letter-spacing:.04em;color:var(--onyx);margin-bottom:14px}
+.countline{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:15px;color:var(--mocha)}
+.countline .sn{font:700 20px/1 var(--f-brand);color:var(--onyx);letter-spacing:0}
+.countline .sn.sm{font-size:20px}
+.countline .icon-btn{width:34px;height:34px}
+.countline .icon-btn.spin .ic{animation:spin .8s linear}
+.countline .sh{color:var(--err);margin:0}
+.keybox .note{margin-top:10px;color:var(--mocha);font-size:13px}
+.main{padding-top:14px}
+/* main */
+.main{min-width:0;width:100%;max-width:1160px;margin-inline:auto;padding:22px clamp(2px,2.4vw,32px) 56px}
+.head h1{font:700 clamp(26px,3.2vw,36px)/1.3 var(--f-ui);letter-spacing:-.01em}
+.head p{margin-top:6px;color:var(--mocha);max-width:56ch}
+.tabs{max-width:460px;margin:24px 0 22px}
+
+/* segmented controls */
+.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:999px;background:rgba(106,75,55,.12);isolation:isolate}
+.seg::before{content:"";position:absolute;inset-block:4px;inset-inline-start:4px;width:calc((100% - 8px)/var(--n,3));border-radius:999px;background:#fff;box-shadow:0 6px 16px -6px rgba(60,35,20,.4);transform:translateX(calc(var(--i,0)*-100%));transition:transform .38s cubic-bezier(.3,.9,.3,1);z-index:-1}
+.seg button{min-height:46px;padding:0 10px;border:0;background:none;border-radius:999px;font-weight:600;font-size:14px;color:var(--mocha);cursor:pointer;transition:color .2s}
+.seg button:hover{color:var(--onyx)}
+.seg button[aria-checked=true],.seg button[aria-selected=true]{color:var(--onyx)}
+
+/* panels */
+.panel{position:relative;border-radius:30px;padding:clamp(18px,3vw,32px);background:rgba(255,252,246,.58);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);border:1px solid rgba(255,255,255,.75);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 34px 60px -34px rgba(60,35,20,.4);overflow:hidden}
+.panel::before{content:"";position:absolute;inset-inline:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--brass),transparent);opacity:0;transition:opacity .3s}
+.panel.busy::before{opacity:1;animation:slide 1.1s linear infinite;background-size:50% 100%;background-repeat:no-repeat}
+@keyframes slide{from{background-position:-60% 0}to{background-position:160% 0}}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start}
+.pane-in{animation:paneIn .5s var(--ease) both}
+@keyframes paneIn{from{opacity:0;transform:translateY(10px)}}
+.rise{opacity:0;transform:translateY(14px);animation:rise .85s var(--ease) forwards;animation-delay:var(--d,0s)}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* fields */
+.f{margin-top:22px}.f:first-child{margin-top:0}
+.fh{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;margin-bottom:8px}
+.fh label,.lab{font-size:14px;font-weight:600;color:var(--mocha)}
+.tools{display:flex;align-items:center;gap:8px}
+.ct{font:500 13px var(--f-ui);color:var(--mocha);font-variant-numeric:tabular-nums}
+.in{width:100%;padding:14px 16px;border:1px solid rgba(106,75,55,.24);border-radius:16px;background:rgba(255,255,255,.72);font:inherit;color:var(--ink);text-align:start;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
+.in:hover{border-color:rgba(106,75,55,.45)}
+.in:focus{border-color:var(--brass);box-shadow:0 0 0 4px rgba(179,138,77,.22);background:#fff}
+.in::placeholder{color:#A8977F}
+textarea.in{min-height:156px;resize:vertical;line-height:1.75}
+.in.bad{border-color:var(--err);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(5px)}75%{transform:translateX(-5px)}}
+.ltr{direction:ltr;text-align:left}
+.meter{height:3px;border-radius:3px;margin-top:8px;background:rgba(106,75,55,.13);overflow:hidden}
+.meter b{display:block;height:100%;width:var(--p,0%);background:var(--brass);transition:width .25s,background .25s}
+.meter.warn b{background:var(--warn)}.meter.full b{background:var(--err)}
+.hint{font-size:13px;color:var(--mocha);margin-top:8px;line-height:1.6}
+.emojis{display:flex;flex-wrap:wrap;gap:6px}
+.em{width:42px;height:42px;border-radius:13px;border:1px solid rgba(106,75,55,.2);background:rgba(255,255,255,.55);font-size:20px;line-height:1;cursor:pointer;transition:transform .2s var(--ease),background .2s,box-shadow .2s}
+.em:hover{transform:translateY(-3px);background:#fff;box-shadow:0 10px 18px -10px rgba(60,35,20,.5)}
+.em:active{transform:scale(.94)}
+
+/* buttons */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 30px;border:0;border-radius:999px;font-weight:600;font-size:16px;cursor:pointer;overflow:hidden;transition:transform .25s var(--ease),box-shadow .3s,background .25s,opacity .2s}
+.btn-primary{background:var(--onyx);color:#F4EBDD;box-shadow:0 14px 26px -14px rgba(10,8,7,.75)}
+.btn-primary::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.24) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s}
+.btn-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 20px 30px -14px rgba(10,8,7,.8)}
+.btn-primary:hover:not(:disabled)::after{transform:translateX(120%)}
+.btn-primary .ic{transition:transform .3s var(--ease)}
+.btn-primary:hover:not(:disabled) .ic{transform:translate(-4px,-3px)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-ghost{background:rgba(255,255,255,.6);color:var(--onyx);border:1px solid rgba(106,75,55,.25)}
+.btn-ghost:hover:not(:disabled){background:#fff;transform:translateY(-2px)}
+.btn-wide{width:100%}
+.sp{display:none;width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .7s linear infinite}
+.btn[aria-busy=true] .sp{display:block}.btn[aria-busy=true] .ic{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.icon-btn{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;border:0;background:rgba(106,75,55,.1);color:var(--mocha);cursor:pointer;flex:none;transition:background .2s,transform .2s var(--ease),color .2s}
+.icon-btn:hover{background:rgba(106,75,55,.2);transform:scale(1.08)}
+.icon-btn.done{background:var(--ok);color:#fff}
+.rail .icon-btn{background:rgba(255,255,255,.1);color:#EADFCF;width:42px;height:42px}
+.rail .icon-btn:hover{background:rgba(255,255,255,.2)}
+.rail .sl .icon-btn{width:32px;height:32px}
+.rail .sl .icon-btn.spin .ic{animation:spin .8s linear}
+.rail .in{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#F4EBDD;min-width:0}
+.rail .in:focus{background:rgba(255,255,255,.14)}
+.rail .in::placeholder{color:#8f7f69}
+.actions{margin-top:26px}
+
+/* result */
+.result{display:none;margin-top:18px;border-radius:20px;padding:16px 18px;font-size:15px}
+.result.show{display:block;animation:paneIn .45s var(--ease) both}
+.result.ok{background:rgba(51,112,79,.1);border:1px solid rgba(51,112,79,.3)}
+.result.err{background:rgba(163,57,43,.09);border:1px solid rgba(163,57,43,.3);color:#7c2a1f}
+.rh{font-weight:700;display:flex;align-items:center;gap:8px}.result.ok .rh{color:var(--ok)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.tile{padding:12px;border-radius:14px;background:rgba(255,255,255,.65);text-align:center}
+.tile b{display:block;font:700 26px/1.2 var(--f-brand);font-variant-numeric:tabular-nums}
+.tile span{font-size:12.5px;color:var(--mocha);line-height:1.4;display:block}
+.result pre{margin-top:10px;padding:12px;border-radius:12px;background:rgba(255,255,255,.65);font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-all}
+
+/* preview */
+.preview{position:sticky;top:20px}
+.phone{border-radius:42px;padding:10px;background:linear-gradient(145deg,#3d2c22,#120d0a);box-shadow:0 44px 60px -32px rgba(30,15,8,.75),inset 0 0 0 1px rgba(255,255,255,.12)}
+.screen{position:relative;min-height:440px;padding:56px 14px 22px;border-radius:33px;overflow:hidden;color:#fff;background:radial-gradient(120% 70% at 50% 0%,#7a553e 0%,#34231a 52%,#150f0b 100%)}
+.screen::before{content:"";position:absolute;top:13px;left:50%;width:88px;height:25px;border-radius:20px;background:#000;transform:translateX(-50%)}
+.clock{text-align:center;font:300 66px/1 var(--f-brand);letter-spacing:-.02em}
+.date{text-align:center;font-size:14px;opacity:.8;margin-top:6px}
+.notif{margin-top:34px;padding:14px 16px;border-radius:22px;background:rgba(255,255,255,.17);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);border:1px solid rgba(255,255,255,.2);box-shadow:0 18px 30px -18px rgba(0,0,0,.6)}
+.nh{display:flex;align-items:center;gap:8px;font-size:12px;opacity:.85}
+.nh .ico{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--bone);color:var(--espresso);font:800 11px var(--f-brand)}
+.nh .nw{margin-inline-start:auto}
+.nt{margin-top:8px;font-weight:700;font-size:15px;line-height:1.5}
+.nb{margin-top:2px;font-size:14px;line-height:1.6;opacity:.94;word-break:break-word}
+.nt div,.nb div{white-space:pre-wrap;min-height:1.5em}
+.empty{opacity:.45}
+.pmeta{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
+.chip{padding:5px 12px;border-radius:999px;background:rgba(106,75,55,.12);font-size:13px;color:var(--mocha)}
+.purl{font-size:13px;color:var(--mocha);margin-bottom:14px;word-break:break-all}
+
+/* order steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.step{display:grid;justify-items:center;gap:8px;padding:18px 8px;border-radius:20px;border:1px solid rgba(106,75,55,.24);background:rgba(255,255,255,.6);cursor:pointer;font-weight:600;font-size:15px;transition:transform .25s var(--ease),background .25s,color .25s,box-shadow .25s}
+.step:hover{transform:translateY(-3px);background:#fff}
+.step[aria-checked=true]{background:var(--onyx);color:#F4EBDD;border-color:var(--onyx);box-shadow:0 16px 26px -14px rgba(10,8,7,.8)}
+.step .ic{width:26px;height:26px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.callout{display:flex;gap:12px;margin-bottom:24px;padding:14px 16px;border-radius:18px;background:rgba(179,138,77,.14);font-size:14px;line-height:1.7;color:#58401f}
+.callout .ic{color:var(--brass);margin-top:2px}
+#p-od .panel{max-width:760px}
+
+/* toasts */
+.toasts{position:fixed;z-index:60;inset-inline:0;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 14px;pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:12px;max-width:min(460px,100%);padding:12px 18px 12px 14px;border-radius:20px;background:rgba(21,15,11,.93);color:#F4EBDD;font-size:15px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 20px 40px -16px rgba(0,0,0,.6);cursor:pointer;animation:toastIn .5s cubic-bezier(.2,.9,.3,1.2) both}
+.toast.out{animation:toastOut .3s ease both}
+.toast .dot{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;flex:none;color:#fff}
+.toast .dot .ic{width:16px;height:16px}
+.toast.ok .dot{background:#3E8A62}.toast.err .dot{background:#C0503E}.toast.info .dot{background:var(--brass)}
+@keyframes toastIn{from{opacity:0;transform:translateY(24px) scale(.94)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(12px) scale(.96)}}
+
+/* confirm dialog */
+.scrim{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:18px;background:rgba(20,12,8,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.scrim.open{opacity:1;visibility:visible}
+.dlg{width:min(450px,100%);max-height:92dvh;overflow:auto;padding:28px;border-radius:30px;background:rgba(251,247,239,.93);box-shadow:0 50px 80px -30px rgba(0,0,0,.6);transform:translateY(18px) scale(.97);transition:transform .4s cubic-bezier(.2,.9,.3,1.1)}
+.scrim.open .dlg{transform:none}
+.dg-ico{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--onyx);color:var(--sand);margin-bottom:14px}
+.dlg h2{font:700 21px/1.4 var(--f-ui)}
+.dlg p{color:var(--mocha);margin-top:6px;font-size:15px}
+.dg-prev{margin-top:16px;padding:14px 16px;border-radius:18px;background:rgba(106,75,55,.09)}
+.dg-prev b{display:block;line-height:1.5}.dg-prev div{white-space:pre-wrap;font-size:14px;color:#4b382b;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dg-warn{margin-top:14px!important;padding:10px 14px;border-radius:14px;background:rgba(192,121,43,.16);color:#7b4a12!important;font-size:14px!important}
+.dg-act{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:22px}
+
+/* responsive */
+@media (max-width:1180px){
+ .split{grid-template-columns:minmax(0,1fr)}
+ .preview{position:static;width:100%;max-width:420px;margin-inline:auto}
+}
+@media (max-width:980px){
+ .keybar{padding:10px 10px 0}
+ .keybox{max-width:none}
+ .shell{grid-template-columns:minmax(0,1fr);padding:10px;gap:12px}
+ .rail{position:relative;top:0;height:auto;min-height:0;display:grid;grid-template-columns:1fr auto;grid-template-areas:"brand stat" "note note";gap:18px;padding:22px 20px;border-radius:26px}
+ .brand{grid-area:brand;align-content:center}.stat{grid-area:stat;margin-top:0;text-align:end}.note{grid-area:note}
+ .wm{font-size:clamp(34px,10vw,50px)}
+ .sn{font-size:54px}.sn.sm{font-size:40px}.sl{justify-content:flex-end}
+ .main{padding-top:14px}
+}
+@media (max-width:560px){
+ .panel{border-radius:24px}
+ .actions .btn{width:100%}
+ .grid2{grid-template-columns:1fr}
+ .steps{gap:8px}.step{padding:14px 4px;font-size:14px}
+ .tiles{gap:8px}.tile{padding:10px 4px}
+ .tabs{max-width:none}.seg button{font-size:13.5px;padding:0 4px}
+ .dg-act{grid-template-columns:1fr}.dg-act .btn-primary{order:-1}
+ .in{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style></head><body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div class="keybar rise" style="--d:0s">
+<div class="keybox">
+   <label for="k">مفتاح الإدارة</label>
+   <div class="keyrow">
+    <input id="k" class="in ltr" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="••••••••">
+    <button type="button" class="icon-btn" id="kv" aria-label="إظهار المفتاح" aria-pressed="false"><span class="ic" data-ic="eye"></span></button>
+   </div>
+   <div class="ks" id="ks"></div>
+<p class="note">افتح الصفحة دي مرة على الجهاز اللي بتدير منه الطلبات واكتب المفتاح، علشان إشعارات حالة الأوردر توصل العميل تلقائي.</p>
+  </div>
+</div>
+
+<div class="shell">
+
+ <main class="main">
+  <header class="head rise" style="--d:.2s">
+   <div class="wm2" dir="ltr">VESTRA</div>
+   <h1>إرسال إشعار للعملاء</h1>
+   <p>اكتب الرسالة بالعربي أو الإنجليزي أو الاتنين، وشوف شكلها على الموبايل قبل ما تبعتها.</p>
+   <div class="countline"><span>عدد المشتركين:</span><span class="sn"><span id="cnt" dir="ltr">—</span></span><button type="button" class="icon-btn" id="rf" aria-label="تحديث العدد"><span class="ic" data-ic="refresh"></span></button><span class="sh" id="cs" role="status"></span></div>
+  </header>
+
+  <div class="seg tabs rise" id="tabs" role="tablist" aria-label="نوع الإشعار" style="--n:2;--d:.28s">
+   <button type="button" role="tab" data-v="bc" id="tab-bc" aria-controls="p-bc">إشعار لكل العملاء</button>
+   <button type="button" role="tab" data-v="od" id="tab-od" aria-controls="p-od">إشعار أوردر لعميل</button>
+  </div>
+
+  <!-- Broadcast -->
+  <section id="p-bc" class="split rise" role="tabpanel" aria-labelledby="tab-bc" style="--d:.36s">
+   <div class="panel" id="pn-bc">
+    <div class="f">
+     <div class="fh"><span class="lab" id="dl">لغة واتجاه الرسالة</span></div>
+     <div class="seg" id="dirseg" role="radiogroup" aria-labelledby="dl" style="--n:3">
+      <button type="button" role="radio" data-v="auto">تلقائي</button>
+      <button type="button" role="radio" data-v="rtl">عربي <bdi dir="ltr">RTL</bdi></button>
+      <button type="button" role="radio" data-v="ltr">English <bdi dir="ltr">LTR</bdi></button>
+     </div>
+     <div class="hint" id="dh"></div>
+    </div>
+
+    <div class="f">
+     <div class="fh"><label for="t">العنوان</label>
+      <div class="tools"><span class="ct" id="ct-t" dir="ltr">0 / 80</span><button type="button" class="icon-btn" id="cpt" aria-label="نسخ العنوان"><span class="ic" data-ic="copy"></span></button></div></div>
+     <input id="t" class="in" autocomplete="off" placeholder="خصم 20% لمدة 24 ساعة">
+     <div class="meter" id="mt-t"><b></b></div>
+    </div>
+
+    <div class="f">
+     <div class="fh"><label for="b">الرسالة</label>
+      <div class="tools"><span class="ct" id="ct-b" dir="ltr">0 / 300</span><button type="button" class="icon-btn" id="cpb" aria-label="نسخ الرسالة"><span class="ic" data-ic="copy"></span></button></div></div>
+     <textarea id="b" class="in" placeholder="تسوق دلوقتي من VESTRA"></textarea>
+     <div class="meter" id="mt-b"><b></b></div>
+     <div class="hint">الإيموجي بيتحسب حرفين. ترتيب الإيموجي والنص بيتحفظ زي ما كتبته بالظبط.</div>
+    </div>
+
+    <div class="f">
+     <div class="fh"><span class="lab">إيموجي سريع</span></div>
+     <div class="emojis" id="emojis"></div>
+    </div>
+
+    <div class="f">
+     <div class="fh"><label for="u">الرابط عند الضغط (اختياري)</label></div>
+     <input id="u" class="in ltr" value="/" dir="ltr" autocomplete="off" inputmode="url" autocapitalize="off" spellcheck="false">
+    </div>
+
+    <div class="actions">
+     <button type="button" class="btn btn-primary btn-wide" id="go" aria-busy="false"><i class="sp"></i><span class="ic" data-ic="send"></span><span class="lbl">إرسال لكل العملاء</span></button>
+     <div id="m" class="result" aria-live="polite"></div>
+    </div>
+   </div>
+
+   <aside class="preview" aria-label="معاينة الإشعار">
+    <div class="phone"><div class="screen">
+     <div class="clock" id="clk" dir="ltr">9:41</div>
+     <div class="date" id="dt"></div>
+     <div class="notif" id="nf">
+      <div class="nh"><span class="ico">V</span><bdi>VESTRA</bdi><span class="nw" id="nw">الآن</span></div>
+      <div class="nt" id="pt"></div>
+      <div class="nb" id="pb"></div>
+     </div>
+    </div></div>
+    <div class="pmeta"><span class="chip" id="c-dir"></span><span class="chip" id="c-mk" hidden></span></div>
+    <div class="purl">عند الضغط يفتح: <bdi dir="ltr" id="pu">/</bdi></div>
+    <button type="button" class="btn btn-ghost btn-wide" id="cp"><span class="ic" data-ic="copy"></span><span class="lbl">نسخ العنوان والرسالة</span></button>
+   </aside>
+  </section>
+
+  <!-- Order -->
+  <section id="p-od" role="tabpanel" aria-labelledby="tab-od" hidden>
+   <div class="panel" id="pn-od">
+    <div class="callout"><span class="ic" data-ic="info"></span><span>بيوصل لتليفون العميل بس لو كان فعّل الإشعارات من الموقع وعمل أوردر بنفس الرقم.</span></div>
+    <div class="grid2">
+     <div class="f" style="margin-top:0"><div class="fh"><label for="op">رقم تليفون العميل</label></div>
+      <input id="op" class="in ltr" inputmode="tel" dir="ltr" autocomplete="off" placeholder="01012345678"></div>
+     <div class="f" style="margin-top:0"><div class="fh"><label for="oid">رقم الأوردر</label></div>
+      <input id="oid" class="in ltr" dir="ltr" autocomplete="off" placeholder="مثال: 1042"></div>
+    </div>
+    <div class="f">
+     <div class="fh"><span class="lab" id="osl">الحالة</span></div>
+     <select id="os" class="sr" tabindex="-1" aria-hidden="true"><option value="confirmed">اتأكد</option><option value="shipped">اتشحن</option><option value="delivered">تم الاستلام</option></select>
+     <div class="steps" id="stepseg" role="radiogroup" aria-labelledby="osl">
+      <button type="button" class="step" role="radio" data-v="confirmed"><span class="ic" data-ic="okc"></span>اتأكد</button>
+      <button type="button" class="step" role="radio" data-v="shipped"><span class="ic" data-ic="truck"></span>اتشحن</button>
+      <button type="button" class="step" role="radio" data-v="delivered"><span class="ic" data-ic="box"></span>تم الاستلام</button>
+     </div>
+    </div>
+    <div class="actions">
+     <button type="button" class="btn btn-primary btn-wide" id="og" aria-busy="false"><i class="sp"></i><span class="ic" data-ic="send"></span><span class="lbl">إرسال للعميل ده</span></button>
+     <div id="om" class="result" aria-live="polite"></div>
+    </div>
+   </div>
+  </section>
+ </main>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<div class="scrim" id="sc" aria-hidden="true">
+ <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dg-t" aria-describedby="dg-d">
+  <div class="dg-ico"><span class="ic" data-ic="bell"></span></div>
+  <h2 id="dg-t">إرسال الإشعار لكل المشتركين؟</h2>
+  <p id="dg-d"></p>
+  <div class="dg-prev"><b id="dg-pt" dir="auto"></b><div id="dg-pb" dir="auto"></div></div>
+  <p class="dg-warn" id="dg-w" hidden>الإشعار ده نفسه اتبعت من أقل من 10 دقايق. متأكد إنك عايز تبعته تاني؟</p>
+  <div class="dg-act"><button type="button" class="btn btn-ghost" id="dg-no">إلغاء</button><button type="button" class="btn btn-primary" id="dg-ok">تأكيد وإرسال</button></div>
+ </div>
+</div>
+
 <script>
 const $=i=>document.getElementById(i),m=$("m");
-$("k").value=localStorage.getItem("vk")||"";
-async function count(){try{const r=await fetch("/api/send",{headers:{"x-admin-key":$("k").value}});const j=await r.json();$("cnt").textContent=r.ok?("عدد المشتركين: "+j.count):""}catch(e){}}
-$("k").oninput=()=>localStorage.setItem("vk",$("k").value);
-$("k").onchange=()=>{localStorage.setItem("vk",$("k").value);count()};count();
-$("go").onclick=async()=>{
- if(!$("t").value||!$("b").value){m.textContent="اكتب العنوان والرسالة";return}
- if(!confirm("إرسال الإشعار لكل المشتركين؟"))return;
- $("go").disabled=true;m.textContent="جاري الإرسال…";
- try{const r=await fetch("/api/send",{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":$("k").value},body:JSON.stringify({title:$("t").value,body:$("b").value,url:$("u").value||"/"})});
- const j=await r.json();m.textContent=r.ok?`تم ✓\nوصل: ${j.sent}\nاتشال (اشتراك منتهي): ${j.removed}\nفشل: ${j.failed}`:("خطأ: "+(j.error||r.status));count()}
- catch(e){m.textContent="خطأ: "+e.message}$("go").disabled=false};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
+/* ---------- icons ---------- */
+const IC={
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 8v.01M12 11.5V16"/>',
+ copy:'<rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+ eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.3 6.4C3.8 8.2 2 12 2 12s3.6 7 10 7c1.5 0 2.9-.4 4.1-1"/>',
+ refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>',
+ send:'<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4 18-7z"/>',
+ truck:'<path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',
+ box:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+ okc:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+ bell:'<path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>'
+};
+const ic=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>';
+document.querySelectorAll("[data-ic]").forEach(n=>n.innerHTML=ic(n.dataset.ic));
+
+/* ---------- toasts ---------- */
+function toast(type,msg,ms){
+ const w=$("toasts"),el=document.createElement("div");
+ el.className="toast "+type;el.setAttribute("role",type==="err"?"alert":"status");
+ const dot=document.createElement("span");dot.className="dot";dot.innerHTML='<span class="ic">'+ic(type==="ok"?"check":type==="err"?"x":"info")+'</span>';
+ const tx=document.createElement("span");tx.dir="auto";tx.textContent=msg;
+ el.append(dot,tx);w.append(el);
+ while(w.children.length>3)w.firstChild.remove();
+ const kill=()=>{if(el.classList.contains("out"))return;el.classList.add("out");setTimeout(()=>el.remove(),300)};
+ el.onclick=kill;setTimeout(kill,ms||(type==="err"?7000:4200));
+}
+
+/* ---------- text direction + emoji-safe text handling ---------- */
+/* strong-direction detection (digits, punctuation and emoji are neutral and never decide direction) */
+const RTL=/[\u0590-\u05FF\u0608-\u065F\u066D-\u06EF\u06FA-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF\u200F\u061C]/;
+const LTR=/[A-Za-z\u00AA\u00B5\u00BA\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02B8\u0370-\u03FF\u0400-\u052F\u200E]/;
+const MARK={rtl:"\u200F",ltr:"\u200E"};
+const BAD_T=/[\u202A-\u202E\uFEFF]/,BAD_G=/[\u202A-\u202E\uFEFF]/g; /* hidden embedding/override controls that make emojis jump around */
+function firstStrong(s){for(const ch of s){if(RTL.test(ch))return"rtl";if(LTR.test(ch))return"ltr"}return null}
+let mode=store.get("vdir");if(!["auto","rtl","ltr"].includes(mode))mode="auto";
+const resolve=(t,m=mode)=>m==="auto"?(firstStrong(t)||"rtl"):m;
+/* the exact string that is previewed, copied and sent. In "auto" it is byte-for-byte what was typed.
+   In RTL/LTR mode an invisible direction mark is added ONLY to lines whose natural direction differs. Nothing is ever reordered. */
+function prepare(text,m=mode){
+ if(m==="auto")return text;
+ return text.split("\n").map(l=>l.trim()===""||firstStrong(l)===m?l:MARK[m]+l).join("\n");
+}
+/* grapheme-safe splitting so an emoji (incl. ZWJ families, flags, skin tones, keycaps) is never cut in half */
+const SEG=(typeof Intl!=="undefined"&&Intl.Segmenter)?new Intl.Segmenter(undefined,{granularity:"grapheme"}):null;
+function graphemes(s){
+ if(SEG)return Array.from(SEG.segment(s),x=>x.segment);
+ const out=[];
+ for(const cp of s){
+  const last=out[out.length-1];
+  const glue=last!==undefined&&(/^[\u200D\uFE0F\u20E3\u{1F3FB}-\u{1F3FF}\u{E0020}-\u{E007F}]$/u.test(cp)||/^\p{M}$/u.test(cp)||last.endsWith("\u200D")||(/^[\u{1F1E6}-\u{1F1FF}]$/u.test(cp)&&/^[\u{1F1E6}-\u{1F1FF}]$/u.test(last)));
+  if(glue)out[out.length-1]=last+cp;else out.push(cp);
+ }
+ return out;
+}
+function bounds(t){const B=new Set([0]);let i=0;for(const g of graphemes(t)){i+=g.length;B.add(i)}return B}
+let lastHit=0;
+function hit(){if(Date.now()-lastHit>2500){lastHit=Date.now();toast("info","وصلت للحد الأقصى للحروف")}}
+/* enforce the length limit on grapheme boundaries (replaces the native maxlength that could slice an emoji in half) and clean hidden controls */
+function fit(el,lim){
+ let v=el.value,c=el.selectionStart==null?v.length:el.selectionStart,strip=false;
+ if(BAD_T.test(v)){c=v.slice(0,c).replace(BAD_G,"").length;v=v.replace(BAD_G,"");strip=true}
+ if(prepare(v).length>lim){
+  const prev=el._prev||"",B=bounds(v),max=Math.min(prev.length,v.length);
+  let p=0;while(p<max&&prev[p]===v[p])p++;
+  let s=0;while(s<max-p&&prev[prev.length-1-s]===v[v.length-1-s])s++;
+  while(p>0&&!B.has(p))p--;
+  let q=v.length-s;while(q<v.length&&!B.has(q))q++;
+  if(q<p)q=p;
+  const head=v.slice(0,p),tail=v.slice(q),g=graphemes(v.slice(p,q));
+  if(g.length>lim+50)g.length=lim+50;
+  while(g.length&&prepare(head+g.join("")+tail).length>lim)g.pop();
+  let nv=head+g.join("")+tail,nc=head.length+g.join("").length;
+  if(prepare(nv).length>lim){const a=graphemes(nv);while(a.length&&prepare(a.join("")).length>lim)a.pop();nv=a.join("");nc=Math.min(nc,nv.length)}
+  v=nv;c=nc;hit();
+ }
+ if(v!==el.value){el.value=v;try{el.setSelectionRange(c,c)}catch(_){}}
+ el._prev=v;
+ if(strip)toast("info","اتشالت رموز اتجاه مخفية من النص الملصوق علشان الإيموجي متتحركش");
+}
+function applyDir(el){const d=resolve(el.value);if(el.dir!==d)el.dir=d;el.style.unicodeBidi=mode==="auto"?"plaintext":"normal"}
+
+/* ---------- radio / tab groups ---------- */
+function group(root,attr,cb){
+ const items=[...root.querySelectorAll("button")];
+ const sel=(i,silent)=>{items.forEach((b,j)=>{b.setAttribute(attr,j===i?"true":"false");b.tabIndex=j===i?0:-1});root.style.setProperty("--i",i);if(!silent)cb(items[i].dataset.v,i)};
+ items.forEach((b,i)=>{
+  b.onclick=()=>sel(i);
+  b.onkeydown=e=>{const mp={ArrowLeft:1,ArrowDown:1,ArrowRight:-1,ArrowUp:-1};let n=null;
+   if(e.key in mp)n=(i+mp[e.key]+items.length)%items.length;else if(e.key==="Home")n=0;else if(e.key==="End")n=items.length-1;
+   if(n!==null){e.preventDefault();sel(n);items[n].focus()}};
+ });
+ return{set(v){const i=items.findIndex(b=>b.dataset.v===v);if(i>=0)sel(i)}};
+}
+
+/* ---------- counters, preview ---------- */
+const HINT={
+ auto:"النص بيتبعت زي ما كتبته بالظبط، والاتجاه بيتحدد من أول حرف في كل سطر.",
+ rtl:"الاتجاه ثابت يمين لشمال. بنزوّد علامة اتجاه غير مرئية بس للسطور اللي محتاجاها.",
+ ltr:"الاتجاه ثابت شمال لليمين. بنزوّد علامة اتجاه غير مرئية بس للسطور اللي محتاجاها."
+};
+const PH={ar:["خصم 20% لمدة 24 ساعة","تسوق دلوقتي من VESTRA"],en:["20% off for 24 hours","Shop now at VESTRA"]};
+function fillLines(box,text,empty,ph){
+ box.textContent="";box.classList.toggle("empty",empty);
+ (empty?ph:text).split("\n").forEach(l=>{const d=document.createElement("div");d.dir=empty?"auto":(mode==="auto"?"auto":mode);d.textContent=l;box.append(d)});
+}
+function meter(id,used,lim){const e=$(id);e.style.setProperty("--p",Math.min(100,used/lim*100)+"%");e.classList.toggle("warn",used>=lim*.9&&used<lim);e.classList.toggle("full",used>=lim)}
+function refresh(){
+ const tv=$("t").value,bv=$("b").value,st=prepare(tv),sb=prepare(bv);
+ applyDir($("t"));applyDir($("b"));
+ $("ct-t").textContent=st.length+" / 80";$("ct-b").textContent=sb.length+" / 300";
+ meter("mt-t",st.length,80);meter("mt-b",sb.length,300);
+ const ph=mode==="ltr"?PH.en:PH.ar,base=mode==="auto"?(firstStrong(tv)||firstStrong(bv)||"rtl"):mode;
+ const nf=$("nf");nf.dir=base;
+ fillLines($("pt"),tv,tv.trim()==="",ph[0]);fillLines($("pb"),bv,bv.trim()==="",ph[1]);
+ $("nw").textContent=base==="ltr"?"now":"الآن";
+ $("c-dir").textContent=mode==="auto"?"تلقائي ← "+base.toUpperCase():base.toUpperCase()+" ثابت";
+ const marks=(st.length-tv.length)+(sb.length-bv.length),mk=$("c-mk");mk.hidden=marks<=0;mk.textContent="علامات اتجاه مخفية: "+marks;
+ $("pu").textContent=$("u").value||"/";
+}
+function setPlaceholders(){const p=mode==="ltr"?PH.en:PH.ar;$("t").placeholder=p[0];$("b").placeholder=p[1]}
+function setMode(v){
+ mode=v;store.set("vdir",v);$("dh").textContent=HINT[v];setPlaceholders();
+ fit($("t"),80);fit($("b"),300);refresh();
+}
+let lastField=$("b");
+[["t",80],["b",300]].forEach(([id,lim])=>{
+ const el=$(id);el._prev=el.value;
+ el.addEventListener("input",e=>{el.classList.remove("bad");if(!e.isComposing)fit(el,lim);refresh()});
+ el.addEventListener("compositionend",()=>{fit(el,lim);refresh()});
+ el.addEventListener("focus",()=>{lastField=el});
+});
+$("b").addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();$("go").click()}});
+$("u").addEventListener("input",refresh);
+
+/* emoji quick row: inserts at the caret without touching the rest of the text */
+["🔥","✨","🎁","💌","🛍️","⏳","🖤","💥","🚚","🤍"].forEach(e=>{
+ const b=document.createElement("button");b.type="button";b.className="em";b.textContent=e;b.setAttribute("aria-label","إدراج "+e);
+ b.onmousedown=ev=>ev.preventDefault();
+ b.onclick=()=>{
+  const el=lastField;el.focus();let ok=false;
+  try{ok=document.execCommand("insertText",false,e)}catch(_){}
+  if(!ok){const s=el.selectionStart,en=el.selectionEnd;el.setRangeText(e,s,en,"end");el.dispatchEvent(new Event("input",{bubbles:true}))}
+ };
+ $("emojis").append(b);
+});
+
+/* ---------- copy ---------- */
+async function copyText(s){
+ try{await navigator.clipboard.writeText(s);return true}catch(_){}
+ try{const ta=document.createElement("textarea");ta.value=s;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:-1000px;opacity:0";document.body.append(ta);ta.select();ta.setSelectionRange(0,s.length);const ok=document.execCommand("copy");ta.remove();return ok}catch(_){return false}
+}
+async function doCopy(text,btn){
+ if(!text.trim()){toast("err","مفيش نص تنسخه");return}
+ const ok=await copyText(text);
+ if(!ok){toast("err","مقدرناش ننسخ. حدّد النص وانسخه يدويًا");return}
+ toast("ok","اتنسخ النص بنفس ترتيب الإيموجي");
+ if(btn&&btn.classList.contains("icon-btn")){btn.classList.add("done");btn.querySelector(".ic").innerHTML=ic("check");setTimeout(()=>{btn.classList.remove("done");btn.querySelector(".ic").innerHTML=ic("copy")},1400)}
+}
+$("cpt").onclick=e=>doCopy(prepare($("t").value),e.currentTarget);
+$("cpb").onclick=e=>doCopy(prepare($("b").value),e.currentTarget);
+$("cp").onclick=()=>doCopy([prepare($("t").value),prepare($("b").value)].filter(x=>x.trim()).join("\n"));
+
+/* ---------- subscribers, key ---------- */
+let cntTok=0;
+function setCount(v){
+ const el=$("cnt"),tok=++cntTok,n=Number(v);
+ if(!Number.isFinite(n)){el.textContent=String(v);return}
+ const s=n.toLocaleString("en-US");el.parentElement.classList.toggle("sm",s.length>6);
+ const from=Number((el.dataset.n)||0),t0=performance.now(),dur=700;el.dataset.n=n;
+ (function step(t){if(tok!==cntTok)return;const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(n-from)*e).toLocaleString("en-US");if(k<1)requestAnimationFrame(step)})(t0);
+}
+async function count(){
+ const el=$("cnt"),cs=$("cs");el.classList.add("load");cs.textContent="";
+ try{const r=await fetch("/api/send",{headers:{"x-admin-key":$("k").value}});const j=await r.json();
+  if(r.ok){setCount(j.count)}else{cntTok++;el.textContent="—";delete el.dataset.n;if(r.status===401||r.status===403)cs.textContent="المفتاح غير صحيح"}
+ }catch(e){}
+ el.classList.remove("load");
+}
+function keyState(){const s=$("ks");s.innerHTML="";if($("k").value){const i=document.createElement("span");i.className="ic";i.innerHTML=ic("check");s.append(i,document.createTextNode("محفوظ على الجهاز ده"))}else s.textContent="اكتب المفتاح مرة واحدة على الجهاز ده"}
+$("k").value=store.get("vk")||"";keyState();
+$("k").oninput=()=>{store.set("vk",$("k").value);keyState()};
+$("k").onchange=()=>{store.set("vk",$("k").value);count()};
+$("kv").onclick=()=>{const k=$("k"),show=k.type==="password";k.type=show?"text":"password";$("kv").setAttribute("aria-pressed",show);$("kv").setAttribute("aria-label",show?"إخفاء المفتاح":"إظهار المفتاح");$("kv").querySelector(".ic").innerHTML=ic(show?"eyeoff":"eye")};
+$("rf").onclick=()=>{const b=$("rf");b.classList.remove("spin");void b.offsetWidth;b.classList.add("spin");count()};
+count();
+
+/* ---------- helpers: buttons + results ---------- */
+function setBtn(b,on,label){b.disabled=on;b.setAttribute("aria-busy",on?"true":"false");b.querySelector(".lbl").textContent=label}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function showResult(box,type,build){box.className="result "+type;box.textContent="";build(box);void box.offsetWidth;box.classList.add("show")}
+function errBox(box,msg){showResult(box,"err",b=>{const h=el("div","rh",msg);h.dir="auto";b.append(h)})}
+
+/* ---------- confirm dialog ---------- */
+function ask(title,body,dup){
+ return new Promise(res=>{
+  const sc=$("sc"),prev=document.activeElement,c=$("cnt").textContent;
+  $("dg-d").textContent=/\d/.test(c)?"الإشعار هيتبعت لـ "+c+" مشترك ومش هتقدر تتراجع بعد الإرسال.":"الإشعار هيتبعت لكل المشتركين ومش هتقدر تتراجع بعد الإرسال.";
+  $("dg-pt").textContent=title;$("dg-pb").textContent=body;$("dg-w").hidden=!dup;
+  const done=v=>{sc.classList.remove("open");sc.setAttribute("aria-hidden","true");sc.removeEventListener("keydown",kd);$("dg-ok").onclick=$("dg-no").onclick=sc.onclick=null;document.body.classList.remove("lock");try{prev&&prev.focus()}catch(_){}res(v)};
+  const kd=e=>{
+   if(e.key==="Escape"){e.preventDefault();done(false)}
+   else if(e.key==="Tab"){const f=[$("dg-no"),$("dg-ok")],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}
+  };
+  $("dg-ok").onclick=()=>done(true);$("dg-no").onclick=()=>done(false);sc.onclick=e=>{if(e.target===sc)done(false)};
+  sc.addEventListener("keydown",kd);document.body.classList.add("lock");
+  sc.classList.add("open");sc.setAttribute("aria-hidden","false");setTimeout(()=>$("dg-no").focus(),40);
+ });
+}
+
+/* ---------- send to all ---------- */
+let busy=false,lastSent=null;
+$("go").onclick=async()=>{
+ if(busy)return;
+ const rt=$("t").value,rb=$("b").value;
+ if(!rt.trim()||!rb.trim()){
+  if(!rt.trim())$("t").classList.add("bad");if(!rb.trim())$("b").classList.add("bad");
+  ($("t").classList.contains("bad")?$("t"):$("b")).focus();
+  toast("err","اكتب العنوان والرسالة");errBox(m,"اكتب العنوان والرسالة");return;
+ }
+ const title=prepare(rt),body=prepare(rb),url=$("u").value||"/",sig=JSON.stringify([title,body,url]);
+ const dup=!!lastSent&&lastSent.sig===sig&&Date.now()-lastSent.at<600000;
+ const yes=await ask(rt,rb,dup);
+ if(!yes||busy)return;
+ busy=true;setBtn($("go"),true,"جاري الإرسال…");$("pn-bc").classList.add("busy");m.className="result";
+ let sent=false;
+ try{const r=await fetch("/api/send",{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":$("k").value},body:JSON.stringify({title:title,body:body,url:url})});
+  let j={};try{j=await r.json()}catch(_){}
+  if(r.ok){
+   sent=true;lastSent={sig,at:Date.now()};
+   showResult(m,"ok",b=>{
+    b.append(el("div","rh","تم ✓"));
+    const t=el("div","tiles"),v=x=>x==null?"—":String(x);
+    [[j.sent,"وصل"],[j.removed,"اتشال (اشتراك منتهي)"],[j.failed,"فشل"]].forEach(([n,l])=>{const d=el("div","tile");d.append(el("b",null,v(n)),el("span",null,l));t.append(d)});
+    b.append(t);
+   });
+   toast("ok","تم إرسال الإشعار");
+  }else{const msg="خطأ: "+(j.error||r.status);errBox(m,msg);toast("err",msg)}
+  count();
+ }catch(e){const msg="خطأ: "+e.message;errBox(m,msg);toast("err",msg)}
+ $("pn-bc").classList.remove("busy");busy=false;
+ if(sent){setBtn($("go"),true,"تم الإرسال ✓");setTimeout(()=>{if(!busy)setBtn($("go"),false,"إرسال لكل العملاء")},3000)}
+ else setBtn($("go"),false,"إرسال لكل العملاء");
+};
+
+/* ---------- order notification ---------- */
 const qp=new URLSearchParams(location.search);
 if(qp.get("phone"))$("op").value=qp.get("phone");
 if(qp.get("id"))$("oid").value=qp.get("id");
 if(["confirmed","shipped","delivered"].includes(qp.get("status")))$("os").value=qp.get("status");
-if(qp.get("phone"))$("op").scrollIntoView();
+const statusG=group($("stepseg"),"aria-checked",v=>{$("os").value=v});
+statusG.set($("os").value);
+["op","oid"].forEach(i=>$(i).addEventListener("input",()=>$(i).classList.remove("bad")));
+let obusy=false;
 $("og").onclick=async()=>{
+ if(obusy)return;
  const om=$("om"),p=$("op").value.trim();
- if(!p){om.textContent="اكتب رقم التليفون";return}
- $("og").disabled=true;om.textContent="جاري الإرسال…";
+ if(!p){$("op").classList.add("bad");$("op").focus();toast("err","اكتب رقم التليفون");errBox(om,"اكتب رقم التليفون");return}
+ obusy=true;setBtn($("og"),true,"جاري الإرسال…");$("pn-od").classList.add("busy");om.className="result";
  try{const r=await fetch("/api/notify-order",{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":$("k").value},body:JSON.stringify({phone:p,status:$("os").value,orderId:$("oid").value.trim()})});
- let j={};try{j=await r.json()}catch(e){}
- om.textContent=r.ok?("تم ✓\n"+JSON.stringify(j)):("خطأ: "+(j.error||r.status))}
- catch(e){om.textContent="خطأ: "+e.message}$("og").disabled=false};
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.ok){
+   showResult(om,"ok",b=>{b.append(el("div","rh","تم ✓"));if(j&&Object.keys(j).length)b.append(el("pre",null,JSON.stringify(j,null,2)))});
+   toast("ok","تم إرسال إشعار الأوردر");
+  }else{const msg="خطأ: "+(j.error||r.status);errBox(om,msg);toast("err",msg)}
+ }catch(e){const msg="خطأ: "+e.message;errBox(om,msg);toast("err",msg)}
+ $("pn-od").classList.remove("busy");obusy=false;setBtn($("og"),false,"إرسال للعميل ده");
+};
+
+/* ---------- tabs + init ---------- */
+let tabInit=true;
+const tabsG=group($("tabs"),"aria-selected",v=>{
+ const bc=v==="bc";$("p-bc").hidden=!bc;$("p-od").hidden=bc;
+ if(tabInit){tabInit=false;return}
+ const p=bc?$("p-bc"):$("p-od");p.classList.remove("rise","pane-in");void p.offsetWidth;p.classList.add("pane-in");
+});
+tabsG.set("bc");
+const dirG=group($("dirseg"),"aria-checked",setMode);
+dirG.set(mode);
+function tick(){const d=new Date();$("clk").textContent=d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});try{$("dt").textContent=d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"})}catch(_){}}
+tick();setInterval(tick,20000);
+refresh();
+if(qp.get("phone")||qp.get("id")||qp.get("status"))tabsG.set("od");
+if(qp.get("phone"))requestAnimationFrame(()=>$("op").scrollIntoView());
 
 /* bridge: lets the admin (vesstradmin.vercel.app) send order notifications through this same-origin page */
 window.addEventListener("message",async e=>{
