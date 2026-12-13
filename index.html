@@ -1315,88 +1315,54 @@ html[lang=en] #mo.vs-success .rcv .vs-dt{letter-spacing:-.025em}
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VESTRA.CCP"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style id="vs-appmode-css">
-/* ===== وضع الأبلكيشن: UI/UX جديد (أزرق + كريم) ===== */
+/* ===== وضع الأبلكيشن (التصميم السابق): هيدر علوي + تابات سفلية + كروت تطبيق + بدون Hero/فوتر ===== */
 @keyframes vsRise{from{transform:translateY(110%)}}
-#appTop,#appHero,#appCats{display:none}
-html.is-app{--bg:#f7f2e9;--ol:#0a3fd6;--old:#0a1d5c;--g1:#ece6da;scroll-padding-top:68px;overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
-html.is-app body{-webkit-user-select:none;user-select:none;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+#appTop{display:none}
+html.is-app{--bg:#f3f3f5;scroll-padding-top:68px;overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html.is-app body{-webkit-user-select:none;user-select:none;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 html.is-app input,html.is-app textarea{-webkit-user-select:text;user-select:text}
 html.is-app button,html.is-app a{touch-action:manipulation}
-html.is-app #hero,html.is-app .marq,html.is-app #manifesto,html.is-app #signature,html.is-app footer.dark,html.is-app #collections,html.is-app #vxTop .vx-trust,html.is-app #vxTop .vx-trk{display:none!important}
-html.is-app main{padding-top:0}
-html.is-app .sec{padding-top:22px;padding-bottom:22px}
-html.is-app .big{font-size:clamp(22px,6.5vw,30px)!important;line-height:1.2;letter-spacing:-.02em}
-
-/* هيدر علوي (شفاف فوق البانر ثم أبيض) */
-html.is-app #appTop{display:flex;position:fixed;top:0;left:0;right:0;z-index:49;align-items:center;justify-content:space-between;height:calc(56px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 16px 0;background:transparent;transition:background .3s,box-shadow .3s}
-html.is-app #appTop.sc{background:#fffdf8f0;-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);box-shadow:0 1px 0 #0000001a}
-#appTop .wm{font-size:22px;color:#fff;transition:color .3s}
-#appTop.sc .wm{color:#080808}
+html.is-app #hero,html.is-app .marq,html.is-app #manifesto,html.is-app #signature,html.is-app footer.dark{display:none!important}
+html.is-app main{padding-top:60px}
+html.is-app #collections{padding-top:14px!important}
+html.is-app .sec{padding-top:26px;padding-bottom:26px}
+html.is-app .big{font-size:clamp(24px,7vw,34px)!important;line-height:1.2;letter-spacing:-.02em}
+html.is-app #appTop{display:flex;position:fixed;top:0;left:0;right:0;z-index:49;align-items:center;justify-content:space-between;height:calc(52px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 16px 0;background:#ffffffe8;-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);transition:box-shadow .3s}
+html.is-app #appTop.sc{box-shadow:0 1px 0 #0000001a}
+#appTop .wm{font-size:19px;color:#080808}
 #appTop div{display:flex;gap:8px}
-#appTop button{position:relative;min-width:40px;height:40px;padding:0 6px;border-radius:50%;display:grid;place-items:center;background:#ffffff26;color:#fff;font:800 12px Syne,sans-serif;transition:background .3s,color .3s}
-#appTop.sc button{background:#0a1d5c10;color:#080808}
+#appTop button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#f0f0f2;font:800 12px Syne,sans-serif;color:#080808}
 #appTop button:active{transform:scale(.9)}
-#appTop svg{width:21px;height:21px}
-#appTop i{position:absolute;top:-3px;inset-inline-end:-3px;min-width:18px;height:18px;border-radius:9px;background:#e5252a;color:#fff;font:700 10px/18px Syne,sans-serif;font-style:normal;display:none}
-#appTop i.on{display:block}
-
-/* البانر */
-html.is-app #appHero{display:block;position:relative;overflow:hidden;margin-top:calc(-1*env(safe-area-inset-top,0px));padding:calc(env(safe-area-inset-top,0px) + 78px) 22px 70px;color:#fff;border-radius:0 0 30px 30px;background:linear-gradient(115deg,transparent 52%,#1f55ff44 52% 60%,transparent 60%),radial-gradient(120% 90% at 85% 0,#1b4fe0 0,transparent 60%),linear-gradient(165deg,#0a1d5c,#050b24)}
-#appHero h2{font:italic 900 clamp(34px,10.5vw,46px)/1.02 'Bricolage Grotesque','Outfit',sans-serif;letter-spacing:-.03em;text-transform:uppercase;margin:26px 0 20px}
-#appHero em{font-style:italic;color:#5b86ff}
-html[lang=ar] #appHero h2{font-family:Alexandria,sans-serif;font-style:normal;text-transform:none;letter-spacing:0;line-height:1.25}
-html[lang=ar] #appHero em{font-style:normal}
-#appHero a{display:inline-flex;gap:8px;align-items:center;background:#1f55ff;color:#fff;border-radius:14px;padding:12px 20px;font-weight:700;font-size:14px;box-shadow:0 10px 24px -8px #1f55ffaa}
-#appHero a:active{transform:scale(.96)}
-html[dir=rtl] #appHero .ar{display:inline-block;transform:scaleX(-1)}
-
-/* أيقونات الأقسام */
-html.is-app #appCats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 16px;margin-top:-42px;position:relative;z-index:2}
-#appCats button{background:#fffdf8;border-radius:18px;padding:13px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:#111;box-shadow:0 10px 22px -12px #0a1d5c88}
-#appCats button:active{transform:scale(.94)}
-#appCats svg{width:36px;height:36px;stroke:#0a1d5c;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-
-/* تابات سفلية */
-html.is-app .dock{top:auto;bottom:0;left:0;right:0;translate:none;width:100%;max-width:none;border-radius:24px 24px 0 0;background:#fffdf8f4;color:#111;-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);box-shadow:0 -10px 30px -14px #0a1d5c66;padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));justify-content:space-around;gap:0;animation:vsRise .5s var(--ease) both}
-html.is-app .dock .logo,html.is-app #nSearch,html.is-app #lang,html.is-app #nNew,html.is-app .dock [data-s="shop"]{display:none!important}
-html.is-app .dock a,html.is-app .dock button{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:3px;padding:6px 2px;border-radius:12px;font-size:10.5px;line-height:1.2;font-weight:700;color:#111;opacity:.5!important;background:none!important}
-html.is-app .dock .cur{opacity:1!important;color:#0a3fd6}
+#appTop svg{width:20px;height:20px}
+html.is-app .dock{top:auto;bottom:0;left:0;right:0;translate:none;width:100%;max-width:none;border-radius:0;background:#ffffffee;color:#111;-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);box-shadow:0 -1px 0 #0000001a;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-around;gap:0;animation:vsRise .5s var(--ease) both}
+html.is-app .dock .logo,html.is-app #nSearch,html.is-app #lang{display:none!important}
+html.is-app .dock a,html.is-app .dock button{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:3px;padding:6px 2px;border-radius:12px;font-size:10.5px;line-height:1.2;font-weight:700;color:#111;opacity:.42!important;background:none!important}
+html.is-app .dock .cur{opacity:1!important}
+html.is-app .dock .cur::before{content:"";position:absolute;top:-6px;width:24px;height:3px;border-radius:0 0 3px 3px;background:#080808}
 html.is-app .dock a span,html.is-app .dock button span{display:block!important}
 html.is-app .dock button[data-lbl]::after{content:attr(data-lbl)}
 html.is-app .dock svg{width:24px;height:24px}
 html.is-app .dock a:active,html.is-app .dock button:active{transform:scale(.9)}
-html.is-app .dock i{top:0;inset-inline-end:calc(50% - 22px);background:#e5252a;color:#fff}
-
-html.is-app .xfab,html.is-app #yf{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-html.is-app .vx-wa{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
-html.is-app .toast,html.is-app #ss-share{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
-
-/* البحث والفلاتر */
+html.is-app .dock i{top:0;inset-inline-end:calc(50% - 22px);background:#080808;color:#fff}
+html.is-app .xfab,html.is-app #yf{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+html.is-app .vx-wa{bottom:calc(142px + env(safe-area-inset-bottom,0px))}
+html.is-app .toast,html.is-app #ss-share{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+html.is-app .cols{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px!important;max-width:none!important;margin:16px calc(-1*clamp(18px,5vw,56px)) 0!important;padding:0 clamp(18px,5vw,56px) 6px;scrollbar-width:none}
+html.is-app .cols::-webkit-scrollbar{display:none}
+html.is-app .col{flex:0 0 74%;min-height:230px!important;scroll-snap-align:center;margin-top:0!important;border-radius:22px;overflow:hidden}
 html.is-app #q,html.is-app #sort{border-radius:14px!important;font-size:16px}
 html.is-app #chips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*clamp(18px,5vw,56px));padding-inline:clamp(18px,5vw,56px)}
 html.is-app #chips::-webkit-scrollbar{display:none}
 html.is-app #chips>*{flex:none}
-
-/* كروت المنتجات: صورة + اسم/سعر + زرار + دائري */
 html.is-app #grid,html.is-app .grid{gap:12px!important;max-width:560px}
-html.is-app .grid .card{display:grid;grid-template-columns:1fr auto;column-gap:8px;align-content:start;background:#fffdf8;border-radius:22px;padding:8px 8px 12px;box-shadow:0 10px 26px -16px #0a1d5c66,0 0 0 1px #0000000a}
-html.is-app .grid .card>.art{grid-column:1/-1}
-html.is-app .grid .card>.row{grid-column:1;grid-row:2;padding:0 4px}
-html.is-app .grid .card>.sw,html.is-app .grid .card>.sz{grid-column:1/-1;padding-inline:4px}
+html.is-app .grid .card{background:#fff;border-radius:22px;padding:8px 8px 12px;box-shadow:0 8px 24px -12px #0004,0 0 0 1px #0000000d}
 html.is-app .card.rv:nth-child(n){--x:0px;--r:0deg}
 html.is-app .card .art{aspect-ratio:1/1.15;border-radius:16px}
+html.is-app .card .row{padding:0 4px}
 html.is-app .card h3{font-size:13.5px;margin-top:10px;line-height:1.35}
-html.is-app .card .btn.mini{grid-column:2;grid-row:2;align-self:end;width:38px;height:38px;padding:0;margin:0;border-radius:50%;font-size:0;display:grid;place-items:center;background:#1f55ff;box-shadow:0 8px 18px -8px #1f55ffcc}
-html.is-app .card .btn.mini::before{content:"+";font:500 25px/1 Outfit,sans-serif;color:#fff}
+html.is-app .card .sw,html.is-app .card .sz{padding-inline:4px}
+html.is-app .card .btn.mini{width:100%;justify-content:center;border-radius:14px;padding:11px 14px;margin-top:auto}
 html.is-app .card:active .art{transform:scale(.985);transition:transform .2s}
-
-/* السلة (My Bag) */
-html.is-app .drawer{width:100%;background:#f7f2e9;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px))}
-html.is-app .dr-h{background:linear-gradient(135deg,#0a1d5c,#0a3fd6);color:#fff;margin:0 -16px;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 18px}
-html.is-app .dr-h h2{color:#fff}
-html.is-app .dr-h .x{background:#ffffff26;border-color:#ffffff55;color:#fff}
-html.is-app .dock #cnt:empty,html.is-app .dock #cnt.z{display:none}
-html.is-app .vx-plus{background:#1f55ff!important;color:#fff!important;border-color:#1f55ff!important;box-shadow:0 8px 18px -8px #1f55ffcc}
 </style>
 </head>
 <body>
@@ -4289,53 +4255,31 @@ d.onclick=function(e){if(e.target===d)d.close()};
 <script id="vs-appmode-js">(function(){
 var R=document.documentElement;if(!R.classList.contains("is-app"))return;
 var $=function(i){return document.getElementById(i)};
-var dock=document.querySelector(".dock"),main=$("top");if(!dock||!main)return;
-var TXT={ar:{home:"الرئيسية",exp:"استكشف",saved:"المحفوظ",bag:"السلة",ord:"طلباتي",h1:"ستايلك،<br><em>هويتك</em>",cta:"تسوّق المجموعة",c:{tee:"تيشيرتات",hood:"هوديز",pants:"بناطيل",jacket:"جاكيتات"}},
- en:{home:"Home",exp:"Explore",saved:"Saved",bag:"Bag",ord:"Orders",h1:"Your style,<br><em>your identity</em>",cta:"Shop the collection",c:{tee:"T-Shirts",hood:"Hoodies",pants:"Pants",jacket:"Jackets"}}};
-var SV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
-var IC={home:SV+'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',exp:SV+'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',ord:SV+'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',bag:SV+'<path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 01-8 0"/></svg>',
- tee:'<svg viewBox="0 0 24 24"><path d="M8 3L3 6l2 5 3-1v11h8V10l3 1 2-5-5-3a4 4 0 01-8 0z"/></svg>',
- hood:'<svg viewBox="0 0 24 24"><path d="M9 3c0 2 1 3 3 3s3-1 3-3l5 3 1 6-3 1v9H6v-9l-3-1 1-6z"/><path d="M12 6v5"/></svg>',
- pants:'<svg viewBox="0 0 24 24"><path d="M7 3h10l1 18h-4l-2-11-2 11H6z"/></svg>',
- jacket:'<svg viewBox="0 0 24 24"><path d="M8 3L3 6v14h5V9m8-6l5 3v14h-5V9"/><path d="M8 3c1 2 2 3 4 3s3-1 4-3v18h-8z"/><path d="M12 6v15"/></svg>'};
-function tab(id,ic,fn){var a=document.createElement("a");a.id=id;a.href="#";a.innerHTML=ic+"<span></span>";a.onclick=function(e){e.preventDefault();fn()};return a}
-var home=tab("appHome",IC.home,function(){scrollTo({top:0,behavior:"smooth"})});
-var exp=tab("appExp",IC.exp,function(){var s=$("shop");if(s)s.scrollIntoView({behavior:"smooth"})});
-var ord=tab("appOrd",IC.ord,function(){var t=document.querySelector('[data-vx="track"]');(t||$("nBag")).click()});
-dock.insertBefore(exp,dock.firstChild);dock.insertBefore(home,dock.firstChild);dock.appendChild(ord);
-/* هيدر */
+var TXT={ar:{home:"الرئيسية",nBag:"السلة",vxFavBtn:"المفضلة"},en:{home:"Home",nBag:"Bag",vxFavBtn:"Favorites"}};
+var dock=document.querySelector(".dock");if(!dock)return;
+var home=document.createElement("a");home.id="appHome";home.href="#top";
+home.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span></span>';
+home.onclick=function(e){e.preventDefault();scrollTo({top:0,behavior:"smooth"})};
+dock.insertBefore(home,dock.firstChild);
 var top=document.createElement("header");top.id="appTop";
-top.innerHTML='<span class="wm">VESTRA</span><div><button id="appL" aria-label="Language"></button><button id="appS" aria-label="Search">'+IC.exp+'</button><button id="appB" aria-label="Cart">'+IC.bag+'<i id="appBn"></i></button></div>';
+top.innerHTML='<span class="wm">VESTRA</span><div><button id="appS" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button><button id="appL" aria-label="Language"></button></div>';
 document.body.insertBefore(top,document.body.firstChild);
 $("appS").onclick=function(){var b=$("nSearch");if(b)b.click()};
 $("appL").onclick=function(){var b=$("lang");if(b)b.click()};
-$("appB").onclick=function(){var b=$("nBag");if(b)b.click()};
-/* بانر + أقسام */
-var hero=document.createElement("section");hero.id="appHero";
-hero.innerHTML='<h2></h2><a href="#shop"><span></span><b class="ar">→</b></a>';
-hero.querySelector("a").onclick=function(e){e.preventDefault();var s=$("shop");if(s)s.scrollIntoView({behavior:"smooth"})};
-var cats=document.createElement("nav");cats.id="appCats";
-["tee","hood","pants","jacket"].forEach(function(c){var b=document.createElement("button");b.dataset.c=c;b.innerHTML=IC[c]+"<span></span>";
- b.onclick=function(){var chip=document.querySelector('#chips [data-c="'+c+'"]');if(chip)chip.click();var s=$("shop");if(s)s.scrollIntoView({behavior:"smooth"})};cats.appendChild(b)});
-main.insertBefore(cats,main.firstChild);main.insertBefore(hero,main.firstChild);
 function set(el,t){if(el&&el.textContent!==t)el.textContent=t}
-function run(){var l=R.lang=="ar"?"ar":"en",T=TXT[l];
- set(home.querySelector("span"),T.home);set(exp.querySelector("span"),T.exp);set(ord.querySelector("span"),T.ord);
- [["nBag",T.bag],["vxFavBtn",T.saved]].forEach(function(p){var b=$(p[0]);if(b&&b.getAttribute("data-lbl")!==p[1])b.setAttribute("data-lbl",p[1])});
- var h=hero.querySelector("h2");if(h.getAttribute("data-l")!==l){h.setAttribute("data-l",l);h.innerHTML=T.h1}
- set(hero.querySelector("a span"),T.cta);
- cats.querySelectorAll("button").forEach(function(b){set(b.querySelector("span"),T.c[b.dataset.c])});
- var lt=$("lt");set($("appL"),lt?lt.textContent:"EN");
- var n=$("cnt"),bn=$("appBn"),v=n?n.textContent.trim():"0";set(bn,v);bn.classList.toggle("on",v!=="0"&&v!=="");if(n)n.classList.toggle("z",v==="0"||v==="")}
+function run(){var l=R.lang=="ar"?"ar":"en";
+ set(home.querySelector("span"),TXT[l].home);
+ ["nBag","vxFavBtn"].forEach(function(id){var b=$(id);if(b&&b.getAttribute("data-lbl")!==TXT[l][id])b.setAttribute("data-lbl",TXT[l][id])});
+ var lt=$("lt");set($("appL"),lt?lt.textContent:"EN")}
 run();
 new MutationObserver(run).observe(dock,{childList:true});
 new MutationObserver(run).observe(R,{attributes:true,attributeFilter:["lang"]});
-[$("lt"),$("cnt")].forEach(function(x){if(x)new MutationObserver(run).observe(x,{childList:true,characterData:true,subtree:true})});
+var lt0=$("lt");if(lt0)new MutationObserver(run).observe(lt0,{childList:true,characterData:true,subtree:true});
 addEventListener("load",run);
-var t=0;
-function tick(){t=0;top.classList.toggle("sc",scrollY>150);
- var sh=$("shop"),inShop=sh&&sh.getBoundingClientRect().top<innerHeight*.45;
- home.classList.toggle("cur",!inShop);exp.classList.toggle("cur",!!inShop)}
+var shopTab=document.querySelector('.dock [data-s="shop"]'),t=0;
+function tick(){t=0;top.classList.toggle("sc",scrollY>4);
+ var sh=$("shop"),inShop=sh&&sh.getBoundingClientRect().top<innerHeight*.5;
+ home.classList.toggle("cur",!inShop);if(shopTab)shopTab.classList.toggle("cur",!!inShop)}
 addEventListener("scroll",function(){if(!t)t=requestAnimationFrame(tick)},{passive:true});
 tick();
 })()</script>
