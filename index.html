@@ -1315,34 +1315,59 @@ html[lang=en] #mo.vs-success .rcv .vs-dt{letter-spacing:-.025em}
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VESTRA.CCP"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style id="vs-appmode-css">
-/* ===== وضع الأبلكيشن (PWA مثبّت): شريط سفلي + كروت بشكل تطبيق + بدون Hero ===== */
+/* ===== وضع الأبلكيشن (مثبّت): هيدر علوي + تابات سفلية + كروت تطبيق + بدون Hero/فوتر ===== */
 @keyframes vsRise{from{transform:translateY(110%)}}
-html.is-app #hero,html.is-app .marq{display:none!important}
-html.is-app{scroll-padding-top:12px}
-html.is-app main{padding-top:calc(env(safe-area-inset-top,0px) + 6px)}
-html.is-app #collections{padding-top:22px!important}
-html.is-app .sec{padding-top:clamp(36px,8vw,64px);padding-bottom:clamp(36px,8vw,64px)}
-html.is-app .big{font-size:clamp(28px,8vw,44px)!important;line-height:1.15}
-html.is-app body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+@keyframes vsSplash{to{opacity:0;visibility:hidden}}
+#appTop{display:none}
+html.is-app::before{content:"VESTRA";position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;background:#fff;color:#080808;font:800 34px Syne,sans-serif;letter-spacing:.2em;direction:ltr;pointer-events:none;animation:vsSplash .5s .9s ease forwards}
+html.is-app{--bg:#f3f3f5;scroll-padding-top:68px;overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html.is-app body{-webkit-user-select:none;user-select:none;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+html.is-app input,html.is-app textarea{-webkit-user-select:text;user-select:text}
+html.is-app button,html.is-app a{touch-action:manipulation}
+html.is-app #hero,html.is-app .marq,html.is-app #manifesto,html.is-app #signature,html.is-app footer.dark{display:none!important}
+html.is-app main{padding-top:60px}
+html.is-app #collections{padding-top:14px!important}
+html.is-app .sec{padding-top:26px;padding-bottom:26px}
+html.is-app .big{font-size:clamp(24px,7vw,34px)!important;line-height:1.2;letter-spacing:-.02em}
 
-/* الشريط السفلي */
-html.is-app .dock{top:auto;bottom:0;left:0;right:0;translate:none;width:100%;max-width:none;border-radius:24px 24px 0 0;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));justify-content:space-around;gap:0;box-shadow:0 -10px 30px #0004;animation:vsRise .6s var(--ease) both}
-html.is-app .dock .logo{display:none}
-html.is-app .dock a,html.is-app .dock button{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:3px;padding:7px 2px;border-radius:16px;font-size:10.5px;line-height:1.2;font-weight:600;opacity:.55;-webkit-tap-highlight-color:transparent}
+/* هيدر علوي */
+html.is-app #appTop{display:flex;position:fixed;top:0;left:0;right:0;z-index:49;align-items:center;justify-content:space-between;height:calc(52px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 16px 0;background:#ffffffe8;-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);transition:box-shadow .3s}
+html.is-app #appTop.sc{box-shadow:0 1px 0 #0000001a}
+#appTop .wm{font-size:19px;color:#080808}
+#appTop div{display:flex;gap:8px}
+#appTop button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#f0f0f2;font:800 12px Syne,sans-serif;color:#080808}
+#appTop button:active{transform:scale(.9)}
+#appTop svg{width:20px;height:20px}
+
+/* تابات سفلية */
+html.is-app .dock{top:auto;bottom:0;left:0;right:0;translate:none;width:100%;max-width:none;border-radius:0;background:#ffffffee;color:#111;-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);box-shadow:0 -1px 0 #0000001a;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-around;gap:0;animation:vsRise .5s var(--ease) both}
+html.is-app .dock .logo,html.is-app #nSearch,html.is-app #lang{display:none!important}
+html.is-app .dock a,html.is-app .dock button{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:3px;padding:6px 2px;border-radius:12px;font-size:10.5px;line-height:1.2;font-weight:700;color:#111;opacity:.42!important;background:none!important}
+html.is-app .dock .cur{opacity:1!important}
+html.is-app .dock .cur::before{content:"";position:absolute;top:-6px;width:24px;height:3px;border-radius:0 0 3px 3px;background:#080808}
 html.is-app .dock a span,html.is-app .dock button span{display:block!important}
 html.is-app .dock button[data-lbl]::after{content:attr(data-lbl)}
-html.is-app .dock svg{width:23px;height:23px}
-html.is-app .dock a:active,html.is-app .dock button:active{transform:scale(.92)}
-html.is-app .dock .on,html.is-app .dock #nBag{opacity:1}
-html.is-app .dock .on{background:#ffffff24}
-html.is-app .dock i{top:1px;inset-inline-end:calc(50% - 21px)}
+html.is-app .dock svg{width:24px;height:24px}
+html.is-app .dock a:active,html.is-app .dock button:active{transform:scale(.9)}
+html.is-app .dock i{top:0;inset-inline-end:calc(50% - 22px);background:#080808;color:#fff}
 
-/* العناصر العايمة ترتفع فوق الشريط */
+/* العناصر العايمة فوق الشريط */
 html.is-app .xfab,html.is-app #yf{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 html.is-app .vx-wa{bottom:calc(142px + env(safe-area-inset-bottom,0px))}
 html.is-app .toast,html.is-app #ss-share{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 
-/* كروت المنتجات بشكل تطبيق */
+/* المجموعات: كاروسيل أفقي */
+html.is-app .cols{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px!important;max-width:none!important;margin:16px calc(-1*clamp(18px,5vw,56px)) 0!important;padding:0 clamp(18px,5vw,56px) 6px;scrollbar-width:none}
+html.is-app .cols::-webkit-scrollbar{display:none}
+html.is-app .col{flex:0 0 74%;min-height:230px!important;scroll-snap-align:center;margin-top:0!important;border-radius:22px;overflow:hidden}
+
+/* البحث والفلاتر */
+html.is-app #q,html.is-app #sort{border-radius:14px!important;font-size:16px}
+html.is-app #chips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*clamp(18px,5vw,56px));padding-inline:clamp(18px,5vw,56px)}
+html.is-app #chips::-webkit-scrollbar{display:none}
+html.is-app #chips>*{flex:none}
+
+/* كروت المنتجات */
 html.is-app #grid,html.is-app .grid{gap:12px!important;max-width:560px}
 html.is-app .grid .card{background:#fff;border-radius:22px;padding:8px 8px 12px;box-shadow:0 8px 24px -12px #0004,0 0 0 1px #0000000d}
 html.is-app .card.rv:nth-child(n){--x:0px;--r:0deg}
@@ -4242,15 +4267,33 @@ d.onclick=function(e){if(e.target===d)d.close()};
 </script>
 <style>.vx-wa,#xu{display:none!important}</style>
 <script id="vs-appmode-js">(function(){
-if(!document.documentElement.classList.contains("is-app"))return;
-var TXT={ar:{nSearch:"بحث",nBag:"السلة",vxFavBtn:"المفضلة",lang:"اللغة"},en:{nSearch:"Search",nBag:"Bag",vxFavBtn:"Favorites",lang:"Language"}};
-function run(){var l=document.documentElement.lang=="ar"?"ar":"en";
- ["nSearch","nBag","vxFavBtn"].forEach(function(id){var b=document.getElementById(id);if(b)b.setAttribute("data-lbl",TXT[l][id])})}
+var R=document.documentElement;if(!R.classList.contains("is-app"))return;
+var $=function(i){return document.getElementById(i)};
+var TXT={ar:{home:"الرئيسية",nBag:"السلة",vxFavBtn:"المفضلة"},en:{home:"Home",nBag:"Bag",vxFavBtn:"Favorites"}};
+var dock=document.querySelector(".dock");if(!dock)return;
+var home=document.createElement("a");home.id="appHome";home.href="#top";
+home.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span></span>';
+home.onclick=function(e){e.preventDefault();scrollTo({top:0,behavior:"smooth"})};
+dock.insertBefore(home,dock.firstChild);
+var top=document.createElement("header");top.id="appTop";
+top.innerHTML='<span class="wm">VESTRA</span><div><button id="appS" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button><button id="appL" aria-label="Language"></button></div>';
+document.body.insertBefore(top,document.body.firstChild);
+$("appS").onclick=function(){var b=$("nSearch");if(b)b.click()};
+$("appL").onclick=function(){var b=$("lang");if(b)b.click()};
+function run(){var l=R.lang=="ar"?"ar":"en";
+ home.querySelector("span").textContent=TXT[l].home;
+ ["nBag","vxFavBtn"].forEach(function(id){var b=$(id);if(b)b.setAttribute("data-lbl",TXT[l][id])});
+ var lt=$("lt");$("appL").textContent=lt?lt.textContent:"EN"}
 run();
-var dock=document.querySelector(".dock");
-if(dock)new MutationObserver(run).observe(dock,{childList:true});
-new MutationObserver(run).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+new MutationObserver(run).observe(dock,{childList:true,subtree:true,characterData:true});
+new MutationObserver(run).observe(R,{attributes:true,attributeFilter:["lang"]});
 addEventListener("load",run);
+var shopTab=document.querySelector('.dock [data-s="shop"]'),t=0;
+function tick(){t=0;top.classList.toggle("sc",scrollY>4);
+ var sh=$("shop"),inShop=sh&&sh.getBoundingClientRect().top<innerHeight*.5;
+ home.classList.toggle("cur",!inShop);if(shopTab)shopTab.classList.toggle("cur",!!inShop)}
+addEventListener("scroll",function(){if(!t)t=requestAnimationFrame(tick)},{passive:true});
+tick();
 })()</script>
 </body>
 </html>
