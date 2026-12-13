@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function(){var d=document.documentElement;d.classList.add("boot");try{var l=localStorage.getItem("vestra-lang-v2")||"en";d.lang=l;d.dir=l=="ar"?"rtl":"ltr"}catch(e){d.lang="en";d.dir="ltr"}setTimeout(function(){d.classList.remove("boot")},3000)})()</script>
-<script id="vs-appmode">(function(){try{var d=document.documentElement,s=location.search;if(/[?&]app=0\b/.test(s))sessionStorage.removeItem("vs-app");if(/[?&]app=1\b/.test(s))sessionStorage.setItem("vs-app","1");var mm=function(m){return matchMedia("(display-mode: "+m+")").matches};var a=sessionStorage.getItem("vs-app")=="1"||mm("standalone")||mm("fullscreen")||mm("minimal-ui")||navigator.standalone===true||!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());if(a)d.classList.add("is-app")}catch(e){}})()</script>
+<script id="vs-appmode">(function(){try{var d=document.documentElement,s=location.search;if(/[?&]app=0\b/.test(s))sessionStorage.removeItem("vs-app");if(/[?&]app=1\b/.test(s))sessionStorage.setItem("vs-app","1");var mm=function(m){return matchMedia("(display-mode: "+m+")").matches};var a=sessionStorage.getItem("vs-app")=="1"||mm("standalone")||mm("fullscreen")||mm("minimal-ui")||navigator.standalone===true||!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());if(a){d.classList.add("is-app");setTimeout(function(){d.classList.add("app-ready")},700);setTimeout(function(){d.classList.add("app-ready")},2500)}}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://api.jsonbin.io" crossorigin>
 <link rel="dns-prefetch" href="https://api.jsonbin.io">
@@ -1319,7 +1319,8 @@ html[lang=en] #mo.vs-success .rcv .vs-dt{letter-spacing:-.025em}
 @keyframes vsRise{from{transform:translateY(110%)}}
 @keyframes vsSplash{to{opacity:0;visibility:hidden}}
 #appTop{display:none}
-html.is-app::before{content:"VESTRA";position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;background:#fff;color:#080808;font:800 34px Syne,sans-serif;letter-spacing:.2em;direction:ltr;pointer-events:none;animation:vsSplash .5s .9s ease forwards}
+html.is-app::before{content:"VESTRA";position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;background:#fff;color:#080808;font:800 34px Syne,sans-serif;letter-spacing:.2em;direction:ltr;pointer-events:none;transition:opacity .35s,visibility 0s .35s}
+html.is-app.app-ready::before{opacity:0;visibility:hidden}
 html.is-app{--bg:#f3f3f5;scroll-padding-top:68px;overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html.is-app body{-webkit-user-select:none;user-select:none;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 html.is-app input,html.is-app textarea{-webkit-user-select:text;user-select:text}
