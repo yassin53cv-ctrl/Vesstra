@@ -2335,7 +2335,7 @@ const wpOpen=()=>{if(wpEl)return;wpState="ask";const el=document.createElement("
  el.innerHTML=`<div class="wp-box" role="dialog" aria-modal="true" aria-label="Vestra Wallet" tabindex="-1"><div class="wp-ask"><div class="wp-h">Vestra Wallet</div>
 <div class="wp-card" dir="ltr"><div class="wp-row"><i class="wp-chip"></i><svg class="vs-visa" viewBox="0 0 74 24" width="62" height="20" role="img" aria-label="VISA" style="display:block;color:#fff"><text x="37" y="20" text-anchor="middle" fill="currentColor" font-family="'Arial Black','Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="900" font-style="italic" letter-spacing="-.5">VISA</text></svg></div><div><small>BALANCE</small><strong class="wp-bal"></strong></div><div class="wp-row"><span class="wp-code"></span><svg viewBox="0 0 44 28" width="44" height="28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#eb001b"/><circle cx="30" cy="14" r="14" fill="#f79e1b"/><path d="M22 2.5a14 14 0 010 23 14 14 0 010-23z" fill="#ff5f00"/></svg></div></div>
 <div class="wp-tt"><span>${tr("إجمالي الطلب","Order total")}</span><b class="wp-sum" dir="ltr"></b></div><p class="wp-q" role="status"></p><button type="button" class="wp-yes"></button><button type="button" class="wp-no">${tr("لا، إلغاء","No, cancel")}</button></div>
-<div class="wp-done" aria-live="assertive"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="wp-pulse" cx="60" cy="60" r="50"/><circle class="wp-ring" cx="60" cy="60" r="52" pathLength="100"/><circle class="wp-disc" cx="60" cy="60" r="50"/><path class="wp-tick" d="M39 61.5L53.5 76 82 45.5" pathLength="100"/></svg><h4 dir="ltr"></h4><p dir="ltr"></p></div></div>`;
+<div class="wp-done" aria-live="assertive"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="wpGlow"><stop offset="0.55" stop-color="#2f8cff" stop-opacity=".28"/><stop offset="1" stop-color="#2f8cff" stop-opacity="0"/></radialGradient><linearGradient id="wpGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa9ff"/><stop offset="1" stop-color="#0a64f0"/></linearGradient></defs><circle class="wp-glow" cx="60" cy="60" r="62"/><circle class="wp-pulse" cx="60" cy="60" r="46"/><circle class="wp-pulse b" cx="60" cy="60" r="46"/><circle class="wp-dot" cx="60" cy="60" r="3.4" style="--a:12deg"/><circle class="wp-dot" cx="60" cy="60" r="2.4" style="--a:57deg"/><circle class="wp-dot" cx="60" cy="60" r="3.4" style="--a:102deg"/><circle class="wp-dot" cx="60" cy="60" r="2.4" style="--a:147deg"/><circle class="wp-dot" cx="60" cy="60" r="3.4" style="--a:192deg"/><circle class="wp-dot" cx="60" cy="60" r="2.4" style="--a:237deg"/><circle class="wp-dot" cx="60" cy="60" r="3.4" style="--a:282deg"/><circle class="wp-dot" cx="60" cy="60" r="2.4" style="--a:327deg"/><g class="wp-disc"><circle cx="60" cy="60" r="46" fill="url(#wpGrad)"/><ellipse cx="60" cy="36" rx="30" ry="16" fill="#fff" opacity=".16"/><circle cx="60" cy="60" r="45" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/></g><path class="wp-tick" d="M40 61.5L54 75.5 81 46" pathLength="100"/></svg><h4 dir="ltr"></h4><p dir="ltr"></p></div></div>`;
  el.onclick=e=>{if(wpBusy())return;if(e.target===el||e.target.closest(".wp-no"))return wpClose();const y=e.target.closest(".wp-yes");if(!y||y.disabled)return;const act=y.dataset.act;
   if(act=="retry"){wLoad();return}if(act=="top"){wpClose();const a=document.createElement("a");a.href="#wallet";a.setAttribute("data-wl-open","");document.body.appendChild(a);a.click();a.remove();return}
   wpState="busy";y.disabled=true;el.querySelector(".wp-no").disabled=true;y.innerHTML=`<i class="wp-spin"></i>${tr("جاري الدفع…","Processing…")}`;
@@ -4410,18 +4410,24 @@ try{renderCart()}catch(e){}
 .wp-box.ok .wp-done{display:block}
 .wp-done svg{width:150px;height:150px;overflow:visible}
 .wp-ring,.wp-tick{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100}
-.wp-ring{display:none}
-.wp-disc{fill:#0a84ff;transform:scale(0);transform-origin:60px 60px;animation:wpPop .5s .05s cubic-bezier(.34,1.56,.64,1) forwards;filter:drop-shadow(0 10px 22px rgba(10,132,255,.38))}
-.wp-tick{stroke:#fff;stroke-width:9;animation:wpDraw .42s .38s cubic-bezier(.65,0,.35,1) forwards}
-.wp-pulse{fill:none;stroke:#0a84ff;stroke-width:2;opacity:0;transform-origin:60px 60px;animation:wpPulse .9s .7s ease-out}
+.wp-done svg{contain:layout}
+.wp-glow{fill:url(#wpGlow);opacity:0;transform:scale(.6);transform-origin:60px 60px;animation:wpGlow .7s .05s cubic-bezier(.2,.8,.3,1) forwards}
+.wp-disc{transform:scale(0);transform-origin:60px 60px;animation:wpPop .55s .05s cubic-bezier(.34,1.56,.64,1) forwards}
+.wp-tick{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;animation:wpDraw .45s .4s cubic-bezier(.65,0,.35,1) forwards}
+.wp-pulse{fill:none;stroke:#2f8cff;stroke-width:2.5;opacity:0;transform-origin:60px 60px;animation:wpPulse .9s .35s ease-out}
+.wp-pulse.b{animation-delay:.6s}
+.wp-dot{fill:#2f8cff;opacity:0;transform-origin:60px 60px;animation:wpDot .75s .42s cubic-bezier(.2,.8,.3,1) forwards}
+.wp-dot:nth-of-type(even){fill:#9cc9ff}
 .wp-done h4{margin:18px 0 6px;font-size:22px;animation:wpUp .5s .7s both}
 .wp-done p{margin:0;color:#666;animation:wpUp .5s .85s both}
 @keyframes wpCard{from{opacity:0;transform:translateY(24px) rotateX(25deg)}}
 @keyframes wpSpin{to{transform:rotate(1turn)}}
 @keyframes wpDraw{to{stroke-dashoffset:0}}
 @keyframes wpPop{to{transform:scale(1)}}
-@keyframes wpPulse{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.4)}}
+@keyframes wpPulse{0%{opacity:.55;transform:scale(.9)}100%{opacity:0;transform:scale(1.45)}}
 @keyframes wpUp{from{opacity:0;transform:translateY(10px)}}
+@keyframes wpGlow{to{opacity:1;transform:scale(1)}}
+@keyframes wpDot{0%{opacity:1;transform:rotate(var(--a)) translateY(-50px) scale(.5)}100%{opacity:0;transform:rotate(var(--a)) translateY(-74px) scale(1)}}
 @media(prefers-reduced-motion:reduce){.wp *{animation-duration:.01s!important;animation-delay:0s!important}.wp-box{transition:none}}
 </style>
 <style id="vs-wallet-css">
