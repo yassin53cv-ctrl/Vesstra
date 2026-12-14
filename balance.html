@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>VESTRA — Balance</title>
+<title>VESTRA — Wallet</title>
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,8 @@
 *,*::before,*::after{box-sizing:border-box;margin:0}
 html{height:100%}
 body{min-height:100%;background:var(--bg);color:var(--ink);font:600 16px/1.6 'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
 a{color:inherit;text-decoration:none}
 header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px}
 .brand{font-weight:800;letter-spacing:.28em;font-size:15px}
@@ -25,25 +26,42 @@ main{flex:1;display:grid;place-items:center;padding:12px 18px 48px}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 h1{font-size:22px;font-weight:800;letter-spacing:-.01em}
 .sub{color:var(--g2);font-size:14px;margin-top:4px}
-.lbl{display:block;margin-top:28px;font-size:11px;letter-spacing:.22em;color:var(--g2);font-weight:700}
+.dep{margin:20px 0 0;background:#eaf7ef;border:1px solid #bfe5cd;color:#14623a;border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center;text-align:left;animation:rise .6s var(--ease) both}
+.dep[hidden]{display:none}
+.dep i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-style:normal}
+.dep i svg{width:18px;height:18px}
+.dep span{flex:1;font-size:14px;line-height:1.5}
+.dep b{display:block;font-size:15px}
+.dep button{font-size:12px;font-weight:700;text-decoration:underline;color:inherit;padding:4px}
+.lbl{display:block;margin-top:26px;font-size:11px;letter-spacing:.22em;color:var(--g2);font-weight:700}
 .code{margin:10px auto 0;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:#fff;border-radius:18px;padding:18px 14px}
 .code b{font-size:clamp(22px,7vw,30px);letter-spacing:.14em;font-weight:800;direction:ltr;user-select:all;word-break:break-all}
 .copy{flex:none;width:36px;height:36px;border-radius:12px;background:#ffffff1f;display:grid;place-items:center;transition:background .25s}
 .copy:hover{background:#ffffff33}
 .copy svg{width:17px;height:17px}
-.bal{margin-top:20px;display:flex;justify-content:space-between;align-items:baseline;border:1px solid var(--g1);border-radius:16px;padding:14px 18px;background:var(--bg)}
+.bal{margin-top:18px;display:flex;justify-content:space-between;align-items:baseline;border:1px solid var(--g1);border-radius:16px;padding:14px 18px;background:var(--bg)}
 .bal small{font-size:12px;letter-spacing:.12em;color:var(--g2);font-weight:700}
 .bal strong{font-size:22px;font-weight:800;direction:ltr}
-.send{margin-top:22px;width:100%;padding:16px;border-radius:16px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;letter-spacing:.04em;transition:transform .25s var(--ease),opacity .25s}
+form{margin-top:22px;text-align:left}
+.f{display:block;margin-top:12px}
+.f span{display:block;font-size:11px;letter-spacing:.16em;color:var(--g2);font-weight:700;margin-bottom:6px}
+.f input{width:100%;padding:14px 16px;border-radius:14px;border:1.5px solid var(--g1);background:#fff;font-weight:600;font-size:15px;transition:border-color .2s,box-shadow .2s}
+.f input:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 4px #0000000f}
+.f input:disabled{background:var(--bg);color:var(--g2)}
+.f input.bad{border-color:var(--er)}
+.amt{position:relative}
+.amt input{padding-right:62px}
+.amt em{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:var(--g2);font-weight:700;pointer-events:none}
+.send{margin-top:20px;width:100%;padding:16px;border-radius:16px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;letter-spacing:.04em;transition:transform .25s var(--ease),opacity .25s}
 .send:hover:not(:disabled){transform:translateY(-2px)}
 .send:active:not(:disabled){transform:scale(.98)}
 .send:disabled{opacity:.45;cursor:default}
-.msg{margin-top:16px;min-height:24px;font-size:14px;line-height:1.6}
+.msg{margin-top:14px;min-height:24px;font-size:14px;line-height:1.6;text-align:center}
 .msg.ok{color:var(--ok)}
 .msg.er{color:var(--er)}
 .msg.wt{color:var(--g2)}
 .msg svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
-.note{margin-top:6px;font-size:12px;color:var(--g2);font-weight:500}
+.note{margin-top:6px;font-size:12px;color:var(--g2);font-weight:500;text-align:center}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -54,8 +72,14 @@ h1{font-size:22px;font-weight:800;letter-spacing:-.01em}
 </header>
 <main>
   <section class="card" aria-labelledby="t">
-    <h1 id="t">Your Balance</h1>
-    <p class="sub">Send us your code to top up your account.</p>
+    <h1 id="t">Vestra Wallet</h1>
+    <p class="sub">Choose an amount, send us your code, and we’ll top up your account.</p>
+
+    <div class="dep" id="dep" role="status" hidden>
+      <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>
+      <span><b>Deposit successful</b><span id="depTxt"></span></span>
+      <button type="button" id="depX">Dismiss</button>
+    </div>
 
     <span class="lbl">YOUR CODE</span>
     <div class="code">
@@ -65,7 +89,12 @@ h1{font-size:22px;font-weight:800;letter-spacing:-.01em}
 
     <div class="bal"><small>BALANCE</small><strong id="bal">—</strong></div>
 
-    <button class="send" id="send" type="button">Send Code</button>
+    <form id="form" novalidate>
+      <label class="f"><span>YOUR NAME</span><input id="name" name="name" type="text" autocomplete="name" maxlength="60" placeholder="Full name" required></label>
+      <label class="f"><span>PHONE NUMBER</span><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="01xxxxxxxxx" dir="ltr" required></label>
+      <label class="f"><span>AMOUNT TO ADD</span><div class="amt"><input id="amount" name="amount" type="number" inputmode="decimal" min="1" max="100000" step="any" placeholder="500" dir="ltr" required><em>EGP</em></div></label>
+      <button class="send" id="send" type="submit">Send Code</button>
+    </form>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
     <p class="note">Keep this code — it identifies your account.</p>
   </section>
@@ -77,23 +106,30 @@ h1{font-size:22px;font-weight:800;letter-spacing:-.01em}
 /* same JSONBin store the shop and admin already use */
 var CFG={BIN:"6ae22286ac6210605a59ab23",KEY:"$2a$10$ZP1FOP8MxLnt7Hf82KkOU./6k8KwwdqotzbtR8SsQFpBAnDlZRida"};
 var API="https://api.jsonbin.io/v3/b/"+CFG.BIN;
-var LS_KEY="vestra-wallet-code";
+var K_CODE="vestra-wallet-code",K_SEEN="vestra-wallet-seen",K_PROF="vestra-wallet-profile";
 var $=function(id){return document.getElementById(id)};
-var codeEl=$("code"),balEl=$("bal"),sendBtn=$("send"),msgEl=$("msg"),copyBtn=$("copy");
-var mem=null,code="",busy=false,keyType="access";
+var codeEl=$("code"),balEl=$("bal"),form=$("form"),sendBtn=$("send"),msgEl=$("msg"),copyBtn=$("copy"),
+    nameEl=$("name"),phoneEl=$("phone"),amtEl=$("amount"),depEl=$("dep"),depTxt=$("depTxt");
+var code="",busy=false,keyType="access",pendingDeps=[];
+
+/* ---------- storage helpers ---------- */
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function jget(k,def){try{return JSON.parse(store(k)||"null")||def}catch(e){return def}}
 
 /* ---------- code: generated once, then remembered on this device ---------- */
-function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function genCode(){
   var A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",n=8,out="",buf=new Uint32Array(n);
   (window.crypto||window.msCrypto).getRandomValues(buf);
   for(var i=0;i<n;i++)out+=A[buf[i]%A.length];
   return "VB-"+out.slice(0,4)+"-"+out.slice(4)
 }
-function validCode(c){return /^VB-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(c||"")}
-code=store(LS_KEY);
-if(!validCode(code)){code=genCode();store(LS_KEY,code)}
+code=store(K_CODE);
+if(!/^VB-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code||"")){code=genCode();store(K_CODE,code)}
 codeEl.textContent=code;
+
+var prof=jget(K_PROF,{});
+if(prof.name)nameEl.value=prof.name;
+if(prof.phone)phoneEl.value=prof.phone;
 
 /* ---------- JSONBin I/O ---------- */
 function hdr(extra){
@@ -128,6 +164,15 @@ function mine(d){
   var l=Array.isArray(d.balanceRequests)?d.balanceRequests:[];
   return l.filter(function(r){return r&&r.code===code})
 }
+/* balance = charged top-ups minus non-cancelled orders paid with this wallet */
+function balanceOf(d){
+  var b=0;
+  mine(d).forEach(function(r){if(r.status==="charged")b+=+r.amount||0});
+  (Array.isArray(d.orders)?d.orders:[]).forEach(function(o){
+    if(o&&o.payMethod==="wallet"&&o.walletCode===code&&o.status!=="cancelled")b-=+o.total||0
+  });
+  return Math.round(b*100)/100
+}
 function money(n){return (+n||0).toLocaleString("en-US")+" EGP"}
 function setMsg(t,k){
   msgEl.className="msg "+(k||"");
@@ -135,20 +180,35 @@ function setMsg(t,k){
   if(k==="ok"){msgEl.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>')}
   msgEl.appendChild(document.createTextNode(t))
 }
+function lock(on){
+  nameEl.disabled=phoneEl.disabled=amtEl.disabled=on;
+  sendBtn.disabled=on;
+  sendBtn.textContent=on?"Code Sent":"Send Code"
+}
+function showDeposits(l){
+  var seen=jget(K_SEEN,[]);
+  pendingDeps=l.filter(function(r){return r.status==="charged"&&seen.indexOf(r.id)<0});
+  if(!pendingDeps.length){depEl.hidden=true;return}
+  var sum=pendingDeps.reduce(function(a,r){return a+(+r.amount||0)},0);
+  depTxt.textContent=money(sum)+" has been deposited to your account.";
+  depEl.hidden=false
+}
+$("depX").addEventListener("click",function(){
+  var seen=jget(K_SEEN,[]);
+  pendingDeps.forEach(function(r){seen.push(r.id)});
+  store(K_SEEN,JSON.stringify(seen.slice(-50)));
+  depEl.hidden=true;pendingDeps=[]
+});
 function apply(d){
-  var l=mine(d),bal=0,pend=false;
-  l.forEach(function(r){
-    if(r.status==="charged")bal+=+r.amount||0;
-    else if(r.status==="pending")pend=true
-  });
-  balEl.textContent=money(bal);
+  var l=mine(d),pend=l.some(function(r){return r.status==="pending"});
+  balEl.textContent=money(balanceOf(d));
+  showDeposits(l);
   if(pend){
-    sendBtn.disabled=true;sendBtn.textContent="Code Sent";
+    lock(true);
     setMsg("Code sent. Your account will be charged soon.","ok")
   }else if(!busy){
-    sendBtn.disabled=false;sendBtn.textContent="Send Code";
-    if(msgEl.classList.contains("ok")&&l.some(function(r){return r.status==="charged"}))setMsg("Your account has been charged.","ok");
-    else if(msgEl.classList.contains("ok"))setMsg("","")
+    lock(false);
+    if(msgEl.classList.contains("ok"))setMsg("","")
   }
 }
 function load(quiet){
@@ -158,20 +218,40 @@ function load(quiet){
 }
 
 /* ---------- send ---------- */
-sendBtn.addEventListener("click",function(){
+function cleanPhone(v){
+  v=String(v||"").trim();var plus=v.charAt(0)==="+";
+  v=v.replace(/\D/g,"");
+  return (plus?"+":"")+v
+}
+function bad(el,on){el.classList.toggle("bad",!!on)}
+[nameEl,phoneEl,amtEl].forEach(function(el){el.addEventListener("input",function(){bad(el,false)})});
+
+form.addEventListener("submit",function(e){
+  e.preventDefault();
   if(busy||sendBtn.disabled)return;
+  var name=nameEl.value.replace(/\s+/g," ").trim(),
+      phone=cleanPhone(phoneEl.value),
+      digits=phone.replace(/\D/g,""),
+      amount=Math.round(parseFloat(amtEl.value)*100)/100;
+  var okName=name.length>=2,okPhone=digits.length>=10&&digits.length<=15,okAmt=isFinite(amount)&&amount>=1&&amount<=100000;
+  bad(nameEl,!okName);bad(phoneEl,!okPhone);bad(amtEl,!okAmt);
+  if(!okName)return setMsg("Please enter your name.","er"),nameEl.focus();
+  if(!okPhone)return setMsg("Please enter a valid phone number.","er"),phoneEl.focus();
+  if(!okAmt)return setMsg("Please enter the amount you want to add (1 – 100,000 EGP).","er"),amtEl.focus();
+
   busy=true;sendBtn.disabled=true;sendBtn.textContent="Sending…";setMsg("","");
+  store(K_PROF,JSON.stringify({name:name,phone:phone}));
   readDoc().then(function(d){
     if(mine(d).some(function(r){return r.status==="pending"}))return d; /* already waiting — don't duplicate */
     var list=Array.isArray(d.balanceRequests)?d.balanceRequests:[];
-    list.push({id:"br"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),code:code,at:Date.now(),status:"pending"});
+    list.push({id:"br"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),code:code,name:name,phone:phone,req:amount,at:Date.now(),status:"pending"});
     d.balanceRequests=list;
     d.at=Date.now();
     return writeDoc(d).then(function(){return d})
   }).then(function(d){
-    busy=false;apply(d)
+    busy=false;amtEl.value="";apply(d)
   }).catch(function(){
-    busy=false;sendBtn.disabled=false;sendBtn.textContent="Send Code";
+    busy=false;lock(false);
     setMsg("Couldn't send your code. Please check your connection and try again.","er")
   })
 });
