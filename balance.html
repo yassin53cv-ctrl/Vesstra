@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VESTRA — Balance</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f4f4;--ink:#080808;--g1:#e1e1e1;--g2:#717171;--ok:#1f9d57;--er:#d64545;--ease:cubic-bezier(.16,1,.3,1);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:border-box;margin:0}
+html{height:100%}
+body{min-height:100%;background:var(--bg);color:var(--ink);font:600 16px/1.6 'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px}
+.brand{font-weight:800;letter-spacing:.28em;font-size:15px}
+.back{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--g2);transition:color .25s}
+.back:hover{color:var(--ink)}
+.back svg{width:16px;height:16px}
+main{flex:1;display:grid;place-items:center;padding:12px 18px 48px}
+.card{width:100%;max-width:440px;background:#fff;border:1px solid var(--g1);border-radius:28px;padding:34px 26px 28px;text-align:center;box-shadow:0 24px 60px -28px #0003;animation:rise .8s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+h1{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.sub{color:var(--g2);font-size:14px;margin-top:4px}
+.lbl{display:block;margin-top:28px;font-size:11px;letter-spacing:.22em;color:var(--g2);font-weight:700}
+.code{margin:10px auto 0;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:#fff;border-radius:18px;padding:18px 14px}
+.code b{font-size:clamp(22px,7vw,30px);letter-spacing:.14em;font-weight:800;direction:ltr;user-select:all;word-break:break-all}
+.copy{flex:none;width:36px;height:36px;border-radius:12px;background:#ffffff1f;display:grid;place-items:center;transition:background .25s}
+.copy:hover{background:#ffffff33}
+.copy svg{width:17px;height:17px}
+.bal{margin-top:20px;display:flex;justify-content:space-between;align-items:baseline;border:1px solid var(--g1);border-radius:16px;padding:14px 18px;background:var(--bg)}
+.bal small{font-size:12px;letter-spacing:.12em;color:var(--g2);font-weight:700}
+.bal strong{font-size:22px;font-weight:800;direction:ltr}
+.send{margin-top:22px;width:100%;padding:16px;border-radius:16px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;letter-spacing:.04em;transition:transform .25s var(--ease),opacity .25s}
+.send:hover:not(:disabled){transform:translateY(-2px)}
+.send:active:not(:disabled){transform:scale(.98)}
+.send:disabled{opacity:.45;cursor:default}
+.msg{margin-top:16px;min-height:24px;font-size:14px;line-height:1.6}
+.msg.ok{color:var(--ok)}
+.msg.er{color:var(--er)}
+.msg.wt{color:var(--g2)}
+.msg svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.note{margin-top:6px;font-size:12px;color:var(--g2);font-weight:500}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back to store</a>
+  <span class="brand">VESTRA</span>
+</header>
+<main>
+  <section class="card" aria-labelledby="t">
+    <h1 id="t">Your Balance</h1>
+    <p class="sub">Send us your code to top up your account.</p>
+
+    <span class="lbl">YOUR CODE</span>
+    <div class="code">
+      <b id="code" aria-live="polite">••••••••</b>
+      <button class="copy" id="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button>
+    </div>
+
+    <div class="bal"><small>BALANCE</small><strong id="bal">—</strong></div>
+
+    <button class="send" id="send" type="button">Send Code</button>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    <p class="note">Keep this code — it identifies your account.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+"use strict";
+/* same JSONBin store the shop and admin already use */
+var CFG={BIN:"6ae22286ac6210605a59ab23",KEY:"$2a$10$ZP1FOP8MxLnt7Hf82KkOU./6k8KwwdqotzbtR8SsQFpBAnDlZRida"};
+var API="https://api.jsonbin.io/v3/b/"+CFG.BIN;
+var LS_KEY="vestra-wallet-code";
+var $=function(id){return document.getElementById(id)};
+var codeEl=$("code"),balEl=$("bal"),sendBtn=$("send"),msgEl=$("msg"),copyBtn=$("copy");
+var mem=null,code="",busy=false,keyType="access";
+
+/* ---------- code: generated once, then remembered on this device ---------- */
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function genCode(){
+  var A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",n=8,out="",buf=new Uint32Array(n);
+  (window.crypto||window.msCrypto).getRandomValues(buf);
+  for(var i=0;i<n;i++)out+=A[buf[i]%A.length];
+  return "VB-"+out.slice(0,4)+"-"+out.slice(4)
+}
+function validCode(c){return /^VB-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(c||"")}
+code=store(LS_KEY);
+if(!validCode(code)){code=genCode();store(LS_KEY,code)}
+codeEl.textContent=code;
+
+/* ---------- JSONBin I/O ---------- */
+function hdr(extra){
+  var h={"Content-Type":"application/json"};
+  h[keyType==="master"?"X-Master-Key":"X-Access-Key"]=CFG.KEY;
+  for(var k in extra)h[k]=extra[k];
+  return h
+}
+function call(url,opt){
+  return fetch(url,opt()).then(function(r){
+    if((r.status===401||r.status===403)&&keyType==="access"){keyType="master";return fetch(url,opt())}
+    return r
+  })
+}
+function readDoc(){
+  return call(API+"/latest",function(){return{headers:hdr({"X-Bin-Meta":"false"}),cache:"no-store"}}).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json()
+  }).then(function(d){
+    if(!d||typeof d!=="object"||Array.isArray(d))throw new Error("Unexpected data");
+    return d
+  })
+}
+function writeDoc(d){
+  return call(API,function(){return{method:"PUT",headers:hdr(),body:JSON.stringify(d)}}).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status)
+  })
+}
+
+/* ---------- state ---------- */
+function mine(d){
+  var l=Array.isArray(d.balanceRequests)?d.balanceRequests:[];
+  return l.filter(function(r){return r&&r.code===code})
+}
+function money(n){return (+n||0).toLocaleString("en-US")+" EGP"}
+function setMsg(t,k){
+  msgEl.className="msg "+(k||"");
+  msgEl.innerHTML="";
+  if(k==="ok"){msgEl.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>')}
+  msgEl.appendChild(document.createTextNode(t))
+}
+function apply(d){
+  var l=mine(d),bal=0,pend=false;
+  l.forEach(function(r){
+    if(r.status==="charged")bal+=+r.amount||0;
+    else if(r.status==="pending")pend=true
+  });
+  balEl.textContent=money(bal);
+  if(pend){
+    sendBtn.disabled=true;sendBtn.textContent="Code Sent";
+    setMsg("Code sent. Your account will be charged soon.","ok")
+  }else if(!busy){
+    sendBtn.disabled=false;sendBtn.textContent="Send Code";
+    if(msgEl.classList.contains("ok")&&l.some(function(r){return r.status==="charged"}))setMsg("Your account has been charged.","ok");
+    else if(msgEl.classList.contains("ok"))setMsg("","")
+  }
+}
+function load(quiet){
+  return readDoc().then(apply).catch(function(){
+    if(!quiet)balEl.textContent="—"
+  })
+}
+
+/* ---------- send ---------- */
+sendBtn.addEventListener("click",function(){
+  if(busy||sendBtn.disabled)return;
+  busy=true;sendBtn.disabled=true;sendBtn.textContent="Sending…";setMsg("","");
+  readDoc().then(function(d){
+    if(mine(d).some(function(r){return r.status==="pending"}))return d; /* already waiting — don't duplicate */
+    var list=Array.isArray(d.balanceRequests)?d.balanceRequests:[];
+    list.push({id:"br"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),code:code,at:Date.now(),status:"pending"});
+    d.balanceRequests=list;
+    d.at=Date.now();
+    return writeDoc(d).then(function(){return d})
+  }).then(function(d){
+    busy=false;apply(d)
+  }).catch(function(){
+    busy=false;sendBtn.disabled=false;sendBtn.textContent="Send Code";
+    setMsg("Couldn't send your code. Please check your connection and try again.","er")
+  })
+});
+
+/* ---------- copy ---------- */
+copyBtn.addEventListener("click",function(){
+  var done=function(){copyBtn.setAttribute("aria-label","Copied");setTimeout(function(){copyBtn.setAttribute("aria-label","Copy code")},1600);setMsg("Code copied.","wt")};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(done,function(){})}
+  else{var t=document.createElement("textarea");t.value=code;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();try{document.execCommand("copy");done()}catch(e){}document.body.removeChild(t)}
+});
+
+/* ---------- keep balance / status fresh ---------- */
+load();
+setInterval(function(){if(!document.hidden&&!busy)load(true)},30000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&!busy)load(true)});
+})();
+</script>
+</body>
+</html>
