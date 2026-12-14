@@ -1838,7 +1838,7 @@ const CK=[["heroP","نص الهيرو (الفقرة)"],["heroCta","زر الهي
 const T0=window.__T0||JSON.parse(JSON.stringify(T)),clean=s=>String(s).replace(/[<>]/g,"").trim();
 const normCnt=x=>{const o={ar:{},en:{}};if(!x||typeof x!="object")return o;for(const l of["ar","en"]){const c=x[l];if(!c||typeof c!="object")continue;CK.forEach(([k])=>{if(typeof c[k]=="string"&&clean(c[k]))o[l][k]=clean(c[k])});if(Array.isArray(c.col)){o[l].col=[];for(let i=0;i<5;i++){const e=c.col[i];o[l].col[i]=Array.isArray(e)?[typeof e[0]=="string"?clean(e[0]):"",typeof e[1]=="string"?clean(e[1]):""]:["",""]}}}return o};
 /* ---- Vestra Wallet: balance = charged top-ups (balanceRequests) minus non-cancelled wallet orders ---- */
-function vwBal(d,code){let b=0;(Array.isArray(d.balanceRequests)?d.balanceRequests:[]).forEach(r=>{if(r&&r.code===code&&r.status==="charged")b+=+r.amount||0});(Array.isArray(d.orders)?d.orders:[]).forEach(o=>{if(o&&o.payMethod==="wallet"&&o.walletCode===code&&o.status!=="cancelled")b-=+o.total||0});return Math.round(b*100)/100}
+function vwBal(d,code){let b=0;(Array.isArray(d.balanceFees)?d.balanceFees:[]).forEach(f=>{if(f&&f.code===code)b-=+f.amount||0});(Array.isArray(d.balanceRequests)?d.balanceRequests:[]).forEach(r=>{if(r&&r.code===code&&r.status==="charged")b+=+r.amount||0});(Array.isArray(d.orders)?d.orders:[]).forEach(o=>{if(o&&o.payMethod==="wallet"&&o.walletCode===code&&o.status!=="cancelled")b-=+o.total||0});return Math.round(b*100)/100}
 /* ---- payment methods config (stored in the existing store bin as "payments") ---- */
 const PAY0=()=>({cod:{on:true,note:""},wallet:{on:true,note:""},vodafone:{on:true,note:"",logo:""},instapay:{on:true,note:"",logo:""},meeza:{on:true,num:"5078 0350 9685 2431",holder:"",note:"",logo:""},mastercard:{on:true,num:"5484 4602 3027 8236",holder:"",ok:false,note:"",logo:""}});
 const normPay=x=>{const b=PAY0();if(!x||typeof x!="object"||Array.isArray(x))return b;for(const k in b){const q=x[k];if(!q||typeof q!="object")continue;if(typeof q.on=="boolean")b[k].on=q.on;["note","holder"].forEach(f=>{if(f in b[k]&&typeof q[f]=="string")b[k][f]=clean(q[f]).slice(0,400)});if("num" in b[k]&&typeof q.num=="string")b[k].num=clean(q.num).slice(0,60);if(okUrl(q.logo))b[k].logo=q.logo;if(k=="mastercard"&&typeof q.ok=="boolean")b[k].ok=q.ok}return b};
@@ -2324,12 +2324,12 @@ const wpBusy=()=>wpState=="busy"||wpState=="done";
 const wpKey=e=>{if(e.key!=="Escape"||!wpEl)return;e.preventDefault();e.stopImmediatePropagation();if(!wpBusy())wpClose()};
 const wpClose=()=>{removeEventListener("keydown",wpKey,true);const el=wpEl;wpEl=null;wpState="ask";if(!el)return;el.classList.remove("on");setTimeout(()=>el.remove(),350)};
 const wpPaint=()=>{if(!wpEl||wpBusy())return;const tot=calcTotal(),load=wBal===null&&!wErr,enough=!load&&!wErr&&!!wCode&&wBal>=tot,q=s=>wpEl.querySelector(s);
- q(".wp-bal").textContent=load?"…":wErr?"—":money(wBal);q(".wp-code").textContent=wCode?"•••• "+wCode.slice(-4):"••••";q(".wp-sum").textContent=money(tot);
+ q(".wp-bal").textContent=load?"…":wErr?"—":"•••• EGP";q(".wp-code").textContent=wCode?"•••• "+wCode.slice(-4):"••••";q(".wp-sum").textContent=money(tot);
  q(".wp-q").textContent=load?tr("جاري تحميل رصيدك…","Loading your balance…"):wErr?tr("تعذّر تحميل رصيدك.","Couldn’t load your balance."):enough?tr("تأكيد الدفع: هتدفع ","Confirm payment: pay ")+money(tot)+tr(" بالكارت ده؟"," with this card?"):tr("رصيدك مش كافي — محتاج تشحن ","Not enough balance — you need ")+money(Math.max(0,Math.round((tot-(wBal||0))*100)/100))+tr(" زيادة."," more.");
  const y=q(".wp-yes");y.disabled=load;y.dataset.act=wErr?"retry":!load&&!enough?"top":"pay";y.textContent=wErr?tr("حاول تاني","Try again"):!load&&!enough?tr("اشحن محفظتك","Top up your wallet"):tr("أيوه، ادفع","Yes, pay")};
 const wpOpen=()=>{if(wpEl)return;wpState="ask";const el=document.createElement("div");el.className="wp";el.dir=document.documentElement.dir||"ltr";
  el.innerHTML=`<div class="wp-box" role="dialog" aria-modal="true" aria-label="Vestra Wallet" tabindex="-1"><div class="wp-ask"><div class="wp-h">Vestra Wallet</div>
-<div class="wp-card" dir="ltr"><div class="wp-row"><i class="wp-chip"></i><b>VESTRA</b></div><div><small>BALANCE</small><strong class="wp-bal"></strong></div><div class="wp-row"><span class="wp-code"></span><svg viewBox="0 0 44 28" width="44" height="28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#eb001b"/><circle cx="30" cy="14" r="14" fill="#f79e1b"/><path d="M22 2.5a14 14 0 010 23 14 14 0 010-23z" fill="#ff5f00"/></svg></div></div>
+<div class="wp-card" dir="ltr"><div class="wp-row"><i class="wp-chip"></i><svg class="vs-visa" viewBox="0 0 74 24" width="62" height="20" role="img" aria-label="VISA" style="display:block;color:#fff"><text x="37" y="20" text-anchor="middle" fill="currentColor" font-family="'Arial Black','Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="900" font-style="italic" letter-spacing="-.5">VISA</text></svg></div><div><small>BALANCE</small><strong class="wp-bal"></strong></div><div class="wp-row"><span class="wp-code"></span><svg viewBox="0 0 44 28" width="44" height="28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#eb001b"/><circle cx="30" cy="14" r="14" fill="#f79e1b"/><path d="M22 2.5a14 14 0 010 23 14 14 0 010-23z" fill="#ff5f00"/></svg></div></div>
 <div class="wp-tt"><span>${tr("إجمالي الطلب","Order total")}</span><b class="wp-sum" dir="ltr"></b></div><p class="wp-q" role="status"></p><button type="button" class="wp-yes"></button><button type="button" class="wp-no">${tr("لا، إلغاء","No, cancel")}</button></div>
 <div class="wp-done" aria-live="assertive"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="wp-pulse" cx="60" cy="60" r="52"/><circle class="wp-ring" cx="60" cy="60" r="52" pathLength="100"/><circle class="wp-disc" cx="60" cy="60" r="44"/><path class="wp-tick" d="M39 61.5L53.5 76 82 45.5" pathLength="100"/></svg><h4 dir="ltr"></h4><p dir="ltr"></p></div></div>`;
  el.onclick=e=>{if(wpBusy())return;if(e.target===el||e.target.closest(".wp-no"))return wpClose();const y=e.target.closest(".wp-yes");if(!y||y.disabled)return;const act=y.dataset.act;
@@ -4506,6 +4506,21 @@ try{renderCart()}catch(e){}
 #wlOv .wl-wabtn:hover{transform:translateY(-2px)}
 #wlOv .wl-wabtn svg{width:20px;height:20px;flex:none}
 #wlOv .wl-note{margin-top:6px;font-size:12px;color:var(--wg2);font-weight:500;text-align:center}
+
+#wlOv .wl-chk{margin-top:14px;width:100%;padding:14px 16px;border-radius:16px;background:#fff;border:1.5px solid var(--wi);color:var(--wi);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .25s var(--wease),background .25s}
+#wlOv .wl-chk:hover{transform:translateY(-2px);background:#f0f0f0}
+#wlOv .wl-chk[hidden]{display:none}
+#wlOv .wl-chk b{background:var(--wi);color:#fff;border-radius:20px;padding:2px 12px;font-size:13px}
+#wlOv .wl-cf{position:fixed;inset:0;z-index:5;background:#0008;display:grid;place-items:center;padding:20px}
+#wlOv .wl-cf[hidden]{display:none}
+#wlOv .wl-cf-box{width:min(100%,380px);background:#fff;border-radius:24px;padding:26px 22px 20px;text-align:center;box-shadow:0 30px 80px #0005;animation:wlRise .5s var(--wease) both}
+#wlOv .wl-cf-box h3{font-size:19px;font-weight:800;margin-bottom:6px}
+#wlOv .wl-cf-box p{font-size:14px;color:var(--wg2);line-height:1.6;font-weight:500}
+#wlOv .wl-cf-fee{display:inline-block;margin:14px 0 4px;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+#wlOv .wl-cf-yes,#wlOv .wl-cf-no{margin-top:12px;width:100%;padding:14px;border-radius:14px;font-weight:800;font-size:15px}
+#wlOv .wl-cf-yes{background:var(--wi);color:#fff}
+#wlOv .wl-cf-yes:disabled{opacity:.6}
+#wlOv .wl-cf-no{background:#eee;color:var(--wi)}
 @media(prefers-reduced-motion:reduce){#wlOv,#wlOv *{animation:none!important;transition:none!important}}
 </style>
 
@@ -4526,7 +4541,7 @@ try{renderCart()}catch(e){}
       </div>
 
       <div class="wl-cc" id="wlCc">
-        <div class="wl-cc-top"><div class="wl-cc-chip" aria-hidden="true"></div><div class="wl-cc-id"><span class="wl-cc-brand">VESTRA</span><svg class="wl-cc-nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8.5 8.5a5 5 0 010 7M12 6a8.5 8.5 0 010 12M15.5 3.5a12 12 0 010 17"/></svg></div></div>
+        <div class="wl-cc-top"><div class="wl-cc-chip" aria-hidden="true"></div><div class="wl-cc-id"><svg class="vs-visa" viewBox="0 0 74 24" width="62" height="20" role="img" aria-label="VISA" style="display:block;color:#fff"><text x="37" y="20" text-anchor="middle" fill="currentColor" font-family="'Arial Black','Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="900" font-style="italic" letter-spacing="-.5">VISA</text></svg><svg class="wl-cc-nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8.5 8.5a5 5 0 010 7M12 6a8.5 8.5 0 010 12M15.5 3.5a12 12 0 010 17"/></svg></div></div>
         <div class="wl-cc-bal"><small>BALANCE</small><div class="wl-cc-row"><strong id="wlBal">—</strong><button type="button" class="wl-eye" id="wlEye" aria-label="Hide balance" aria-pressed="false"><svg class="e-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="e-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.4 10.4 0 0112 19c-6.4 0-10-7-10-7a17.6 17.6 0 014.1-4.9M9.9 5.2A9.7 9.7 0 0112 5c6.4 0 10 7 10 7a17.7 17.7 0 01-2.2 3.2M1 1l22 22"/><path d="M14.1 14.1a3 3 0 01-4.2-4.2"/></svg></button></div></div>
         <div class="wl-cc-bot">
           <div class="wl-cc-num"><small>YOUR CODE</small><div class="wl-cc-code"><b id="wlCode" aria-live="polite">••••••••</b><button class="wl-copy" id="wlCopy" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button></div></div>
@@ -4548,6 +4563,15 @@ try{renderCart()}catch(e){}
       <p class="wl-note">Keep this code — it identifies your account.</p>
     </section>
   </main>
+  <div class="wl-cf" id="wlCf" role="alertdialog" aria-modal="true" aria-labelledby="wlCfT" hidden>
+    <div class="wl-cf-box">
+      <h3 id="wlCfT">Show your balance?</h3>
+      <span class="wl-cf-fee">5 EGP</span>
+      <p>Checking your balance costs 5 EGP. It will be deducted from your wallet — or from your next top-up if your balance isn’t enough.</p>
+      <button type="button" class="wl-cf-yes" id="wlCfYes">Yes, show my balance</button>
+      <button type="button" class="wl-cf-no" id="wlCfNo">No, cancel</button>
+    </div>
+  </div>
 </div>
 
 <script id="vs-wallet-js">
@@ -4565,10 +4589,10 @@ var $=function(id){return document.getElementById(id)};
 var ov=$("wlOv");if(!ov)return;
 var codeEl=$("wlCode"),balEl=$("wlBal"),form=$("wlForm"),sendBtn=$("wlSend"),msgEl=$("wlMsg"),copyBtn=$("wlCopy"),
     nameEl=$("wlName"),phoneEl=$("wlPhone"),amtEl=$("wlAmount"),depEl=$("wlDep"),depTxt=$("wlDepTxt"),waEl=$("wlWa"),waBtn=$("wlWaBtn");
-var balTxt="\u2014",hideBal=(function(){try{return localStorage.getItem("vestra-wallet-hide")==="1"}catch(e){return false}})(),eyeEl=$("wlEye");
-function paintBal(){balEl.textContent=hideBal?"\u2022\u2022\u2022\u2022 EGP":balTxt;eyeEl.setAttribute("aria-pressed",hideBal?"true":"false");eyeEl.setAttribute("aria-label",hideBal?"Show balance":"Hide balance")}
-eyeEl.addEventListener("click",function(){hideBal=!hideBal;store("vestra-wallet-hide",hideBal?"1":"0");paintBal()});
-var code="",busy=false,keyType="access",pendingDeps=[],isOpen=false,timer=0,lastPending=false,lastAt=0,prevFocus=null,filled=false;
+var balTxt="\u2014",hideBal=false,revealed=false,FEE=5,eyeEl=$("wlEye"),cfEl=$("wlCf"),cfYes=$("wlCfYes"),cfNo=$("wlCfNo");
+function paintBal(){var mask=!revealed||hideBal;balEl.textContent=mask?"\u2022\u2022\u2022\u2022 EGP":balTxt;eyeEl.hidden=false;eyeEl.setAttribute("aria-pressed",hideBal?"true":"false");eyeEl.setAttribute("aria-label",hideBal?"Show balance":"Hide balance")}
+eyeEl.addEventListener("click",function(){if(!revealed){if(busy)return;cfEl.hidden=false;try{cfNo.focus({preventScroll:true})}catch(e){}return}hideBal=!hideBal;paintBal()});
+var lastDoc=null,code="",busy=false,keyType="access",pendingDeps=[],isOpen=false,timer=0,lastPending=false,lastAt=0,prevFocus=null,filled=false;
 
 /* ---------- storage helpers ---------- */
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
@@ -4625,6 +4649,7 @@ function mine(d){
 function balanceOf(d){
   var b=0;
   mine(d).forEach(function(r){if(r.status==="charged")b+=+r.amount||0});
+  (Array.isArray(d.balanceFees)?d.balanceFees:[]).forEach(function(f){if(f&&f.code===code)b-=+f.amount||0});
   (Array.isArray(d.orders)?d.orders:[]).forEach(function(o){
     if(o&&o.payMethod==="wallet"&&o.walletCode===code&&o.status!=="cancelled")b-=+o.total||0
   });
@@ -4668,7 +4693,7 @@ $("wlDepX").addEventListener("click",function(){
 function apply(d){
   var l=mine(d),pr=l.filter(function(r){return r.status==="pending"})[0],pend=!!pr;
   lastPending=pend;updatePoll();
-  balTxt=money(balanceOf(d));paintBal();
+  lastDoc=d;balTxt=money(Math.max(0,balanceOf(d)));paintBal();
   showDeposits(l);
   if(pend){
     lock(true);
@@ -4739,6 +4764,7 @@ function sync(quiet){
 function open(){
   if(isOpen)return;
   isOpen=true;prevFocus=document.activeElement;
+  revealed=false;hideBal=false;cfEl.hidden=true;paintBal();
   ensureCode();
   if(!filled){
     filled=true;
@@ -4755,7 +4781,7 @@ function open(){
 }
 function shut(){
   if(!isOpen)return;
-  isOpen=false;
+  isOpen=false;revealed=false;hideBal=false;cfEl.hidden=true;paintBal();
   ov.classList.remove("on");ov.setAttribute("aria-hidden","true");
   document.documentElement.style.overflow="";
   updatePoll();
@@ -4770,7 +4796,7 @@ function close(){
 addEventListener("popstate",function(){if(isOpen)shut()});
 $("wlBack").addEventListener("click",close);
 document.addEventListener("keydown",function(e){
-  if(isOpen&&(e.key==="Escape"||e.key==="Esc")){e.stopImmediatePropagation();e.preventDefault();close()}
+  if(isOpen&&(e.key==="Escape"||e.key==="Esc")){e.stopImmediatePropagation();e.preventDefault();if(!cfEl.hidden){if(!busy)cfEl.hidden=true;return}close()}
 },true);
 document.addEventListener("click",function(e){
   var a=e.target&&e.target.closest?e.target.closest("[data-wl-open]"):null;
@@ -4815,6 +4841,29 @@ form.addEventListener("submit",function(e){
   }).catch(function(){
     busy=false;lock(false);
     setMsg("Couldn't send your code. Please check your connection and try again.","er")
+  })
+});
+
+
+/* ---------- balance check: costs 5 EGP; deducted now, or from the next top-up if the balance is short ---------- */
+cfNo.addEventListener("click",function(){if(!busy)cfEl.hidden=true});
+cfEl.addEventListener("click",function(e){if(e.target===cfEl&&!busy)cfEl.hidden=true});
+cfYes.addEventListener("click",function(){
+  if(busy)return;
+  busy=true;cfYes.disabled=true;cfNo.disabled=true;cfYes.textContent="Processing\u2026";
+  readDoc().then(function(d){
+    var before=balanceOf(d),enough=before>=FEE,list=Array.isArray(d.balanceFees)?d.balanceFees:[];
+    list.push({id:"bf"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),code:code,amount:FEE,at:Date.now(),kind:"balance-check",status:enough?"paid":"owed"});
+    d.balanceFees=list;d.at=Date.now();
+    return writeDoc(d).then(function(){return{d:d,enough:enough}})
+  }).then(function(r){
+    busy=false;cfYes.disabled=false;cfNo.disabled=false;cfYes.textContent="Yes, show my balance";cfEl.hidden=true;
+    revealed=true;hideBal=false;apply(r.d);
+    var t=r.enough?FEE+" EGP was deducted for the balance check. Your balance: "+balTxt+".":"Your balance isn\u2019t enough, so "+FEE+" EGP will be deducted from your next top-up. Your balance: "+balTxt+".";
+    setMsg(t,"ok");toast(t)
+  }).catch(function(){
+    busy=false;cfYes.disabled=false;cfNo.disabled=false;cfYes.textContent="Yes, show my balance";cfEl.hidden=true;
+    setMsg("Couldn\u2019t check your balance. You were not charged \u2014 please try again.","er")
   })
 });
 
