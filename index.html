@@ -1720,6 +1720,8 @@ async function mutOrders(fn,providedDoc,opts){
   if(!d0)d0=await DB.get(CFG.ORDERS_BIN,"vs-orders");
   const d=(d0&&typeof d0=="object"&&!Array.isArray(d0))?d0:{};
   const before=Array.isArray(d.orders)?d.orders:[];const n=fn(before);d.orders=n;
+  /* a deleted wallet order stays deducted: record it as a permanent debit */
+  const kept=new Set(n.map(x=>x&&x.id));before.forEach(o=>{if(o&&o.payMethod==="wallet"&&o.walletCode&&!kept.has(o.id)){const fees=Array.isArray(d.balanceFees)?d.balanceFees:(d.balanceFees=[]);if(!fees.some(f=>f&&f.id==="bf-del-"+o.id))fees.push({id:"bf-del-"+o.id,code:o.walletCode,amount:+o.total||0,at:Date.now(),kind:"deleted-order"})}});
   await DB.put(CFG.ORDERS_BIN,"vs-orders",d);
   if(!(opts&&opts.skipTrk))trkAfterOrders(before,n); /* store write succeeded → mirror new/changed orders into the tracking BIN */
   if(CFG.ORDERS_BIN===CFG.STORE_BIN){STORE_DOC_CACHE=JSON.parse(JSON.stringify(d));STORE_CACHE_AT=Date.now()}
@@ -1840,7 +1842,7 @@ const CK=[["heroP","نص الهيرو (الفقرة)"],["heroCta","زر الهي
 const T0=window.__T0||JSON.parse(JSON.stringify(T)),clean=s=>String(s).replace(/[<>]/g,"").trim();
 const normCnt=x=>{const o={ar:{},en:{}};if(!x||typeof x!="object")return o;for(const l of["ar","en"]){const c=x[l];if(!c||typeof c!="object")continue;CK.forEach(([k])=>{if(typeof c[k]=="string"&&clean(c[k]))o[l][k]=clean(c[k])});if(Array.isArray(c.col)){o[l].col=[];for(let i=0;i<5;i++){const e=c.col[i];o[l].col[i]=Array.isArray(e)?[typeof e[0]=="string"?clean(e[0]):"",typeof e[1]=="string"?clean(e[1]):""]:["",""]}}}return o};
 /* ---- Vestra Wallet: balance = charged top-ups (balanceRequests) minus non-cancelled wallet orders ---- */
-function vwBal(d,code){let b=0;(Array.isArray(d.balanceFees)?d.balanceFees:[]).forEach(f=>{if(f&&f.code===code)b-=+f.amount||0});(Array.isArray(d.balanceRequests)?d.balanceRequests:[]).forEach(r=>{if(r&&r.code===code&&r.status==="charged")b+=+r.amount||0});(Array.isArray(d.orders)?d.orders:[]).forEach(o=>{if(o&&o.payMethod==="wallet"&&o.walletCode===code&&o.status!=="cancelled")b-=+o.total||0});return Math.round(b*100)/100}
+function vwBal(d,code){let b=0;(Array.isArray(d.balanceFees)?d.balanceFees:[]).forEach(f=>{if(f&&f.code===code)b-=+f.amount||0});(Array.isArray(d.balanceRequests)?d.balanceRequests:[]).forEach(r=>{if(r&&r.code===code&&r.status==="charged")b+=+r.amount||0});(Array.isArray(d.orders)?d.orders:[]).forEach(o=>{if(o&&o.payMethod==="wallet"&&o.walletCode===code)b-=+o.total||0});return Math.round(b*100)/100}
 /* ---- payment methods config (stored in the existing store bin as "payments") ---- */
 const PAY0=()=>({cod:{on:true,note:""},wallet:{on:true,note:""},vodafone:{on:true,note:"",logo:""},instapay:{on:true,note:"",logo:""},meeza:{on:true,num:"5078 0350 9685 2431",holder:"",note:"",logo:""},mastercard:{on:true,num:"5484 4602 3027 8236",holder:"",ok:false,note:"",logo:""}});
 const normPay=x=>{const b=PAY0();if(!x||typeof x!="object"||Array.isArray(x))return b;for(const k in b){const q=x[k];if(!q||typeof q!="object")continue;if(typeof q.on=="boolean")b[k].on=q.on;["note","holder"].forEach(f=>{if(f in b[k]&&typeof q[f]=="string")b[k][f]=clean(q[f]).slice(0,400)});if("num" in b[k]&&typeof q.num=="string")b[k].num=clean(q.num).slice(0,60);if(okUrl(q.logo))b[k].logo=q.logo;if(k=="mastercard"&&typeof q.ok=="boolean")b[k].ok=q.ok}return b};
@@ -2333,7 +2335,7 @@ const wpOpen=()=>{if(wpEl)return;wpState="ask";const el=document.createElement("
  el.innerHTML=`<div class="wp-box" role="dialog" aria-modal="true" aria-label="Vestra Wallet" tabindex="-1"><div class="wp-ask"><div class="wp-h">Vestra Wallet</div>
 <div class="wp-card" dir="ltr"><div class="wp-row"><i class="wp-chip"></i><svg class="vs-visa" viewBox="0 0 74 24" width="62" height="20" role="img" aria-label="VISA" style="display:block;color:#fff"><text x="37" y="20" text-anchor="middle" fill="currentColor" font-family="'Arial Black','Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="900" font-style="italic" letter-spacing="-.5">VISA</text></svg></div><div><small>BALANCE</small><strong class="wp-bal"></strong></div><div class="wp-row"><span class="wp-code"></span><svg viewBox="0 0 44 28" width="44" height="28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#eb001b"/><circle cx="30" cy="14" r="14" fill="#f79e1b"/><path d="M22 2.5a14 14 0 010 23 14 14 0 010-23z" fill="#ff5f00"/></svg></div></div>
 <div class="wp-tt"><span>${tr("إجمالي الطلب","Order total")}</span><b class="wp-sum" dir="ltr"></b></div><p class="wp-q" role="status"></p><button type="button" class="wp-yes"></button><button type="button" class="wp-no">${tr("لا، إلغاء","No, cancel")}</button></div>
-<div class="wp-done" aria-live="assertive"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="wp-pulse" cx="60" cy="60" r="52"/><circle class="wp-ring" cx="60" cy="60" r="52" pathLength="100"/><circle class="wp-disc" cx="60" cy="60" r="44"/><path class="wp-tick" d="M39 61.5L53.5 76 82 45.5" pathLength="100"/></svg><h4 dir="ltr"></h4><p dir="ltr"></p></div></div>`;
+<div class="wp-done" aria-live="assertive"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="wp-pulse" cx="60" cy="60" r="50"/><circle class="wp-ring" cx="60" cy="60" r="52" pathLength="100"/><circle class="wp-disc" cx="60" cy="60" r="50"/><path class="wp-tick" d="M39 61.5L53.5 76 82 45.5" pathLength="100"/></svg><h4 dir="ltr"></h4><p dir="ltr"></p></div></div>`;
  el.onclick=e=>{if(wpBusy())return;if(e.target===el||e.target.closest(".wp-no"))return wpClose();const y=e.target.closest(".wp-yes");if(!y||y.disabled)return;const act=y.dataset.act;
   if(act=="retry"){wLoad();return}if(act=="top"){wpClose();const a=document.createElement("a");a.href="#wallet";a.setAttribute("data-wl-open","");document.body.appendChild(a);a.click();a.remove();return}
   wpState="busy";y.disabled=true;el.querySelector(".wp-no").disabled=true;y.innerHTML=`<i class="wp-spin"></i>${tr("جاري الدفع…","Processing…")}`;
@@ -4408,12 +4410,12 @@ try{renderCart()}catch(e){}
 .wp-box.ok .wp-done{display:block}
 .wp-done svg{width:150px;height:150px;overflow:visible}
 .wp-ring,.wp-tick{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100}
-.wp-ring{stroke:#16a34a;stroke-width:4;transform:rotate(-90deg);transform-origin:60px 60px;animation:wpDraw .7s cubic-bezier(.65,0,.35,1) forwards}
-.wp-disc{fill:#16a34a;transform:scale(0);transform-origin:60px 60px;animation:wpPop .5s .6s cubic-bezier(.34,1.56,.64,1) forwards}
-.wp-tick{stroke:#fff;stroke-width:8;animation:wpDraw .5s 1s cubic-bezier(.65,0,.35,1) forwards}
-.wp-pulse{fill:none;stroke:#16a34a;stroke-width:2;opacity:0;transform-origin:60px 60px;animation:wpPulse .9s 1.3s ease-out}
-.wp-done h4{margin:18px 0 6px;font-size:22px;animation:wpUp .5s 1.2s both}
-.wp-done p{margin:0;color:#666;animation:wpUp .5s 1.35s both}
+.wp-ring{display:none}
+.wp-disc{fill:#0a84ff;transform:scale(0);transform-origin:60px 60px;animation:wpPop .5s .05s cubic-bezier(.34,1.56,.64,1) forwards;filter:drop-shadow(0 10px 22px rgba(10,132,255,.38))}
+.wp-tick{stroke:#fff;stroke-width:9;animation:wpDraw .42s .38s cubic-bezier(.65,0,.35,1) forwards}
+.wp-pulse{fill:none;stroke:#0a84ff;stroke-width:2;opacity:0;transform-origin:60px 60px;animation:wpPulse .9s .7s ease-out}
+.wp-done h4{margin:18px 0 6px;font-size:22px;animation:wpUp .5s .7s both}
+.wp-done p{margin:0;color:#666;animation:wpUp .5s .85s both}
 @keyframes wpCard{from{opacity:0;transform:translateY(24px) rotateX(25deg)}}
 @keyframes wpSpin{to{transform:rotate(1turn)}}
 @keyframes wpDraw{to{stroke-dashoffset:0}}
@@ -4676,7 +4678,7 @@ function balanceOf(d){
   mine(d).forEach(function(r){if(r.status==="charged")b+=+r.amount||0});
   (Array.isArray(d.balanceFees)?d.balanceFees:[]).forEach(function(f){if(f&&f.code===code)b-=+f.amount||0});
   (Array.isArray(d.orders)?d.orders:[]).forEach(function(o){
-    if(o&&o.payMethod==="wallet"&&o.walletCode===code&&o.status!=="cancelled")b-=+o.total||0
+    if(o&&o.payMethod==="wallet"&&o.walletCode===code)b-=+o.total||0
   });
   return Math.round(b*100)/100
 }
