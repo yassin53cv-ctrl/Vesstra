@@ -1373,7 +1373,7 @@ html.is-app .card:active .art{transform:scale(.985);transition:transform .2s}
  <button id="nSearch" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
  <button id="nBag" aria-label="Cart" style="opacity:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 01-8 0"/></svg><i id="cnt">0</i></button>
  <button type="button" id="vbNav" aria-label="Your balance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V6a2 2 0 0 1 2-2h11v3"/><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M16 13.5h2"/></svg><span>Balance</span></button>
- <a href="balance.html" id="vbWallet" aria-label="Wallet top-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Wallet</span></a>
+ <a href="#wallet" data-wl-open id="vbWallet" aria-label="Wallet top-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Wallet</span></a>
  <button id="lang" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg><span id="lt">EN</span></button>
 </nav>
 
@@ -2317,8 +2317,8 @@ const o=modal(`<img class="ck-logo" alt="Vestra Clothing" src="data:image/png;ba
 o.classList.add("checkout-full");document.body.style.overflow="hidden";o.querySelector(".mdl").scrollTop=0;vsEnhance(o);
 o.querySelector("#cc").onclick=closeM;
 let pmSel="";const pmg=o.querySelector("#pmg");
-let wBal=null,wErr=false;const wCode=(()=>{try{return localStorage.getItem("vestra-wallet-code")||""}catch(e){return""}})();
-const wLoad=async()=>{wBal=null;wErr=false;drawPM();if(!wCode){wBal=0;return drawPM()}try{const d=await DB.get(CFG.STORE_BIN,"vs-store");wBal=vwBal(d&&typeof d=="object"?d:{},wCode)}catch(e){wErr=true}drawPM()};
+let wBal=null,wErr=false;const wRead=()=>{try{return localStorage.getItem("vestra-wallet-code")||""}catch(e){return""}};let wCode=wRead();
+const wLoad=async()=>{wCode=wRead();wBal=null;wErr=false;drawPM();if(!wCode){wBal=0;return drawPM()}try{const d=await DB.get(CFG.STORE_BIN,"vs-store");wBal=vwBal(d&&typeof d=="object"?d:{},wCode)}catch(e){wErr=true}drawPM()};const wOnClose=()=>{if(!o.isConnected){removeEventListener("vestra-wallet-closed",wOnClose);return}if(pmSel=="wallet")wLoad()};addEventListener("vestra-wallet-closed",wOnClose);
 const WAL_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V6a2 2 0 0 1 2-2h11v3"/><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M16 13.5h2"/></svg>';
 const pmWallet=()=>{const i=pmInfo("wallet"),sel=pmSel=="wallet";
  const card=`<button type="button" class="pm-card pm-cod" data-pm="wallet" aria-pressed="${sel}" ${i.avail?"":"disabled"}>${sel?VSPK:""}<span class="pm-cod-ic">${WAL_ICO}</span><span class="pm-cod-tx"><b>Vestra Wallet</b><small>${tr("ادفع فوراً من رصيد محفظتك","Pay instantly from your wallet balance")}</small>${i.avail?"":`<span class="pm-un">${tr("غير متاح حالياً","Currently unavailable")}</span>`}</span></button>`;
@@ -2326,7 +2326,7 @@ const pmWallet=()=>{const i=pmInfo("wallet"),sel=pmSel=="wallet";
  const tot=calcTotal();let body;
  if(wErr)body=`<p class="pm-wn">${tr("تعذّر تحميل رصيدك. اختر المحفظة مرة تانية للمحاولة.","Couldn’t load your balance. Select the wallet again to retry.")}</p>`;
  else if(wBal===null)body=`<p class="pm-ex">${tr("جاري تحميل رصيدك…","Loading your balance…")}</p>`;
- else{const ok=wBal>=tot;body=`<div class="pm-tt"><span>${tr("رصيدك","Your balance")}</span><b dir="ltr">${money(wBal)}</b></div><div class="pm-tt"><span>${tr("إجمالي الطلب","Order total")}</span><b class="payTot">${money(tot)}</b></div>`+(ok?`<p class="pm-ex">${tr("هيتخصم إجمالي الطلب من رصيدك لما تضغط «تأكيد الطلب».","The order total will be deducted from your balance when you place the order.")}</p>`:`<p class="pm-wn">${tr("رصيدك مش كافي — محتاج تشحن ","Not enough balance — you need ")}<b dir="ltr">${money(Math.max(0,Math.round((tot-wBal)*100)/100))}</b>${tr(" زيادة."," more.")}</p><a class="btn pm-cp" href="balance.html">${tr("اشحن محفظتك","Top up your wallet")}</a>`)}
+ else{const ok=wBal>=tot;body=`<div class="pm-tt"><span>${tr("رصيدك","Your balance")}</span><b dir="ltr">${money(wBal)}</b></div><div class="pm-tt"><span>${tr("إجمالي الطلب","Order total")}</span><b class="payTot">${money(tot)}</b></div>`+(ok?`<p class="pm-ex">${tr("هيتخصم إجمالي الطلب من رصيدك لما تضغط «تأكيد الطلب».","The order total will be deducted from your balance when you place the order.")}</p>`:`<p class="pm-wn">${tr("رصيدك مش كافي — محتاج تشحن ","Not enough balance — you need ")}<b dir="ltr">${money(Math.max(0,Math.round((tot-wBal)*100)/100))}</b>${tr(" زيادة."," more.")}</p><a class="btn pm-cp" href="#wallet" data-wl-open>${tr("اشحن محفظتك","Top up your wallet")}</a>`)}
  return card+`<div class="pm-pw"><div class="pm-panel" role="region" aria-label="Vestra Wallet"><div class="pm-pt">Vestra Wallet</div>${body}</div></div>`};
 let payLast=NaN,payEl=null;const payRM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const setTot=()=>{const txt=money(calcTotal()),to=vsNum(txt);o.querySelectorAll(".payTot").forEach(e=>{e.textContent=txt;e._vsN=1;if(payRM||isNaN(to))return;
@@ -2432,9 +2432,9 @@ o.querySelector("#sf").onchange=async e=>{const f=e.target.files[0];if(!f)return
 o.querySelector("#cf").onsubmit=async e=>{e.preventDefault();const er=o.querySelector("#er"),b=o.querySelector("#cs");const emIn=e.target.elements.email,emV=cleanEmail(emIn&&emIn.value);if(!isEmail(emV)){er.textContent=tr("من فضلك اكتب بريد إلكتروني صحيح","Please enter a valid email address");if(emIn){try{const w=emIn.closest(".vs-w")||emIn.parentNode;w.classList.add("vs-bad");w.classList.remove("vs-shake");void w.offsetWidth;w.classList.add("vs-shake");emIn.focus()}catch(_){}}return}if(!pmSel||!pmInfo(pmSel).avail)return er.textContent=tr("اختر طريقة الدفع","Please select a payment method");if(pmSel!="cod"&&pmSel!="wallet"&&!shot)return er.textContent=tr("لازم ترفع سكرين التحويل","Screenshot required");b.disabled=true;er.textContent="";vsLoad.show(o);
 try{const f=Object.fromEntries(new FormData(e.target)),no=shotNo||"VS-"+Date.now().toString(36).toUpperCase().slice(-6);
 const [sid,latestOrdersDoc]=await Promise.all([(pmSel=="cod"||pmSel=="wallet")?Promise.resolve(""):shotP?shotP.catch(()=>DB.make({shot},"shot-"+no)):DB.make({shot},"shot-"+no),DB.get(CFG.ORDERS_BIN,"vs-orders")]);
-if(pmSel=="wallet"&&(!wCode||vwBal(latestOrdersDoc&&typeof latestOrdersDoc=="object"?latestOrdersDoc:{},wCode)<calcTotal())){er.textContent=tr("رصيد المحفظة غير كافٍ — اشحن محفظتك أو اختر طريقة دفع تانية.","Your wallet balance is not enough — top up your wallet or choose another payment method.");b.disabled=false;vsLoad.hide();wLoad();return}
+if(pmSel=="wallet"&&((wCode=wRead()),!wCode||vwBal(latestOrdersDoc&&typeof latestOrdersDoc=="object"?latestOrdersDoc:{},wCode)<calcTotal())){er.textContent=tr("رصيد المحفظة غير كافٍ — اشحن محفظتك أو اختر طريقة دفع تانية.","Your wallet balance is not enough — top up your wallet or choose another payment method.");b.disabled=false;vsLoad.hide();wLoad();return}
 const ord={id:no,at:Date.now(),...f,email:emV,items:Cart.items.map(i=>{const p=P.find(x=>x.id==i.id);return{id:i.id,nm:p.nm[0],size:i.size,col:p.c[i.ci],q:i.q,price:p.p}}),sub,discount,promoCode:appliedPromo?.code||"",promoType:appliedPromo?.type||"",promoValue:appliedPromo?.value||0,ship,total:calcTotal(),bogo,shot:sid,discount:discount+bogo,status:"new",payMethod:pmSel,payLabel:pmLabel(pmSel),payStatus:pmSel=="wallet"?"approved":"pending",walletCode:pmSel=="wallet"?wCode:""};
-await mutOrders(a=>[ord,...a],latestOrdersDoc);try{vbAdd(ord.id)}catch(_){}try{if(o.querySelector("#remMe").checked)MYC.set({name:f.name,phone:f.phone,email:emV,gov:f.gov,addr:f.addr});else MYC.clear();MYO.add(ord)}catch(_){}try{window.vsLinkPhone&&window.vsLinkPhone(f.phone)}catch(_){}try{window.vsThanksPush&&window.vsThanksPush()}catch(_){}sendOrderConfirmationEmail(ord);notifyVestraOrder(telegramReady(ord,"new"),"new");Cart.items=[];Cart.save();renderCart();await trkWait(1500);await vsLoad.wait(150);
+await mutOrders(a=>[ord,...a],latestOrdersDoc);try{vbAdd(ord.id)}catch(_){}try{if(o.querySelector("#remMe").checked)MYC.set({name:f.name,phone:f.phone,email:emV,gov:f.gov,addr:f.addr});else MYC.clear();MYO.add(ord)}catch(_){}try{window.vsLinkPhone&&window.vsLinkPhone(f.phone)}catch(_){}try{if(pmSel=="wallet"){window.vsWalletPaid&&window.vsWalletPaid()}else{window.vsThanksPush&&window.vsThanksPush()}}catch(_){}sendOrderConfirmationEmail(ord);notifyVestraOrder(telegramReady(ord,"new"),"new");Cart.items=[];Cart.save();renderCart();await trkWait(1500);await vsLoad.wait(150);
 showClothingConfirmation(ord)}
 catch(x){er.textContent=tr("حصل خطأ في الإرسال، حاول تاني. ","Submit failed, try again. ")+x.message;b.disabled=false;vsLoad.hide()}}};
 /* ===== VESTRA: cinematic intro before the checkout opens ===== */
@@ -4157,6 +4157,15 @@ window.vsThanksPush=async()=>{try{
  const w=await navigator.serviceWorker.ready;
  await w.showNotification("Thank you for shopping with VESTRA ✨",{body:"We appreciate your trust. Enjoy your purchase!\n\nVESTRA Team",icon:"/icon-192.png",badge:"/icon-192.png",tag:"vestra-thanks",data:{url:"/"}});
  return true}catch(e){return false}};
+/* إشعار عام على جهاز العميل (محفظة: دفع / إيداع). ask=true يطلب الإذن لو لسه، وغير كده بيرجع false فتظهر رسالة جوه الصفحة */
+window.vsNotify=async(title,body,tag,ask)=>{try{
+ if(!canPush)return false;
+ if(Notification.permission==="default"&&ask)await sync(true);
+ if(Notification.permission!=="granted")return false;
+ const w=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),2500))]);
+ if(!w)return false;
+ await w.showNotification(title,{body,icon:"/icon-192.png",badge:"/icon-192.png",tag:tag||"vestra-wallet",data:{url:"/"}});
+ return true}catch(e){return false}};
 if(canPush&&Notification.permission==="granted")sync(false).catch(()=>{});
 window.vsLinkPhone=p=>{try{localStorage.setItem("vs-pwa-phone",String(p||""))}catch(e){}if(canPush&&Notification.permission==="granted")sync(false).catch(()=>{})};
 window.vsPushOrder=(o,st)=>{if(!o||!o.phone||!st||st==="new")return;let k="";try{k=localStorage.getItem("vk")||""}catch(e){}if(!k)return;fetch("/api/notify-order",{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":k},body:JSON.stringify({phone:o.phone,status:st,orderId:o.id})}).catch(()=>{})};
@@ -4367,17 +4376,386 @@ document.querySelector(".dock").addEventListener("click",e=>{if(!e.target.closes
 try{renderCart()}catch(e){}
 })();
 </script>
-<script>
-/* Vestra Wallet: one-time "deposit received" notice for customers who have a wallet code on this device */
-(function(){try{var code=localStorage.getItem("vestra-wallet-code");if(!code)return;
-setTimeout(function(){fetch("https://api.jsonbin.io/v3/b/6ae22286ac6210605a59ab23/latest",{headers:{"X-Access-Key":"$2a$10$ZP1FOP8MxLnt7Hf82KkOU./6k8KwwdqotzbtR8SsQFpBAnDlZRida","X-Bin-Meta":"false"},cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){
-if(!d||!Array.isArray(d.balanceRequests))return;var seen=[];try{seen=JSON.parse(localStorage.getItem("vestra-wallet-seen")||"[]")}catch(e){}
-var hit=d.balanceRequests.filter(function(r){return r&&r.code===code&&r.status==="charged"&&seen.indexOf(r.id)<0});if(!hit.length)return;
-var sum=hit.reduce(function(a,r){return a+(+r.amount||0)},0);
-var el=document.createElement("div");el.setAttribute("role","status");el.style.cssText="position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:100001;width:min(92vw,420px);background:#080808;color:#fff;border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 18px 50px #0006;font:600 14px/1.5 Outfit,system-ui,sans-serif;direction:ltr";
-el.innerHTML='<span style="flex:none;width:34px;height:34px;border-radius:50%;background:#1f9d57;display:grid;place-items:center">✓</span><span style="flex:1"><b>Deposit successful</b><br><span style="opacity:.8;font-weight:500">'+sum.toLocaleString("en-US")+' EGP has been added to your Vestra Wallet.</span></span><a href="balance.html" style="color:#fff;text-decoration:underline;font-weight:700;white-space:nowrap">View</a><button type="button" aria-label="Close" style="color:#fff;font-size:20px;line-height:1;padding:4px;background:none;border:0;cursor:pointer">×</button>';
-var done=function(){try{hit.forEach(function(r){seen.push(r.id)});localStorage.setItem("vestra-wallet-seen",JSON.stringify(seen.slice(-50)))}catch(e){}el.remove()};
-el.querySelector("button").onclick=done;el.querySelector("a").addEventListener("click",done);document.body.appendChild(el)}).catch(function(){})},700)}catch(e){}})();
+<style id="vs-wallet-css">
+:where(#wlOv) *,:where(#wlOv) *::before,:where(#wlOv) *::after{box-sizing:border-box;margin:0}
+#wlOv{--wi:#080808;--wg1:#e1e1e1;--wg2:#717171;--wok:#1f9d57;--wer:#d64545;--wbg:#f4f4f4;--wease:cubic-bezier(.16,1,.3,1);position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:var(--wbg);color:var(--wi);font:600 16px/1.6 'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;direction:ltr;text-align:left;-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden;opacity:0;transform:translateY(16px);transition:opacity .3s,transform .5s var(--wease),visibility 0s .5s}
+#wlOv.on{visibility:visible;opacity:1;transform:none;transition:opacity .3s,transform .5s var(--wease),visibility 0s}
+#wlOv button,#wlOv input{font:inherit;color:inherit;letter-spacing:0}
+#wlOv button{border:0;background:none;cursor:pointer}
+#wlOv :focus-visible{outline:2px solid var(--wi);outline-offset:3px;box-shadow:none}
+#wlOv .wl-hd{display:flex;align-items:center;justify-content:space-between;padding:18px 20px}
+#wlOv .wl-brand{font-weight:800;letter-spacing:.28em;font-size:15px}
+#wlOv .wl-back{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--wg2);transition:color .25s;padding:6px 0}
+#wlOv .wl-back:hover{color:var(--wi)}
+#wlOv .wl-back svg{width:16px;height:16px}
+#wlOv .wl-main{flex:1;display:grid;place-items:center;padding:12px 18px 48px}
+#wlOv .wl-card{width:100%;max-width:440px;background:#fff;border:1px solid var(--wg1);border-radius:28px;padding:34px 26px 28px;text-align:center;box-shadow:0 24px 60px -28px #0003}
+#wlOv.on .wl-card{animation:wlRise .8s var(--wease) both}
+@keyframes wlRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+#wlOv .wl-t{font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.3}
+#wlOv .wl-sub{color:var(--wg2);font-size:14px;margin-top:4px}
+#wlOv .wl-dep{margin:20px 0 0;background:#eaf7ef;border:1px solid #bfe5cd;color:#14623a;border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center;text-align:left;animation:wlRise .6s var(--wease) both}
+#wlOv .wl-dep[hidden]{display:none}
+#wlOv .wl-dep i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--wok);color:#fff;display:grid;place-items:center;font-style:normal}
+#wlOv .wl-dep i svg{width:18px;height:18px}
+#wlOv .wl-dep>span{flex:1;font-size:14px;line-height:1.5}
+#wlOv .wl-dep b{display:block;font-size:15px}
+#wlOv .wl-dep button{font-size:12px;font-weight:700;text-decoration:underline;color:inherit;padding:4px}
+#wlOv .wl-lbl{display:block;margin-top:26px;font-size:11px;letter-spacing:.22em;color:var(--wg2);font-weight:700}
+#wlOv .wl-code{margin:10px auto 0;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--wi);color:#fff;border-radius:18px;padding:18px 14px}
+#wlOv .wl-code b{font-size:clamp(22px,7vw,30px);letter-spacing:.14em;font-weight:800;direction:ltr;user-select:all;word-break:break-all}
+#wlOv .wl-copy{flex:none;width:36px;height:36px;border-radius:12px;background:#ffffff1f;display:grid;place-items:center;transition:background .25s;color:#fff}
+#wlOv .wl-copy:hover{background:#ffffff33}
+#wlOv .wl-copy svg{width:17px;height:17px}
+#wlOv .wl-bal{margin-top:18px;display:flex;justify-content:space-between;align-items:baseline;border:1px solid var(--wg1);border-radius:16px;padding:14px 18px;background:var(--wbg)}
+#wlOv .wl-bal small{font-size:12px;letter-spacing:.12em;color:var(--wg2);font-weight:700}
+#wlOv .wl-bal strong{font-size:22px;font-weight:800;direction:ltr}
+#wlOv .wl-form{margin-top:22px;text-align:left}
+#wlOv .wl-f{display:block;margin-top:12px}
+#wlOv .wl-f>span{display:block;font-size:11px;letter-spacing:.16em;color:var(--wg2);font-weight:700;margin-bottom:6px}
+#wlOv .wl-f input{width:100%;padding:14px 16px;border-radius:14px;border:1.5px solid var(--wg1);background:#fff;font-weight:600;font-size:15px;transition:border-color .2s,box-shadow .2s;text-align:left}
+#wlOv .wl-f input:focus{outline:0;border-color:var(--wi);box-shadow:0 0 0 4px #0000000f}
+#wlOv .wl-f input:disabled{background:var(--wbg);color:var(--wg2)}
+#wlOv .wl-f input.bad{border-color:var(--wer)}
+#wlOv .wl-amt{position:relative}
+#wlOv .wl-amt input{padding-right:62px}
+#wlOv .wl-amt em{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:var(--wg2);font-weight:700;pointer-events:none}
+#wlOv .wl-send{margin-top:20px;width:100%;padding:16px;border-radius:16px;background:var(--wi);color:#fff;font-weight:700;font-size:15px;letter-spacing:.04em;transition:transform .25s var(--wease),opacity .25s}
+#wlOv .wl-send:hover:not(:disabled){transform:translateY(-2px)}
+#wlOv .wl-send:active:not(:disabled){transform:scale(.98)}
+#wlOv .wl-send:disabled{opacity:.45;cursor:default}
+#wlOv .wl-msg{margin-top:14px;min-height:24px;font-size:14px;line-height:1.6;text-align:center}
+#wlOv .wl-msg.ok{color:var(--wok)}
+#wlOv .wl-msg.er{color:var(--wer)}
+#wlOv .wl-msg.wt{color:var(--wg2)}
+#wlOv .wl-msg svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+#wlOv .wl-wa{margin-top:16px;border:1px solid #bfe5cd;background:#f2fbf6;border-radius:18px;padding:16px;text-align:left;animation:wlRise .6s var(--wease) both}
+#wlOv .wl-wa[hidden]{display:none}
+#wlOv .wl-wa p{font-size:13.5px;line-height:1.6;color:#14623a;font-weight:600}
+#wlOv .wl-wa b{font-weight:800}
+#wlOv .wl-wabtn{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px;border-radius:14px;background:#25d366;color:#052e16;font-weight:800;font-size:15px;transition:transform .25s var(--wease);text-decoration:none}
+#wlOv .wl-wabtn:hover{transform:translateY(-2px)}
+#wlOv .wl-wabtn svg{width:20px;height:20px;flex:none}
+#wlOv .wl-note{margin-top:6px;font-size:12px;color:var(--wg2);font-weight:500;text-align:center}
+@media(prefers-reduced-motion:reduce){#wlOv,#wlOv *{animation:none!important;transition:none!important}}
+</style>
+
+<div id="wlOv" role="dialog" aria-modal="true" aria-labelledby="wlT" aria-hidden="true" dir="ltr" lang="en">
+  <header class="wl-hd">
+    <button type="button" class="wl-back" id="wlBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back to store</button>
+    <span class="wl-brand">VESTRA</span>
+  </header>
+  <main class="wl-main">
+    <section class="wl-card">
+      <h2 class="wl-t" id="wlT">Vestra Wallet</h2>
+      <p class="wl-sub">Choose an amount, send us your code, and we’ll top up your account.</p>
+
+      <div class="wl-dep" id="wlDep" role="status" hidden>
+        <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>
+        <span><b>Deposit successful</b><span id="wlDepTxt"></span></span>
+        <button type="button" id="wlDepX">Dismiss</button>
+      </div>
+
+      <span class="wl-lbl">YOUR CODE</span>
+      <div class="wl-code">
+        <b id="wlCode" aria-live="polite">••••••••</b>
+        <button class="wl-copy" id="wlCopy" type="button" aria-label="Copy code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button>
+      </div>
+
+      <div class="wl-bal"><small>BALANCE</small><strong id="wlBal">—</strong></div>
+
+      <form class="wl-form" id="wlForm" novalidate>
+        <label class="wl-f"><span>YOUR NAME</span><input id="wlName" name="name" type="text" autocomplete="name" maxlength="60" placeholder="Full name" required></label>
+        <label class="wl-f"><span>PHONE NUMBER</span><input id="wlPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="01xxxxxxxxx" dir="ltr" required></label>
+        <label class="wl-f"><span>AMOUNT TO ADD</span><div class="wl-amt"><input id="wlAmount" name="amount" type="number" inputmode="decimal" min="1" max="100000" step="any" placeholder="500" dir="ltr" required><em>EGP</em></div></label>
+        <button class="wl-send" id="wlSend" type="submit">Send Code</button>
+      </form>
+      <p class="wl-msg" id="wlMsg" role="status" aria-live="polite"></p>
+      <div class="wl-wa" id="wlWa" hidden>
+        <p><b>Next step:</b> transfer the amount, then send us the transfer screenshot on WhatsApp so we can charge your account.</p>
+        <a class="wl-wabtn" id="wlWaBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 004.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0012.04 2zm5.8 14.12c-.24.69-1.42 1.32-1.96 1.4-.5.07-1.12.1-1.8-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.7-4.1-4.84-4.29-.14-.19-1.16-1.54-1.16-2.94s.73-2.08.99-2.37c.26-.28.56-.35.75-.35h.54c.17 0 .41-.07.64.49.24.57.81 1.98.88 2.12.07.14.12.31.02.5-.09.19-.14.31-.28.47-.14.17-.3.37-.42.5-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.17-.19.71-.83.9-1.11.19-.28.38-.24.64-.14.26.09 1.66.78 1.94.92.28.14.47.21.54.33.07.12.07.69-.17 1.38z"/></svg>Send screenshot on WhatsApp</a>
+      </div>
+      <p class="wl-note">Keep this code — it identifies your account.</p>
+    </section>
+  </main>
+</div>
+
+<script id="vs-wallet-js">
+(function(){
+"use strict";
+/* Vestra Wallet (merged from balance.html) — same JSONBin store the shop and admin already use */
+var CFG={BIN:"6ae22286ac6210605a59ab23",KEY:"$2a$10$ZP1FOP8MxLnt7Hf82KkOU./6k8KwwdqotzbtR8SsQFpBAnDlZRida"};
+var API="https://api.jsonbin.io/v3/b/"+CFG.BIN;
+var K_CODE="vestra-wallet-code",K_SEEN="vestra-wallet-seen",K_PROF="vestra-wallet-profile",K_NOTI="vestra-wallet-notified";
+var WA_NUM="201133972445"; /* 01133972445 */
+var MSG_PAID="Payment was made using a VESTRA wallet. Thank you for your order.\u2665\uFE0F";
+var MSG_DEP="A certain amount has been deposited into your account.\u2763\uFE0F";
+var CODE_RE=/^VB-[A-Z2-9]{4}-[A-Z2-9]{4}$/;
+var $=function(id){return document.getElementById(id)};
+var ov=$("wlOv");if(!ov)return;
+var codeEl=$("wlCode"),balEl=$("wlBal"),form=$("wlForm"),sendBtn=$("wlSend"),msgEl=$("wlMsg"),copyBtn=$("wlCopy"),
+    nameEl=$("wlName"),phoneEl=$("wlPhone"),amtEl=$("wlAmount"),depEl=$("wlDep"),depTxt=$("wlDepTxt"),waEl=$("wlWa"),waBtn=$("wlWaBtn");
+var code="",busy=false,keyType="access",pendingDeps=[],isOpen=false,timer=0,lastPending=false,lastAt=0,prevFocus=null,filled=false;
+
+/* ---------- storage helpers ---------- */
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function jget(k,def){try{return JSON.parse(store(k)||"null")||def}catch(e){return def}}
+function readCode(){var c=store(K_CODE);return CODE_RE.test(c||"")?c:""}
+
+/* ---------- code: generated once, then remembered on this device ---------- */
+function genCode(){
+  var A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",n=8,out="",buf=new Uint32Array(n);
+  (window.crypto||window.msCrypto).getRandomValues(buf);
+  for(var i=0;i<n;i++)out+=A[buf[i]%A.length];
+  return "VB-"+out.slice(0,4)+"-"+out.slice(4)
+}
+function ensureCode(){
+  code=readCode();
+  if(!code){code=genCode();store(K_CODE,code)}
+  codeEl.textContent=code
+}
+
+/* ---------- JSONBin I/O ---------- */
+function hdr(extra){
+  var h={"Content-Type":"application/json"};
+  h[keyType==="master"?"X-Master-Key":"X-Access-Key"]=CFG.KEY;
+  for(var k in extra)h[k]=extra[k];
+  return h
+}
+function call(url,opt){
+  return fetch(url,opt()).then(function(r){
+    if((r.status===401||r.status===403)&&keyType==="access"){keyType="master";return fetch(url,opt())}
+    return r
+  })
+}
+function readDoc(){
+  return call(API+"/latest",function(){return{headers:hdr({"X-Bin-Meta":"false"}),cache:"no-store"}}).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json()
+  }).then(function(d){
+    if(!d||typeof d!=="object"||Array.isArray(d))throw new Error("Unexpected data");
+    return d
+  })
+}
+function writeDoc(d){
+  return call(API,function(){return{method:"PUT",headers:hdr(),body:JSON.stringify(d)}}).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status)
+  })
+}
+
+/* ---------- state ---------- */
+function mine(d){
+  var l=Array.isArray(d.balanceRequests)?d.balanceRequests:[];
+  return l.filter(function(r){return r&&r.code===code})
+}
+/* balance = charged top-ups minus non-cancelled orders paid with this wallet */
+function balanceOf(d){
+  var b=0;
+  mine(d).forEach(function(r){if(r.status==="charged")b+=+r.amount||0});
+  (Array.isArray(d.orders)?d.orders:[]).forEach(function(o){
+    if(o&&o.payMethod==="wallet"&&o.walletCode===code&&o.status!=="cancelled")b-=+o.total||0
+  });
+  return Math.round(b*100)/100
+}
+function money(n){return (+n||0).toLocaleString("en-US")+" EGP"}
+function setMsg(t,k){
+  msgEl.className="wl-msg "+(k||"");
+  msgEl.innerHTML="";
+  if(k==="ok"){msgEl.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>')}
+  msgEl.appendChild(document.createTextNode(t))
+}
+function lock(on){
+  nameEl.disabled=phoneEl.disabled=amtEl.disabled=on;
+  sendBtn.disabled=on;
+  sendBtn.textContent=on?"Code Sent":"Send Code"
+}
+function waLink(r){
+  var t="Hello VESTRA \uD83D\uDC4B\nI'd like to top up my Vestra Wallet.\n\n"+
+    "Name: "+(r.name||"-")+"\n"+
+    "Phone: "+(r.phone||"-")+"\n"+
+    "Wallet code: "+code+"\n"+
+    "Amount: "+(r.req?(+r.req).toLocaleString("en-US")+" EGP":"-")+"\n\n"+
+    "I'm sending my transfer screenshot below.";
+  return "https://wa.me/"+WA_NUM+"?text="+encodeURIComponent(t)
+}
+function showDeposits(l){
+  var seen=jget(K_SEEN,[]);
+  pendingDeps=l.filter(function(r){return r.status==="charged"&&seen.indexOf(r.id)<0});
+  if(!pendingDeps.length){depEl.hidden=true;return}
+  var sum=pendingDeps.reduce(function(a,r){return a+(+r.amount||0)},0);
+  depTxt.textContent=money(sum)+" has been deposited to your account.";
+  depEl.hidden=false
+}
+$("wlDepX").addEventListener("click",function(){
+  var seen=jget(K_SEEN,[]);
+  pendingDeps.forEach(function(r){seen.push(r.id)});
+  store(K_SEEN,JSON.stringify(seen.slice(-50)));
+  depEl.hidden=true;pendingDeps=[]
+});
+function apply(d){
+  var l=mine(d),pr=l.filter(function(r){return r.status==="pending"})[0],pend=!!pr;
+  lastPending=pend;updatePoll();
+  balEl.textContent=money(balanceOf(d));
+  showDeposits(l);
+  if(pend){
+    lock(true);
+    waBtn.href=waLink(pr);waEl.hidden=false;
+    setMsg("Code sent. Your account will be charged soon.","ok")
+  }else if(!busy){
+    lock(false);waEl.hidden=true;
+    if(msgEl.classList.contains("ok"))setMsg("","")
+  }
+}
+
+/* ---------- notifications (system notification from the app, in-page toast as fallback) ---------- */
+var toastEl=null,toastT=0;
+function toast(text){
+  try{
+    if(toastEl&&toastEl.parentNode)toastEl.parentNode.removeChild(toastEl);
+    clearTimeout(toastT);
+    var el=document.createElement("div");el.setAttribute("role","status");
+    el.style.cssText="position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:100001;width:min(92vw,420px);background:#080808;color:#fff;border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 18px 50px #0006;font:600 14px/1.5 Outfit,system-ui,sans-serif;direction:ltr;text-align:left";
+    var ic=document.createElement("span");ic.style.cssText="flex:none;width:34px;height:34px;border-radius:50%;background:#1f9d57;display:grid;place-items:center";ic.textContent="\u2713";
+    var tx=document.createElement("span");tx.style.cssText="flex:1";tx.textContent=text;
+    var x=document.createElement("button");x.type="button";x.setAttribute("aria-label","Close");x.textContent="\u00D7";
+    x.style.cssText="color:#fff;font-size:20px;line-height:1;padding:4px;background:none;border:0;cursor:pointer";
+    var kill=function(){clearTimeout(toastT);if(el.parentNode)el.parentNode.removeChild(el)};
+    x.onclick=kill;
+    el.appendChild(ic);el.appendChild(tx);el.appendChild(x);
+    document.body.appendChild(el);toastEl=el;toastT=setTimeout(kill,7000)
+  }catch(e){}
+}
+function push(title,body,tag,ask){
+  var p;
+  try{p=window.vsNotify?window.vsNotify(title,body,tag,ask):Promise.resolve(false)}catch(e){p=Promise.resolve(false)}
+  return Promise.resolve(p).then(function(ok){if(!ok)toast(body)},function(){toast(body)})
+}
+/* the customer paid with the wallet: called by checkout right after the order is saved */
+window.vsWalletPaid=function(){return push("VESTRA Wallet",MSG_PAID,"vestra-wallet-paid",true)};
+/* a top-up was charged by the admin: tell the customer once per deposit */
+function announce(d){
+  var l=mine(d),seen=jget(K_SEEN,[]),noti=jget(K_NOTI,[]);
+  var fresh=l.filter(function(r){return r.status==="charged"&&seen.indexOf(r.id)<0&&noti.indexOf(r.id)<0});
+  if(!fresh.length)return;
+  fresh.forEach(function(r){noti.push(r.id)});
+  store(K_NOTI,JSON.stringify(noti.slice(-50)));
+  push("VESTRA Wallet",MSG_DEP,"vestra-wallet-dep",false)
+}
+
+/* ---------- sync: one read feeds the screen, the deposit notice and the polling state ---------- */
+function updatePoll(){
+  var want=isOpen||lastPending;
+  if(want&&!timer){timer=setInterval(function(){if(!document.hidden&&!busy)sync(true)},30000)}
+  else if(!want&&timer){clearInterval(timer);timer=0}
+}
+function sync(quiet){
+  var c=readCode();if(c)code=c;
+  if(!code)return Promise.resolve();
+  lastAt=Date.now();
+  return readDoc().then(function(d){
+    announce(d);
+    lastPending=mine(d).some(function(r){return r.status==="pending"});
+    if(isOpen)apply(d);else updatePoll();
+    return d
+  }).catch(function(){
+    if(isOpen&&!quiet)balEl.textContent="\u2014"
+  })
+}
+
+/* ---------- open / close ---------- */
+function open(){
+  if(isOpen)return;
+  isOpen=true;prevFocus=document.activeElement;
+  ensureCode();
+  if(!filled){
+    filled=true;
+    var prof=jget(K_PROF,{});
+    if(prof.name)nameEl.value=prof.name;
+    if(prof.phone)phoneEl.value=prof.phone
+  }
+  ov.classList.add("on");ov.setAttribute("aria-hidden","false");
+  document.documentElement.style.overflow="hidden";
+  ov.scrollTop=0;
+  try{if(!(history.state&&history.state.wl))history.pushState({wl:1},"","#wallet")}catch(e){}
+  setTimeout(function(){try{$("wlBack").focus({preventScroll:true})}catch(e){}},60);
+  updatePoll();sync(false)
+}
+function shut(){
+  if(!isOpen)return;
+  isOpen=false;
+  ov.classList.remove("on");ov.setAttribute("aria-hidden","true");
+  document.documentElement.style.overflow="";
+  updatePoll();
+  try{window.dispatchEvent(new CustomEvent("vestra-wallet-closed"))}catch(e){}
+  try{if(prevFocus&&prevFocus.focus)prevFocus.focus({preventScroll:true})}catch(e){}
+}
+function close(){
+  if(!isOpen)return;
+  try{if(history.state&&history.state.wl){history.back();return}}catch(e){}
+  shut()
+}
+addEventListener("popstate",function(){if(isOpen)shut()});
+$("wlBack").addEventListener("click",close);
+document.addEventListener("keydown",function(e){
+  if(isOpen&&(e.key==="Escape"||e.key==="Esc")){e.stopImmediatePropagation();e.preventDefault();close()}
+},true);
+document.addEventListener("click",function(e){
+  var a=e.target&&e.target.closest?e.target.closest("[data-wl-open]"):null;
+  if(!a)return;
+  e.preventDefault();open()
+},true);
+window.vsWallet={open:open,close:close};
+
+/* ---------- send ---------- */
+function cleanPhone(v){
+  v=String(v||"").trim();var plus=v.charAt(0)==="+";
+  v=v.replace(/\D/g,"");
+  return (plus?"+":"")+v
+}
+function bad(el,on){el.classList.toggle("bad",!!on)}
+[nameEl,phoneEl,amtEl].forEach(function(el){el.addEventListener("input",function(){bad(el,false)})});
+
+form.addEventListener("submit",function(e){
+  e.preventDefault();
+  if(busy||sendBtn.disabled)return;
+  var name=nameEl.value.replace(/\s+/g," ").trim(),
+      phone=cleanPhone(phoneEl.value),
+      digits=phone.replace(/\D/g,""),
+      amount=Math.round(parseFloat(amtEl.value)*100)/100;
+  var okName=name.length>=2,okPhone=digits.length>=10&&digits.length<=15,okAmt=isFinite(amount)&&amount>=1&&amount<=100000;
+  bad(nameEl,!okName);bad(phoneEl,!okPhone);bad(amtEl,!okAmt);
+  if(!okName)return setMsg("Please enter your name.","er"),nameEl.focus();
+  if(!okPhone)return setMsg("Please enter a valid phone number.","er"),phoneEl.focus();
+  if(!okAmt)return setMsg("Please enter the amount you want to add (1 \u2013 100,000 EGP).","er"),amtEl.focus();
+
+  busy=true;sendBtn.disabled=true;sendBtn.textContent="Sending\u2026";setMsg("","");
+  store(K_PROF,JSON.stringify({name:name,phone:phone}));
+  readDoc().then(function(d){
+    if(mine(d).some(function(r){return r.status==="pending"}))return d; /* already waiting — don't duplicate */
+    var list=Array.isArray(d.balanceRequests)?d.balanceRequests:[];
+    list.push({id:"br"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),code:code,name:name,phone:phone,req:amount,at:Date.now(),status:"pending"});
+    d.balanceRequests=list;
+    d.at=Date.now();
+    return writeDoc(d).then(function(){return d})
+  }).then(function(d){
+    busy=false;amtEl.value="";apply(d)
+  }).catch(function(){
+    busy=false;lock(false);
+    setMsg("Couldn't send your code. Please check your connection and try again.","er")
+  })
+});
+
+/* ---------- copy ---------- */
+copyBtn.addEventListener("click",function(){
+  var done=function(){copyBtn.setAttribute("aria-label","Copied");setTimeout(function(){copyBtn.setAttribute("aria-label","Copy code")},1600);setMsg("Code copied.","wt")};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(done,function(){})}
+  else{var t=document.createElement("textarea");t.value=code;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();try{document.execCommand("copy");done()}catch(e){}document.body.removeChild(t)}
+});
+
+/* ---------- background check: deposits reach the customer even when the wallet screen is closed ---------- */
+setTimeout(function(){sync(true)},700);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&!busy&&Date.now()-lastAt>15000)sync(true)});
+})();
 </script>
 </body>
 </html>
