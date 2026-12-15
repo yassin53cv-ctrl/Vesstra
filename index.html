@@ -1943,7 +1943,7 @@ function vsSaveCustomer(o){
  try{
   const pr=vsJ(VS_PROF_K,null)||{};vsSet(VS_PROF_K,{name:o.name||pr.name||"",phone:o.phone||pr.phone||"",email:o.email||pr.email||"",gov:o.gov||pr.gov||"",addr:o.addr||pr.addr||""});
   const list=vsJ(VS_ORD_K,[]).filter(x=>x&&String(x.id)!==String(o.id));
-  list.unshift({...o,status:o.status||"new"});
+  list.unshift({...o,status:o.status||"new"});try{window.vsPayLog&&window.vsPayLog(o)}catch(_){}
   vsSet(VS_ORD_K,list.slice(0,30));
  }catch(e){}
  try{vsDrSync()}catch(e){}
@@ -4590,6 +4590,45 @@ try{renderCart()}catch(e){}
 #wlOv .wl-cf-yes{background:var(--wi);color:#fff}
 #wlOv .wl-cf-yes:disabled{opacity:.6}
 #wlOv .wl-cf-no{background:#eee;color:var(--wi)}
+
+/* ---- Wallet / My payments tabs ---- */
+#wlOv.on .wl-tabs{animation:wlIn .55s var(--wease) .1s backwards}
+#wlOv .wl-tabs{position:relative;width:calc(100% - 20px);max-width:440px;margin:2px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#e8e8e8;border-radius:18px}
+#wlOv .wl-tabs::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 6px);border-radius:14px;background:var(--wi);transition:transform .45s var(--wease);box-shadow:0 8px 18px -10px #000a}
+#wlOv .wl-tabs[data-on=p]::before{transform:translateX(calc(100% + 4px))}
+#wlOv .wl-tab{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px;border-radius:14px;font-weight:700;font-size:14px;color:var(--wg2);transition:color .3s}
+#wlOv .wl-tab svg{width:17px;height:17px;flex:none}
+#wlOv .wl-tab[aria-selected=true]{color:#fff}
+#wlOv .wl-tab b{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#0000001a;font-size:11px;line-height:20px;text-align:center}
+#wlOv .wl-tab[aria-selected=true] b{background:#ffffff2e}
+#wlOv .wl-tab b[hidden]{display:none}
+#wlOv .wl-pane[hidden]{display:none}
+#wlOv .wl-pane.in{animation:wlIn2 .45s var(--wease) both}
+#wlOv .wl-ptot{margin-top:20px;background:var(--wi);color:#fff;border-radius:20px;padding:20px 16px;text-align:center;position:relative;overflow:hidden}
+#wlOv .wl-ptot::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-80px;bottom:-120px;border:1px solid #ffffff14;box-shadow:0 0 0 34px #ffffff07;pointer-events:none}
+#wlOv .wl-ptot small{display:block;font-size:11px;letter-spacing:.2em;opacity:.65;font-weight:700}
+#wlOv .wl-ptot strong{display:block;margin-top:4px;font-size:clamp(28px,9vw,36px);font-weight:800;line-height:1.2;direction:ltr;font-variant-numeric:tabular-nums}
+#wlOv .wl-ptot span{display:block;margin-top:6px;font-size:13px;opacity:.72;font-weight:500}
+#wlOv .wl-ph{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 2px;font-size:11px;letter-spacing:.18em;color:var(--wg2);font-weight:700;text-align:left}
+#wlOv .wl-pclr{font-size:12px;letter-spacing:0;font-weight:700;color:var(--wer);padding:6px 4px}
+#wlOv .wl-pi{margin-top:10px;border:1px solid var(--wg1);border-radius:18px;padding:14px;background:#fff;text-align:left;animation:wlRise .5s var(--wease) both}
+#wlOv .wl-pi-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#wlOv .wl-pi-id{font-weight:800;font-size:14px;direction:ltr;word-break:break-all}
+#wlOv .wl-pi-d{font-size:12px;color:var(--wg2);font-weight:500;margin-top:1px}
+#wlOv .wl-pi-amt{font-weight:800;font-size:17px;direction:ltr;white-space:nowrap;font-variant-numeric:tabular-nums}
+#wlOv .wl-pi.cx .wl-pi-amt{text-decoration:line-through;color:var(--wg2)}
+#wlOv .wl-pi-its{margin-top:8px;font-size:13px;line-height:1.55;color:#333;font-weight:500}
+#wlOv .wl-pi-bot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
+#wlOv .wl-pi-tags{display:flex;flex-wrap:wrap;gap:6px}
+#wlOv .wl-pm,#wlOv .wl-ps{font-size:12px;font-weight:700;border-radius:20px;padding:4px 10px}
+#wlOv .wl-pm{background:var(--wbg)}
+#wlOv .wl-ps{background:#eaf7ef;color:#14623a}
+#wlOv .wl-ps.cx{background:#fdecec;color:var(--wer)}
+#wlOv .wl-pdel{flex:none;width:36px;height:36px;border-radius:12px;background:#fdecec;color:var(--wer);display:grid;place-items:center;transition:transform .25s var(--wease)}
+#wlOv .wl-pdel:active{transform:scale(.92)}
+#wlOv .wl-pdel svg{width:17px;height:17px}
+#wlOv .wl-pe{padding:38px 12px 12px;text-align:center;color:var(--wg2);font-size:14px;font-weight:500;line-height:1.6}
+#wlOv .wl-pe svg{display:block;margin:0 auto 12px;width:42px;height:42px;opacity:.35}
 @media(prefers-reduced-motion:reduce){#wlOv,#wlOv *,#wlOv .wl-cc::after{animation:none!important;transition:none!important}}
 </style>
 
@@ -4598,8 +4637,13 @@ try{renderCart()}catch(e){}
     <button type="button" class="wl-back" id="wlBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back to store</button>
     <span class="wl-brand">VESTRA</span>
   </header>
+  <div class="wl-tabs" id="wlTabs" role="tablist" data-on="w">
+    <button type="button" class="wl-tab" id="wlTabW" role="tab" aria-selected="true" aria-controls="wlPaneW"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><path d="M16 14.5h2"/></svg>Wallet</button>
+    <button type="button" class="wl-tab" id="wlTabP" role="tab" aria-selected="false" aria-controls="wlPaneP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 011 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 011-1z"/><path d="M9.5 8h5M9.5 12h5"/></svg>My payments<b id="wlPayN" hidden>0</b></button>
+  </div>
   <main class="wl-main">
     <section class="wl-card">
+      <div class="wl-pane" id="wlPaneW" role="tabpanel" aria-labelledby="wlTabW">
       <h2 class="wl-t" id="wlT">Vestra Wallet</h2>
       <p class="wl-sub">Choose an amount, send us your code, and we’ll top up your account.</p>
 
@@ -4630,8 +4674,22 @@ try{renderCart()}catch(e){}
         <a class="wl-wabtn" id="wlWaBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 004.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91A9.85 9.85 0 0012.04 2zm5.8 14.12c-.24.69-1.42 1.32-1.96 1.4-.5.07-1.12.1-1.8-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.7-4.1-4.84-4.29-.14-.19-1.16-1.54-1.16-2.94s.73-2.08.99-2.37c.26-.28.56-.35.75-.35h.54c.17 0 .41-.07.64.49.24.57.81 1.98.88 2.12.07.14.12.31.02.5-.09.19-.14.31-.28.47-.14.17-.3.37-.42.5-.14.14-.28.29-.12.57.16.28.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.22 1.37.28.14.44.12.6-.07.17-.19.71-.83.9-1.11.19-.28.38-.24.64-.14.26.09 1.66.78 1.94.92.28.14.47.21.54.33.07.12.07.69-.17 1.38z"/></svg>Send screenshot on WhatsApp</a>
       </div>
       <p class="wl-note">Keep this code — it identifies your account.</p>
+      </div>
+      <div class="wl-pane" id="wlPaneP" role="tabpanel" aria-labelledby="wlTabP" hidden>
+        <h2 class="wl-t">My payments</h2>
+        <p class="wl-sub">Everything you’ve paid on VESTRA, in one place.</p>
+        <div id="wlPayBody"></div>
+      </div>
     </section>
   </main>
+  <div class="wl-cf" id="wlPcf" role="alertdialog" aria-modal="true" aria-labelledby="wlPcfT" hidden>
+    <div class="wl-cf-box">
+      <h3 id="wlPcfT">Delete this payment?</h3>
+      <p id="wlPcfP">It will only be removed from your history on this device. Your order itself is not affected.</p>
+      <button type="button" class="wl-cf-yes" id="wlPcfYes">Yes, delete</button>
+      <button type="button" class="wl-cf-no" id="wlPcfNo">No, keep it</button>
+    </div>
+  </div>
   <div class="wl-cf" id="wlCf" role="alertdialog" aria-modal="true" aria-labelledby="wlCfT" hidden>
     <div class="wl-cf-box">
       <h3 id="wlCfT">Show your balance?</h3>
@@ -4835,6 +4893,7 @@ function open(){
   isOpen=true;prevFocus=document.activeElement;
   revealed=false;hideBal=false;cfEl.hidden=true;paintBal();
   ensureCode();
+  setTab("w",true);
   if(!filled){
     filled=true;
     var prof=jget(K_PROF,{});
@@ -4854,7 +4913,7 @@ function open(){
 }
 function shut(){
   if(!isOpen)return;
-  isOpen=false;revealed=false;hideBal=false;cfEl.hidden=true;paintBal();
+  isOpen=false;revealed=false;hideBal=false;cfEl.hidden=true;if(pcfEl)pcfEl.hidden=true;paintBal();
   ov.classList.remove("on");ov.setAttribute("aria-hidden","true");
   document.documentElement.style.overflow="";
   updatePoll();
@@ -4869,7 +4928,7 @@ function close(){
 addEventListener("popstate",function(){if(isOpen)shut()});
 $("wlBack").addEventListener("click",close);
 document.addEventListener("keydown",function(e){
-  if(isOpen&&(e.key==="Escape"||e.key==="Esc")){e.stopImmediatePropagation();e.preventDefault();if(!cfEl.hidden){if(!busy)cfEl.hidden=true;return}close()}
+  if(isOpen&&(e.key==="Escape"||e.key==="Esc")){e.stopImmediatePropagation();e.preventDefault();if(pcfEl&&!pcfEl.hidden){pcfEl.hidden=true;return}if(!cfEl.hidden){if(!busy)cfEl.hidden=true;return}close()}
 },true);
 document.addEventListener("click",function(e){
   var a=e.target&&e.target.closest?e.target.closest("[data-wl-open]"):null;
@@ -4949,6 +5008,99 @@ copyBtn.addEventListener("click",function(){
 
 /* ---------- background check: deposits reach the customer even when the wallet screen is closed ---------- */
 setTimeout(function(){sync(true)},700);
+
+/* ---------- My payments: full history kept on this device, with total + delete ---------- */
+var K_PAY="vestra-my-payments",K_PAYDEL="vestra-my-payments-del",K_ORD="vestra-my-orders";
+var pcfEl=$("wlPcf"),pcfYes=$("wlPcfYes"),pcfNo=$("wlPcfNo"),payBody=$("wlPayBody"),payN=$("wlPayN"),tabsEl=$("wlTabs"),paneW=$("wlPaneW"),paneP=$("wlPaneP"),tabW=$("wlTabW"),tabP=$("wlTabP"),curTab="w",pendDel=null;
+var STL={new:"Received",confirmed:"Confirmed",shipped:"Shipped",delivered:"Delivered",cancelled:"Cancelled"};
+var PML={cod:"Cash on Delivery",wallet:"Vestra Wallet",vodafone:"Vodafone Cash",instapay:"InstaPay",meeza:"Meeza Card",mastercard:"Mastercard Transfer"};
+function lj(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}}
+function ls2(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function h(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toEntry(o){
+  var its=Array.isArray(o.items)?o.items:[];
+  return{id:String(o.id),at:+o.at||Date.now(),total:+o.total||0,method:o.payLabel||PML[o.payMethod]||o.payMethod||"",
+    items:its.map(function(i){return{nm:String(i.nm||"VESTRA"),q:+i.q||1}}),status:String(o.status||"new")}
+}
+/* merge: ledger (own history) + orders saved on this device; ids deleted here never come back */
+function payList(){
+  var led=lj(K_PAY,[]),del=lj(K_PAYDEL,[]),have={},changed=false;
+  if(!Array.isArray(led))led=[];if(!Array.isArray(del))del=[];
+  led.forEach(function(e){if(e)have[e.id]=e});
+  var ords=[];try{ords=(typeof window.vsJ==="function"?window.vsJ(K_ORD,[]):lj(K_ORD,[]))||[]}catch(e){ords=lj(K_ORD,[])}
+  (Array.isArray(ords)?ords:[]).forEach(function(o){
+    if(!o||o.id==null)return;var id=String(o.id);
+    if(del.indexOf(id)>=0)return;
+    if(!have[id]){var e=toEntry(o);led.push(e);have[id]=e;changed=true}
+    else if(o.status&&have[id].status!==String(o.status)){have[id].status=String(o.status);changed=true}
+  });
+  if(changed)ls2(K_PAY,led.slice(-500));
+  return led.filter(Boolean).sort(function(a,b){return b.at-a.at})
+}
+window.vsPayLog=function(o){try{
+  if(!o||o.id==null)return;var id=String(o.id),del=lj(K_PAYDEL,[]);
+  if(Array.isArray(del)&&del.indexOf(id)>=0)return;
+  var led=lj(K_PAY,[]);if(!Array.isArray(led))led=[];
+  led=led.filter(function(e){return e&&e.id!==id});led.push(toEntry(o));ls2(K_PAY,led.slice(-500));
+  paintPayN();if(isOpen&&curTab==="p")renderPay()
+}catch(e){}};
+function fdate(t){var d=new Date(+t);if(isNaN(d))return"";return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
+function paintPayN(){var n=payList().length;payN.textContent=n>99?"99+":String(n);payN.hidden=!n}
+function renderPay(){
+  var l=payList(),paid=l.filter(function(e){return e.status!=="cancelled"}),tot=paid.reduce(function(a,e){return a+(+e.total||0)},0);
+  paintPayN();
+  if(!l.length){
+    payBody.innerHTML='<div class="wl-pe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a1 1 0 011 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 011-1z"/><path d="M9.5 8h5M9.5 12h5"/></svg>No payments yet.<br>Your orders will show up here after you check out.</div>';
+    return
+  }
+  var first=l[l.length-1].at;
+  var html='<div class="wl-ptot"><small>TOTAL PAID</small><strong>'+h(money(tot))+'</strong><span>'+paid.length+(paid.length===1?" payment":" payments")+' · since '+h(fdate(first))+'</span></div>'+
+    '<div class="wl-ph"><span>HISTORY</span><button type="button" class="wl-pclr" id="wlPayClr">Clear all</button></div>';
+  l.forEach(function(e,i){
+    var cx=e.status==="cancelled",its=(e.items||[]).map(function(x){return h(x.nm)+(x.q>1?" × "+x.q:"")}).join("<br>");
+    html+='<article class="wl-pi'+(cx?" cx":"")+'" style="animation-delay:'+Math.min(i,8)*.05+'s">'+
+      '<div class="wl-pi-top"><div><div class="wl-pi-id">'+h(e.id)+'</div><div class="wl-pi-d">'+h(fdate(e.at))+'</div></div><div class="wl-pi-amt">'+h(money(e.total))+'</div></div>'+
+      (its?'<div class="wl-pi-its">'+its+'</div>':'')+
+      '<div class="wl-pi-bot"><div class="wl-pi-tags">'+(e.method?'<span class="wl-pm">'+h(e.method)+'</span>':'')+'<span class="wl-ps'+(cx?' cx':'')+'">'+h(STL[e.status]||"Received")+'</span></div>'+
+      '<button type="button" class="wl-pdel" data-pdel="'+h(e.id)+'" aria-label="Delete payment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button></div></article>'
+  });
+  payBody.innerHTML=html
+}
+function setTab(k,quiet){
+  curTab=k;var p=k==="p";
+  tabsEl.setAttribute("data-on",k);
+  tabW.setAttribute("aria-selected",p?"false":"true");tabP.setAttribute("aria-selected",p?"true":"false");
+  paneW.hidden=p;paneP.hidden=!p;
+  if(p)renderPay();
+  if(!quiet){var pn=p?paneP:paneW;pn.classList.remove("in");void pn.offsetWidth;pn.classList.add("in");ov.scrollTop=0}
+}
+tabW.addEventListener("click",function(){if(curTab!=="w")setTab("w")});
+tabP.addEventListener("click",function(){if(curTab!=="p")setTab("p")});
+function askDel(id){
+  pendDel=id;
+  $("wlPcfT").textContent=id==="*"?"Clear all payments?":"Delete this payment?";
+  $("wlPcfP").textContent=id==="*"?"Your whole payment history will be removed from this device. Your orders themselves are not affected.":"It will only be removed from your history on this device. Your order itself is not affected.";
+  pcfEl.hidden=false;try{pcfNo.focus({preventScroll:true})}catch(e){}
+}
+payBody.addEventListener("click",function(e){
+  var d=e.target.closest?e.target.closest("[data-pdel]"):null;
+  if(d){askDel(d.getAttribute("data-pdel"));return}
+  if(e.target.closest&&e.target.closest("#wlPayClr"))askDel("*")
+});
+pcfNo.addEventListener("click",function(){pcfEl.hidden=true;pendDel=null});
+pcfEl.addEventListener("click",function(e){if(e.target===pcfEl){pcfEl.hidden=true;pendDel=null}});
+pcfYes.addEventListener("click",function(){
+  if(pendDel==null)return;
+  var led=payList(),del=lj(K_PAYDEL,[]);if(!Array.isArray(del))del=[];
+  var all=pendDel==="*",gone=all?led.map(function(x){return x.id}):[pendDel];
+  gone.forEach(function(id){if(del.indexOf(id)<0)del.push(id)});
+  ls2(K_PAYDEL,del.slice(-500));
+  ls2(K_PAY,led.filter(function(x){return gone.indexOf(x.id)<0}));
+  pcfEl.hidden=true;pendDel=null;renderPay();
+  toast(all?"Payment history cleared":"Payment removed from your history")
+});
+setTimeout(paintPayN,300);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&isOpen&&curTab==="p")renderPay()});
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&!busy&&Date.now()-lastAt>15000)sync(true)});
 })();
 </script>
