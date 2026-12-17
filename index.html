@@ -1366,6 +1366,16 @@ html.is-app .card .sw,html.is-app .card .sz{padding-inline:4px}
 html.is-app .card .btn.mini{width:100%;justify-content:center;border-radius:14px;padding:11px 14px;margin-top:auto}
 html.is-app .card:active .art{transform:scale(.985);transition:transform .2s}
 </style>
+<style id="vx-extra-css">
+/* ===== Notify me (نبّهني) ===== */
+.vx-nb{position:absolute;top:8px;inset-inline-end:54px;z-index:4;width:38px;height:38px;border-radius:50%;border:1px solid #000;background:#fff;color:#000;display:grid;place-items:center;cursor:pointer;transition:background .3s,color .3s,transform .3s}
+.vx-nb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vx-nb:hover,.vx-nb[aria-pressed=true]{background:#000;color:#fff}
+.vx-nb[aria-pressed=true] svg{fill:currentColor}
+.vx-pnt[aria-pressed=true]{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
+.vx-pnt[aria-pressed=true] svg{fill:currentColor}
+.vx-nt[aria-pressed=true]{background:#0a0a0a;color:#fff;border-style:solid}
+</style>
 </head>
 <body>
 <nav class="dock" aria-label="Main">
@@ -3193,8 +3203,9 @@ function decor(){
   if(inBag)bot.push(`<span class="vx-b bag">${tr("في السلة","In bag")} ×${inBag}</span>`);
   if(hasStock(p)&&p.stock>0&&p.stock<=3)bot.push(`<span class="vx-b low">${tr(`باقي ${p.stock} بس`,`Only ${p.stock} left`)}</span>`);
   art_.append(mk("div","vx-bdgs vx-dec",`<div class="vx-bt">${top.slice(0,2).join("")}</div><div class="vx-bb">${bot.join("")}</div>`));
-  if(soldOut){const add_=Q("[data-add]",c);if(add_)add_.after(mk("button","vx-nt vx-dec",tr("نبهني لما يرجع","Notify me when back")));Q(".vx-nt",c).dataset.id=p.id;Q(".vx-nt",c).dataset.vx="notify"}
- })}
+  if(soldOut){const add_=Q("[data-add]",c);if(add_)add_.after(mk("button","vx-nt vx-dec",tr("نبّهني لما يرجع","Notify me when back")));Q(".vx-nt",c).dataset.id=p.id;Q(".vx-nt",c).dataset.vx="notify"}
+  const nb=mk("button","vx-nb vx-dec",svg("bell"));nb.type="button";nb.setAttribute("aria-label",ntTxt(p,false));nb.title=ntTxt(p,false);nb.onclick=e=>{e.stopPropagation();ntToggle(p.id)};c.append(nb);
+ });ntPaint();safe(ntCheck)()}
 
 /* ---------- 17 favorites sheet (dock) ---------- */
 function dockFav(){
@@ -3221,7 +3232,7 @@ function vxPD(){
   let h="";
   if(d)h+=`<div class="vx-sv">${tr("وفّرت","You save")} ${money(oldPrice(p)-p.p)} (${d}%)</div>`;
   if(hasStock(p)&&p.stock>0&&p.stock<=3)h+=`<div class="vx-lw">${tr(`باقي ${p.stock} قطعة بس`,`Only ${p.stock} left in stock`)}</div>`;
-  h+=`<div class="vx-acts"><button type="button" class="vx-pill vx-pfav" data-vx="pfav" aria-pressed="${fav}">${svg("heart")}<span>${tr("المفضلة","Favorite")}</span></button><button type="button" class="vx-pill" data-vx="ask">${svg("chat")}<span>${tr("اسأل على واتساب","Ask on WhatsApp")}</span></button><button type="button" class="vx-pill" data-vx="guide">${svg("ruler")}<span>${tr("جدول المقاسات","Size guide")}</span></button></div><div class="vx-dv"></div>`;
+  h+=`<div class="vx-acts"><button type="button" class="vx-pill vx-pfav" data-vx="pfav" aria-pressed="${fav}">${svg("heart")}<span>${tr("المفضلة","Favorite")}</span></button><button type="button" class="vx-pill" data-vx="ask">${svg("chat")}<span>${tr("اسأل على واتساب","Ask on WhatsApp")}</span></button><button type="button" class="vx-pill" data-vx="guide">${svg("ruler")}<span>${tr("جدول المقاسات","Size guide")}</span></button><button type="button" class="vx-pill vx-pnt" data-vx="nfy" data-id="${p.id}" aria-pressed="${ntOn(p.id)}">${svg("bell")}<span>${ntTxt(p,ntOn(p.id))}</span></button></div><div class="vx-dv"></div>`;
   h+=`<details class="vx-q"><summary>${tr("الشحن والاسترجاع","Shipping & returns")}</summary><p>${esc(t("shipD"))}</p></details><details class="vx-q"><summary>${tr("طرق الدفع","Payment methods")}</summary><p>${esc(PM.filter(([k])=>{try{return pmInfo(k).avail}catch(e){return false}}).map(([k])=>payName(k)).join(L=="ar"?"، ":", ")||"—")}</p></details>`;
   w.innerHTML=h;const aw=Q("[data-add]",right);const holder=aw&&aw.parentElement;holder?holder.after(w):right.append(w);deliveryBox(Q(".vx-dv",w))}
  stickyBar(pdc,p)}
@@ -3347,7 +3358,7 @@ document.addEventListener("click",e=>{
   else if(k==="unfav"){FAV.toggle(id);openFavs()}
   else if(k==="pfav"){FAV.toggle(curPid)}
   else if(k==="ask"){const p=P.find(x=>x.id==curPid);if(p)waOpen(tr(`مرحباً VESTRA، عندي سؤال عن ${nm(p)}\n${pLink(p.id)}`,`Hi VESTRA, I have a question about ${nm(p)}\n${pLink(p.id)}`))}
-  else if(k==="notify"){const p=P.find(x=>x.id==id);if(p)waOpen(tr(`مرحباً VESTRA، نبهوني لما ${nm(p)} يرجع متوفر.\n${pLink(p.id)}`,`Hi VESTRA, please let me know when ${nm(p)} is back in stock.\n${pLink(p.id)}`))}
+  else if(k==="notify"||k==="nfy"){ntToggle(id||curPid)}
   else if(k==="wa"){const p=Q("#pd.open")&&P.find(x=>x.id==curPid);waOpen(p?tr(`مرحباً VESTRA، عايز أستفسر عن ${nm(p)}\n${pLink(p.id)}`,`Hi VESTRA, I would like to ask about ${nm(p)}\n${pLink(p.id)}`):tr("مرحباً VESTRA 👋","Hi VESTRA 👋"))}
   else if(k==="waorder"){waOrder()}
   else if(k==="stkadd"){const b=Q("#pdc [data-add]");b&&b.click()}
@@ -3359,6 +3370,39 @@ document.addEventListener("click",e=>{
   else{ss("vx-code",null);fb.className="vx-fb bad";fb.textContent=tr("الكود غير صحيح","Code not found")}
   vxCart()}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches&&e.target.matches("[data-vx=open]"))openPD(+e.target.dataset.id)});
+
+/* ---------- notify me (نبّهني): back-in-stock + price-drop alerts ---------- */
+IC.bell='<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 003.4 0"/>';
+const NTK="vx-notify";
+const ntAll=()=>{const v=ls2(NTK,{});return v&&typeof v=="object"&&!Array.isArray(v)?v:{}};
+const ntOut=p=>!!p&&((hasStock(p)&&p.stock<=0)||(!!p.oos&&(!p.backAt||p.backAt>Date.now())));
+const ntOn=id=>!!ntAll()[id];
+const ntTxt=(p,on)=>on?tr("هنبّهك ✓","We'll notify you ✓"):ntOut(p)?tr("نبّهني لما يرجع","Notify me when back"):tr("نبّهني لو السعر نزل","Notify me on price drop");
+function ntPaint(){
+ QA(".vx-pnt").forEach(b=>{const p=P.find(x=>x.id==b.dataset.id);if(!p)return;const on=ntOn(b.dataset.id);b.setAttribute("aria-pressed",on);const s=Q("span",b);if(s)s.textContent=ntTxt(p,on)});
+ QA("#grid .card[data-id]").forEach(c=>{const p=P.find(x=>x.id==c.dataset.id);if(!p)return;const on=ntOn(c.dataset.id);
+  QA(".vx-nb,.vx-nt",c).forEach(b=>{b.setAttribute("aria-pressed",on);if(b.classList.contains("vx-nt"))b.textContent=ntTxt(p,on)})})}
+function ntToggle(id){
+ const p=P.find(x=>x.id==id);if(!p)return;
+ const all=ntAll();
+ if(all[id]){delete all[id];sv2(NTK,all);toast(tr("اتلغى التنبيه","Alert removed"))}
+ else{all[id]={p:+p.p||0,o:ntOut(p)?1:0,t:Date.now()};sv2(NTK,all);
+  toast(ntOut(p)?tr("تمام — هنبّهك أول ما يرجع متوفر","Done — we'll notify you when it's back"):tr("تمام — هنبّهك لو السعر نزل","Done — we'll notify you if the price drops"));
+  try{if("Notification" in window&&Notification.permission=="default")Notification.requestPermission()}catch(e){}}
+ ntPaint()}
+function ntCheck(){
+ if(!Array.isArray(ALL)||SH||Q("#drawer.open")||Q("dialog[open]"))return;
+ const all=ntAll(),hits=[];
+ Object.keys(all).forEach(id=>{const p=P.find(x=>x.id==id),e=all[id];if(!p||!e)return;
+  if(e.o){if(!ntOut(p))hits.push([p,"back",e.p])}
+  else if((+p.p||0)>0&&(+p.p||0)<(+e.p||0))hits.push([p,"drop",e.p])});
+ if(!hits.length)return;
+ hits.forEach(h=>{delete all[h[0].id]});sv2(NTK,all);ntPaint();
+ const msg=h=>h[1]=="back"?tr(`${nm(h[0])} رجع متوفر!`,`${nm(h[0])} is back in stock!`):tr(`سعر ${nm(h[0])} نزل — كان ${money(h[2])}`,`${nm(h[0])} price dropped — was ${money(h[2])}`);
+ try{if(document.hidden&&"Notification" in window&&Notification.permission=="granted")hits.forEach(h=>new Notification("VESTRA",{body:msg(h)}))}catch(e){}
+ openSheet(tr("وصلك تنبيه 🔔","Your alert 🔔"),hits.map(h=>`<div class="vx-fr"><div class="a">${art(h[0],0,0)}</div><div class="n"><span>${esc(msg(h))}</span>${priceHTML(h[0])}</div><div class="b"><button type="button" class="dk" data-vx="open" data-id="${h[0].id}">${tr("افتح","Open")}</button></div></div>`).join(""))}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)safe(ntCheck)()});
+setInterval(()=>safe(ntCheck)(),30000);
 
 function vxAll(){[renderTrust,renderFlash,renderNew,renderFind,renderReviews,renderFaq,initSearch,vxTools,decor,dockFav,buildMid,waFloat,skipLink,footerShare,metaLang,jsonld,vxCart].forEach(f=>safe(f)())}
 vxAll();
