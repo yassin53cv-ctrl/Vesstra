@@ -5245,7 +5245,7 @@ function mark(){document.querySelectorAll("[data-id]").forEach(e=>e.classList.to
 new MutationObserver(mark).observe(document.body,{childList:true,subtree:true});mark();
 /* admin.html: go straight to the dashboard (password only if one is saved) */
 if(window.VS_ADMIN_PAGE){const g=document.createElement("div");g.id="pf-gate";g.textContent="جاري فتح لوحة الإدارة…";document.body.append(g);
- (async()=>{try{await getStore()}catch(e){g.textContent="تعذر الاتصال بقاعدة البيانات — حدّث الصفحة";return}
+ (async()=>{try{await getStoreRetry()}catch(e){g.textContent="تعذر الاتصال بقاعدة البيانات — حدّث الصفحة ("+(e.message||e)+")";return}
   const enter=()=>{g.remove();openAdmin()};
   if(!SEC.pin||sessionStorage.getItem("pf-ok")===SEC.pin)return enter();
   g.innerHTML='<b>لوحة إدارة العطور</b><form><input type="password" placeholder="الباسورد" required autofocus> <button>دخول</button></form><small></small>';
