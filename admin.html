@@ -3516,6 +3516,8 @@ PAGES.store=m=>{const v={...DEF,...(ST.vx||{})},F=v.FLASH||{},val=x=>esc(String(
   const vx={WA:g("wa").replace(/\D/g,"")||DEF.WA,SITE:g("site")||DEF.SITE,FREE_SHIP_MIN:Math.max(0,+g("free")||0),FLASH:{end:g("end"),ar:g("far"),en:g("fen")},REVIEWS:rows("rev").map(r=>({n:r[0],r:+r[1]||5,ar:r[2]||"",en:r[3]||""})),ZONES:Z,SIZES:sz.length?sz:DEF.SIZES,hide};
   await run(()=>persist(d=>{d.settings={...(d.settings||{}),vx}}),"تم الحفظ — ظهر في المتجر ✓")}};
 })();
+/* shared with the perfume admin gate */
+Object.assign(window,{getStore,openAdmin,okUrl,secHash});Object.defineProperty(window,"SEC",{configurable:true,get:()=>SEC});
 })();
 
 </script>
@@ -5245,7 +5247,7 @@ function mark(){document.querySelectorAll("[data-id]").forEach(e=>e.classList.to
 new MutationObserver(mark).observe(document.body,{childList:true,subtree:true});mark();
 /* admin.html: go straight to the dashboard (password only if one is saved) */
 if(window.VS_ADMIN_PAGE){const g=document.createElement("div");g.id="pf-gate";g.textContent="جاري فتح لوحة الإدارة…";document.body.append(g);
- (async()=>{try{await getStoreRetry()}catch(e){g.textContent="تعذر الاتصال بقاعدة البيانات — حدّث الصفحة ("+(e.message||e)+")";return}
+ (async()=>{try{for(let i=1;;i++){try{await getStore();break}catch(x){if(i>=3)throw x;await new Promise(r=>setTimeout(r,800*i))}}}catch(e){g.textContent="تعذر الاتصال بقاعدة البيانات — حدّث الصفحة ("+(e.message||e)+")";return}
   const enter=()=>{g.remove();openAdmin()};
   if(!SEC.pin||sessionStorage.getItem("pf-ok")===SEC.pin)return enter();
   g.innerHTML='<b>لوحة إدارة العطور</b><form><input type="password" placeholder="الباسورد" required autofocus> <button>دخول</button></form><small></small>';
