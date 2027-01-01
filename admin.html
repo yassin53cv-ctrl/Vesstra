@@ -1049,6 +1049,7 @@ tr.sr[data-m=right]{filter:none;transform:translate3d(36px,0,0)}
 @media(prefers-reduced-motion:reduce){.chartw .dr,.chartw .ar,.chartw circle{animation:none;opacity:1;stroke-dashoffset:0}#a-prog{display:none}}
 </style>
 <style>.bl-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bl-in{width:130px;padding:9px 12px;border-radius:12px;border:1px solid var(--al);background:var(--ap2);color:var(--at);font:inherit;font-size:13px}.bl-in:focus{outline:0;border-color:var(--am)}@media(max-width:700px){#adm .a-stg[style*="repeat(3"]{grid-template-columns:1fr!important}}</style>
+<style>.dz{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0;padding:24px 14px;border:2px dashed currentColor;border-radius:14px;cursor:pointer;text-align:center}.dz.on{background:rgba(127,127,127,.18);border-style:solid}.dz span{font-size:12px;opacity:.7}.dz-pv{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.dz-pv div{position:relative;width:72px;height:90px}.dz-pv img{width:100%;height:100%;object-fit:cover;border-radius:10px}.dz-pv button{position:absolute;top:3px;inset-inline-end:3px;width:24px;height:24px;border:0;border-radius:50%;background:#000c;color:#fff;cursor:pointer}</style>
 </head>
 <body>
 <nav class="dock" aria-label="Main">
@@ -2298,14 +2299,30 @@ function editP(id){const p=(ALL||[]).find(x=>x.id==id)||{id:0,t:"tee",p:0,n:1,b:
  <div class="g2"><label class="fld">السعر بعد الخصم (ج.م)<input name="p" type="number" min="0" required value="${p.p}"></label><label class="fld">نسبة الخصم المحسوبة<div id="discountPreview" style="margin-top:7px;font-weight:800;color:var(--ok);font-size:18px">${discountPct(p)}%</div></label></div>
  <div class="g2"><label class="fld">المخزون (اتركه فارغاً = غير محدد)<input name="stock" type="number" min="0" step="1" value="${hasStock(p)?p.stock:""}"></label><label class="fld">وصل حديثاً<select name="n"><option value="1" ${p.n?"selected":""}>نعم</option><option value="0" ${p.n?"":"selected"}>لا</option></select></label></div>
  <label class="fld">وصف (عربي)<textarea name="d0" rows="2">${esc(p.d[0])}</textarea></label><label class="fld">Description (EN)<textarea name="d1" rows="2">${esc(p.d[1])}</textarea></label>
- <label class="fld">الألوان (hex مفصولة بفاصلة)<input name="c" dir="ltr" value="${esc(p.c.join(","))}"></label><label class="fld">روابط الصور (رابط في كل سطر) — للإدارة الكاملة استخدم «مدير صور الموقع»<textarea name="img" rows="3" dir="ltr">${esc((p.img||[]).join("\n"))}</textarea></label>
+ <label class="fld">الألوان (hex مفصولة بفاصلة)<input name="c" dir="ltr" value="${esc(p.c.join(","))}"></label><div class="fld">صور المنتج<label class="dz" id="dz"><input type="file" accept="image/*" multiple id="dzf" hidden><b>اسحب الصور وأفلتها هنا</b><span>أو اضغط لاختيارها من جهازك</span></label><div id="dzs" role="status" style="font-size:13px"></div><div id="dzp" class="dz-pv"></div></div><label class="fld">روابط الصور (رابط في كل سطر) — للإدارة الكاملة استخدم «مدير صور الموقع»<textarea name="img" rows="3" dir="ltr">${esc((p.img||[]).join("\n"))}</textarea></label>
  <div class="g2"><label class="fld">مبيعات/تقييم (0-5)<input name="b" type="number" min="0" max="5" value="${p.b}"></label><label class="fld" style="display:flex;align-items:center;gap:8px;margin-top:26px"><input type="checkbox" name="h" style="width:auto;margin:0" ${p.hidden?"checked":""}> إخفاء من المتجر</label></div>
  <div class="row"><button type="button" class="btn2" id="pc">إلغاء</button><button class="btn2 pr">حفظ</button></div></form>`);
  mo.querySelector("#pc").onclick=closeM;
  const priceForm=mo.querySelector("#pf"),preview=mo.querySelector("#discountPreview");
  const updateDiscount=()=>{const a=+(priceForm.elements.oldPrice.value||0),b=+(priceForm.elements.p.value||0);preview.textContent=a>b&&a>0?Math.round((a-b)/a*100)+"%":"0%";preview.style.color=a>=b?"var(--ok)":"var(--er)"};
  priceForm.elements.oldPrice.addEventListener("input",updateDiscount);priceForm.elements.p.addEventListener("input",updateDiscount);
- mo.querySelector("#pf").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),cl=f.get("c").split(",").map(s=>s.trim()).filter(s=>/^#[0-9a-f]{3,8}$/i.test(s)),sv=String(f.get("stock")).trim(),sale=+f.get("p"),before=+f.get("oldPrice");
+ /* drag & drop upload (ImgBB) */
+ const dz=mo.querySelector("#dz"),dzf=mo.querySelector("#dzf"),dzs=mo.querySelector("#dzs"),dzp=mo.querySelector("#dzp"),ta=mo.querySelector("textarea[name=img]"),saveB=mo.querySelector("#pf button.pr");
+ let busy=0;
+ const links=()=>ta.value.split("\n").map(s=>s.trim()).filter(Boolean);
+ const thumbs=()=>{dzp.innerHTML=links().map((u,i)=>okUrl(u)?`<div><img src="${esc(u)}" alt=""><button type="button" data-x="${i}" aria-label="حذف الصورة">×</button></div>`:"").join("")};
+ const addFiles=async list=>{const files=[...list];if(!files.length)return;if(!hostKey()){dzs.textContent="أضف مفتاح ImgBB من الإعدادات أولاً.";return}
+  busy++;saveB.disabled=true;const errs=[];
+  for(const[i,f]of files.entries()){dzs.textContent=`جاري رفع الصورة ${i+1} من ${files.length}…`;try{const u=await uploadImg(f);ta.value=[...links(),u].join("\n");thumbs()}catch(x){errs.push(f.name+": "+x.message)}}
+  if(!--busy)saveB.disabled=false;dzs.textContent=errs.length?"فشل الرفع — "+errs.join(" | "):"تم الرفع ✓ اضغط حفظ لتطبيق الصور على المنتج."};
+ dzf.onchange=()=>{addFiles(dzf.files);dzf.value=""};
+ const pf=mo.querySelector("#pf");
+ pf.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("on")});
+ pf.addEventListener("dragleave",e=>{if(!pf.contains(e.relatedTarget))dz.classList.remove("on")});
+ pf.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("on");addFiles(e.dataTransfer.files)});
+ dzp.onclick=e=>{const b=e.target.closest("[data-x]");if(!b)return;const a=links();a.splice(+b.dataset.x,1);ta.value=a.join("\n");thumbs()};
+ ta.addEventListener("input",thumbs);thumbs();
+ mo.querySelector("#pf").onsubmit=async e=>{e.preventDefault();if(busy)return;const f=new FormData(e.target),cl=f.get("c").split(",").map(s=>s.trim()).filter(s=>/^#[0-9a-f]{3,8}$/i.test(s)),sv=String(f.get("stock")).trim(),sale=+f.get("p"),before=+f.get("oldPrice");
   if(!Number.isFinite(before)||!Number.isFinite(sale)||before<0||sale<0)return alert("أدخل سعراً صحيحاً قبل الخصم وبعده");if(sale>before)return alert("السعر بعد الخصم لا يمكن أن يكون أكبر من السعر قبل الخصم");
   const q={t:f.get("t"),p:sale,oldPrice:before,n:+f.get("n"),b:+f.get("b"),c:cl.length?cl:["#0a0a0a"],nm:[f.get("n0"),f.get("n1")],d:[f.get("d0"),f.get("d1")],img:f.get("img").split("\n").map(s=>s.trim()).filter(okUrl),hidden:!!f.get("h")};if(sv!==""&&isFinite(+sv))q.stock=Math.max(0,Math.floor(+sv));
   if(await run(()=>persist(d=>{const arr=Array.isArray(d.products)?d.products:JSON.parse(JSON.stringify(ALL));if(id){const i=arr.findIndex(x=>x.id==id);if(i<0)throw Error("المنتج لم يعد موجوداً");arr[i]={id,...q,oos:!!arr[i].oos,backAt:arr[i].backAt||0}}else arr.push({id:Math.max(0,...arr.map(x=>+x.id||0))+1,...q});d.products=arr}),"تم حفظ المنتج ✓")){closeM();if(adm.classList.contains("on"))go(tab)}}}
